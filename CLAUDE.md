@@ -1,0 +1,24 @@
+# Caderninho de Jogos
+
+Jogos educativos em português (pt-BR) para crianças em alfabetização. Tudo fica em um único arquivo, `index.html` (HTML + CSS + JS puro, sem build e sem dependências). Para rodar, basta abrir o arquivo no navegador. É um PWA (`manifest.webmanifest` + `sw.js`, ícones em `icons/`) hospedado como site estático na Vercel (`vercel.json`), sem build.
+
+## Estrutura do `index.html`
+- **CSS**: tokens de cor no `:root`, com tema escuro em `@media (prefers-color-scheme: dark)` e em `:root[data-theme="dark"]`. Cada jogo tem uma cor `--c-<id>`, que deve ser definida nos **3** blocos. Visual de "folha de caderno" (`.sheet`, `.sheet.cols`, `.sheet.one`).
+- **`BANK`**: banco de palavras por nível (`facil`, `medio`, `dificil`). Formato: `["SÍ·LA·BAS", "dica", "emoji"]`. O `·` separa as sílabas e o hífen faz parte da palavra (ex.: GUARDA-CHUVA). Todos os jogos de palavras usam esse banco.
+- **Utilidades**: `base()` tira acentos, `wordOf()`, `sylOf()`, `shuffle()`, `pick()`, `drawWord()` (sorteia sem repetir), `store` (localStorage com prefixo `forca:`), `SFX`, `Speech` (voz pt-BR), `confetti()`, `showResult()` e `addStar(id)`.
+- **Jogos**: cada um é um módulo IIFE que retorna `{ mount(root), next(), key(e) → bool, over(), leave?() }`. Para registrar um jogo, ele entra em `GAMES` (nome, impl, cor, desc, art do cartão do menu). O nível, as estrelas, o menu e o roteamento por `#hash` são automáticos.
+  - `forca`, `monte`, `silaba`, `ditado`, `contas`, `cruzadas` (palavras cruzadas), `memoria` (jogo da memória) e `caca` (caça-palavras).
+- O teclado é global: `Esc` volta ao menu, `Enter` vai para a próxima rodada quando o jogo acabou, e o resto é repassado para `impl.key(e)`.
+
+## Convenções
+- Todo o texto da interface e os comentários são em português, com linguagem simples para crianças.
+- Todo jogo precisa de níveis Fácil/Médio/Difícil, funcionar no toque (teclado na tela) e no teclado físico, e caber em telas de celular (~360px).
+- Palavras cruzadas: a grade é gerada a partir do `BANK` (`layout()`/`build()`). Os cruzamentos exigem letra idêntica (com acento). A criança digita sem acento e os acentos aparecem quando a palavra fica certa.
+- Caça-palavras: a grade usa letras sem acento. A seleção é por arrasto (pointer events, com `touch-action: none` na grade) ou por dois toques (primeira e última letra). As marcações são linhas num SVG por baixo das letras.
+
+## PWA / offline
+- `sw.js`: a página é buscada na rede primeiro (as atualizações chegam sozinhas) e o resto vem primeiro do cache. Ao adicionar arquivos novos (imagens, sons, JS separado), inclua-os em `FILES` e aumente `VERSION`.
+- Ícones: edite `icons/icon.svg` / `icons/icon-maskable.svg` e gere os PNGs com `magick -background none -density 300 icons/icon.svg -resize 512x512 icons/icon-512.png` (e o mesmo para 192, maskable 512 e apple-touch 180).
+
+## Testes
+Não há suíte de testes no repositório. Para conferir a lógica sem navegador, carregue o `index.html` no jsdom (Node) e simule cliques e teclas.

@@ -1,0 +1,2273 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--/wrapper-->
+<title>Caderninho de Jogos</title>
+<meta name="description" content="Jogos educativos para crianças aprenderem a ler, escrever e fazer contas: forca, palavras cruzadas, caça-palavras, jogo da memória e mais.">
+<meta name="theme-color" content="#E8F0FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10201B" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Caderninho">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap">
+<style>
+  /* Layout: folha de caderno pautado; menu de cartões → cada jogo numa folha; empilha no celular */
+  :root {
+    --bg: #E8F0FA;          /* céu clarinho atrás do caderno */
+    --paper: #FFFFFF;       /* folha */
+    --rule: #CFDDF0;        /* pauta azul do caderno */
+    --margin: #F3A6A6;      /* linha vermelha da margem */
+    --ink: #1E2A47;         /* lápis */
+    --ink-soft: #5B6788;
+    --accent: #FF7A3D;      /* giz de cera laranja */
+    --accent-ink: #FFFFFF;
+    --good: #22A565;
+    --good-bg: #DDF5E8;
+    --bad: #E0464B;
+    --bad-bg: #FDE3E3;
+    --warn: #C77A00;
+    --warn-bg: #FFF0CC;
+    --key: #F3F6FC;
+    --key-edge: #C7D3E6;
+    --wood: #A0703F;
+    --skin: #FFE0BD;
+    --shirt: #3D7BFF;
+    --c-forca: #FF7A3D;
+    --c-monte: #3D7BFF;
+    --c-silaba: #1E9E5E;
+    --c-ditado: #9B5DE5;
+    --c-contas: #D99A00;
+    --c-cruzadas: #0B8793;
+    --c-memoria: #D6458E;
+    --c-caca: #4E8A14;
+    --shadow: 0 1px 0 rgba(30,42,71,.06), 0 12px 32px -12px rgba(30,42,71,.25);
+
+    --f-display: "Baloo 2", "Comic Sans MS", system-ui, sans-serif;
+    --f-body: "Andika", "Trebuchet MS", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10201B; --paper: #1A2E27; --rule: #27423A; --margin: #7A3C3C;
+      --ink: #EAF3EE; --ink-soft: #A3B8AE; --accent: #FF9A5E; --accent-ink: #1A1A1A;
+      --good: #4FD394; --good-bg: #1D4636; --bad: #FF7A7E; --bad-bg: #4A2427;
+      --warn: #FFC44D; --warn-bg: #4A3A12;
+      --key: #223A32; --key-edge: #36564B; --wood: #C99A63; --skin: #F5D2AE; --shirt: #6B9BFF;
+      --c-forca: #FF9A5E; --c-monte: #7DA6FF; --c-silaba: #4FD394; --c-ditado: #C39BFF; --c-contas: #FFC44D; --c-cruzadas: #5ED3DD; --c-memoria: #FF8CC6; --c-caca: #A6D96A;
+      --shadow: 0 12px 32px -12px rgba(0,0,0,.6);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10201B; --paper: #1A2E27; --rule: #27423A; --margin: #7A3C3C;
+    --ink: #EAF3EE; --ink-soft: #A3B8AE; --accent: #FF9A5E; --accent-ink: #1A1A1A;
+    --good: #4FD394; --good-bg: #1D4636; --bad: #FF7A7E; --bad-bg: #4A2427;
+    --warn: #FFC44D; --warn-bg: #4A3A12;
+    --key: #223A32; --key-edge: #36564B; --wood: #C99A63; --skin: #F5D2AE; --shirt: #6B9BFF;
+    --c-forca: #FF9A5E; --c-monte: #7DA6FF; --c-silaba: #4FD394; --c-ditado: #C39BFF; --c-contas: #FFC44D; --c-cruzadas: #5ED3DD; --c-memoria: #FF8CC6; --c-caca: #A6D96A;
+    --shadow: 0 12px 32px -12px rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: 17px;
+    line-height: 1.5;
+    padding-inline: 16px;
+    padding-block: 20px 32px;
+  }
+
+  .wrap { max-width: 1040px; margin-inline: auto; display: flex; flex-direction: column; gap: 18px; }
+
+  /* Cabeçalho */
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+  .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0; }
+  h1 {
+    font-family: var(--f-display); font-weight: 800; font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+    line-height: 1; margin: 0; letter-spacing: -.01em; text-wrap: balance;
+  }
+  h1 span { color: var(--accent); }
+  .stars { font-family: var(--f-display); font-weight: 600; color: var(--ink-soft); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .stars b { color: var(--c-contas); }
+
+  .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .levels { display: flex; background: var(--paper); border-radius: 999px; padding: 4px; box-shadow: var(--shadow); }
+  .levels button {
+    font: 600 1rem/1 var(--f-display); border: 0; background: transparent; color: var(--ink-soft);
+    padding: 10px 16px 8px; border-radius: 999px; cursor: pointer;
+  }
+  .levels button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  .icon-btn {
+    width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--paper); color: var(--ink);
+    box-shadow: var(--shadow); cursor: pointer; display: grid; place-items: center; flex: none;
+  }
+  .icon-btn svg { width: 22px; height: 22px; }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  /* Folha de caderno */
+  .sheet {
+    position: relative;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(to right, transparent 46px, var(--margin) 46px, var(--margin) 48px, transparent 48px),
+      repeating-linear-gradient(to bottom, transparent 0 33px, var(--rule) 33px 34px);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 26px 22px 26px 66px;
+    display: grid;
+    gap: 24px 36px;
+    align-items: start;
+  }
+  .sheet.cols { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); }
+  .sheet.one { grid-template-columns: minmax(0, 760px); justify-content: center; }
+  .sheet::before { /* furinhos do fichário */
+    content: ""; position: absolute; left: 16px; top: 40px; bottom: 40px; width: 14px;
+    background: radial-gradient(circle, var(--bg) 6px, transparent 7px) center / 14px 90px repeat-y;
+  }
+
+  /* Menu */
+  .intro { margin: 0; color: var(--ink-soft); font-size: 1.1rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+  .card {
+    --c: var(--accent);
+    text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+    background: var(--paper); border: 0; border-radius: 18px; box-shadow: var(--shadow);
+    padding: 14px 14px 18px; display: flex; flex-direction: column; gap: 6px;
+    transition: transform .15s ease-out;
+  }
+  .card:hover { transform: translateY(-4px) rotate(-.4deg); }
+  .card-art {
+    height: 116px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 6px;
+    background: color-mix(in srgb, var(--c) 15%, var(--paper));
+    color: var(--c); font: 700 2.3rem/1 var(--f-body); letter-spacing: .06em;
+  }
+  .card-art .mini-tiles { display: flex; gap: 6px; }
+  .card-art .mini-tiles span {
+    width: 42px; height: 46px; display: grid; place-items: center; border-radius: 9px; font-size: 1.6rem;
+    background: var(--paper); box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 45%, var(--paper));
+  }
+  .card-art .mini-tiles span:nth-child(2) { transform: rotate(-8deg) translateY(-4px); }
+  .card-art .mini-tiles span:nth-child(4) { transform: rotate(6deg); }
+  .card-art svg { width: 42px; height: 42px; vertical-align: -6px; margin-right: 8px; }
+  .card h2 { font: 800 1.45rem/1.1 var(--f-display); margin: 0; padding-inline: 4px; }
+  .card p { margin: 0; color: var(--ink-soft); font-size: .98rem; padding-inline: 4px; }
+  .card .card-stars { font: 600 .95rem/1 var(--f-display); color: var(--c); padding: 6px 4px 0; font-variant-numeric: tabular-nums; }
+
+  /* Forca */
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .gallows { width: 100%; max-width: 300px; height: auto; display: block; overflow: visible; }
+  .gallows .wood { stroke: var(--wood); stroke-width: 9; stroke-linecap: round; fill: none; }
+  .gallows .rope { stroke: var(--ink-soft); stroke-width: 3; stroke-linecap: round; fill: none; stroke-dasharray: 4 3; }
+  .gallows .ground { fill: var(--good); opacity: .35; }
+  .part { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .45s ease-out; }
+  .part.on { stroke-dashoffset: 0; }
+  .part.body { stroke: var(--shirt); stroke-width: 9; }
+  .head-group { opacity: 0; transform-origin: 150px 72px; transform: scale(.4); transition: opacity .3s, transform .35s cubic-bezier(.3,1.6,.6,1); }
+  .head-group.on { opacity: 1; transform: scale(1); }
+  .head { fill: var(--skin); stroke: var(--ink); stroke-width: 4; }
+  .face * { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; fill: none; }
+  .face .eye { fill: var(--ink); stroke: none; }
+  .face .tear { fill: var(--shirt); stroke: none; opacity: 0; transition: opacity .3s; }
+  .figure.sad .tear { opacity: .8; }
+  .figure.win { animation: hop .6s ease-in-out 3; transform-origin: 150px 200px; }
+  @keyframes hop { 50% { transform: translateY(-10px); } }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+
+  .hearts { display: flex; gap: 6px; justify-content: center; }
+  .hearts svg { width: 26px; height: 26px; transition: transform .3s, opacity .3s; }
+  .hearts .full { fill: var(--bad); }
+  .hearts .lost { fill: var(--rule); transform: scale(.8); }
+  .tries-label { font-size: .95rem; color: var(--ink-soft); text-align: center; margin: 0; }
+
+  /* Peças comuns */
+  .play { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .eyebrow { font: 600 .8rem/1 var(--f-display); text-transform: uppercase; letter-spacing: .12em; color: var(--ink-soft); margin: 0 0 8px; }
+  .center-text { text-align: center; }
+
+  .word { display: flex; flex-wrap: wrap; gap: 10px 8px; min-height: 76px; align-items: flex-end; }
+  .word.center { justify-content: center; }
+  .slot {
+    width: clamp(34px, 7vw, 52px); height: clamp(52px, 9vw, 68px);
+    display: grid; place-items: end center;
+    border-bottom: 5px solid var(--ink);
+    border-radius: 6px 6px 2px 2px;
+    font: 700 clamp(2rem, 5.5vw, 2.9rem)/1 var(--f-body);
+    color: var(--ink);
+    padding-bottom: 4px;
+    transition: background .2s, border-color .2s;
+  }
+  .slot.sep { border-bottom-color: transparent; width: 20px; }
+  .slot.cur { border-bottom-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .slot.pop { animation: pop .35s cubic-bezier(.3,1.6,.6,1); color: var(--good); }
+  .slot.missed { color: var(--bad); }
+  .slot.good { color: var(--good); border-bottom-color: var(--good); }
+  .slot.acc { color: var(--warn); border-bottom-color: var(--warn); background: var(--warn-bg); }
+  .slot.bad { color: var(--bad); border-bottom-color: var(--bad); background: var(--bad-bg); }
+  @keyframes pop { from { transform: scale(.3) translateY(10px); opacity: 0; } }
+
+  .hint-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .hint-row.center { justify-content: center; }
+  .btn {
+    font: 700 1.1rem/1 var(--f-display); border: 0; cursor: pointer;
+    padding: 13px 22px 11px; border-radius: 14px;
+    background: var(--accent); color: var(--accent-ink);
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 60%, #000);
+    transition: transform .08s, box-shadow .08s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn svg { width: 20px; height: 20px; flex: none; }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 60%, #000); }
+  .btn.ghost { background: var(--key); color: var(--ink); box-shadow: 0 4px 0 var(--key-edge); }
+  .btn.ghost:active { box-shadow: 0 1px 0 var(--key-edge); }
+  .btn.big { font-size: 1.3rem; padding: 18px 28px 15px; }
+  .btn.big svg { width: 26px; height: 26px; }
+  .btn[disabled] { opacity: .5; cursor: default; }
+  .hint {
+    display: flex; align-items: center; gap: 12px;
+    background: color-mix(in srgb, var(--accent) 14%, var(--paper));
+    border: 2px dashed color-mix(in srgb, var(--accent) 55%, var(--paper));
+    border-radius: 14px; padding: 8px 16px; font-size: 1.15rem; min-width: 0; flex: 1 1 260px;
+    animation: pop .35s cubic-bezier(.3,1.6,.6,1);
+  }
+  .hint .pic { font-size: 2.2rem; line-height: 1; }
+  .hint .pic:empty { display: none; }
+
+  .lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 24px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 40px; align-items: center; }
+  .chip {
+    font: 700 1.3rem/1 var(--f-body); width: 38px; height: 40px; border-radius: 10px;
+    display: grid; place-items: center; animation: pop .3s ease-out;
+  }
+  .chip.good { background: var(--good-bg); color: var(--good); }
+  .chip.bad { background: var(--bad-bg); color: var(--bad); text-decoration: line-through; text-decoration-thickness: 2px; }
+  .empty { color: var(--ink-soft); font-size: .95rem; font-style: italic; }
+
+  /* Teclado */
+  .keyboard { display: flex; flex-direction: column; gap: 7px; align-items: center; }
+  .krow { display: flex; gap: 6px; justify-content: center; width: 100%; }
+  .krow.acc { flex-wrap: wrap; }
+  .key {
+    flex: 0 1 46px; min-width: 0; height: 52px; border-radius: 11px; border: 0; cursor: pointer;
+    font: 700 1.35rem/1 var(--f-body); color: var(--ink); background: var(--key);
+    box-shadow: 0 4px 0 var(--key-edge); transition: transform .08s, box-shadow .08s, background .2s;
+  }
+  .krow.acc .key { flex-basis: 42px; height: 46px; font-size: 1.2rem; }
+  .key.wide { flex: 0 1 170px; font: 700 1.1rem/1 var(--f-display); }
+  .key.go { background: var(--accent); color: var(--accent-ink); box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 60%, #000); }
+  .key:active, .key.pressed { transform: translateY(3px); box-shadow: 0 1px 0 var(--key-edge); }
+  .key.good { background: var(--good); color: var(--paper); box-shadow: 0 4px 0 color-mix(in srgb, var(--good) 60%, #000); }
+  .key.bad { background: var(--bad-bg); color: var(--bad); box-shadow: none; transform: translateY(3px); }
+  .key[disabled] { cursor: default; }
+  .kb-note { font-size: .9rem; color: var(--ink-soft); margin: 4px 0 0; text-align: center; }
+  kbd { font-family: var(--f-body); background: var(--key); border: 1px solid var(--key-edge); border-radius: 6px; padding: 0 6px; color: var(--ink); }
+
+  /* Monte a palavra / Sílaba */
+  .prompt { display: flex; align-items: center; justify-content: center; gap: 12px 18px; flex-wrap: wrap; text-align: left; }
+  .big-pic { font-size: clamp(3.6rem, 12vw, 5.2rem); line-height: 1; filter: drop-shadow(0 6px 6px rgba(0,0,0,.12)); }
+  .prompt-text { margin: 0; font-size: 1.3rem; font-weight: 700; }
+  .tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .tile {
+    width: 58px; height: 64px; border: 0; border-radius: 12px; cursor: pointer;
+    font: 700 2rem/1 var(--f-body); color: var(--ink); background: var(--key);
+    box-shadow: 0 5px 0 var(--key-edge); transition: transform .1s, opacity .25s, background .2s;
+  }
+  .tile:nth-child(odd) { transform: rotate(-3deg); }
+  .tile:nth-child(3n) { transform: rotate(2.5deg); }
+  .tile:active { transform: translateY(3px); }
+  .tile.used { opacity: .2; cursor: default; box-shadow: none; }
+  .tile.nope { background: var(--bad-bg); color: var(--bad); }
+  .tile.glow { animation: glow 1s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow: 0 5px 0 var(--key-edge), 0 0 0 6px color-mix(in srgb, var(--accent) 45%, transparent); } }
+
+  .syls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+  .syl {
+    min-width: 84px; height: 84px; padding: 0 16px; display: grid; place-items: center;
+    font: 700 clamp(1.9rem, 6vw, 2.5rem)/1 var(--f-body); background: var(--key); border-radius: 16px;
+    border: 3px solid transparent;
+  }
+  .syl.missing { background: transparent; border: 3px dashed var(--accent); color: var(--accent); }
+  .syl.good { background: var(--good-bg); color: var(--good); animation: pop .35s cubic-bezier(.3,1.6,.6,1); }
+  .syl.bad { background: var(--bad-bg); color: var(--bad); }
+  .dash { font: 700 2rem/1 var(--f-body); color: var(--ink-soft); }
+  .options { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+  .opt {
+    position: relative; cursor: pointer; min-width: 110px;
+    font: 700 2rem/1 var(--f-body); color: var(--ink); background: var(--paper);
+    border: 3px solid var(--key-edge); border-radius: 16px; padding: 18px 26px 16px;
+    box-shadow: 0 5px 0 var(--key-edge); transition: transform .08s;
+  }
+  .opt:active { transform: translateY(3px); }
+  .opt .num {
+    position: absolute; top: -10px; left: -10px; width: 26px; height: 26px; border-radius: 50%;
+    font: 700 .85rem/26px var(--f-display); background: var(--ink); color: var(--paper);
+  }
+  .opt.bad { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); text-decoration: line-through; box-shadow: none; }
+  .opt.good { background: var(--good); color: var(--paper); border-color: var(--good); box-shadow: 0 5px 0 color-mix(in srgb, var(--good) 60%, #000); }
+  .opt[disabled] { cursor: default; }
+
+  /* Ditado */
+  .listen-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .voice-note { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--warn-bg); color: var(--ink); text-align: center; }
+  .answer-row { text-align: center; margin: 10px 0 0; font-size: 1.15rem; }
+  .answer-row b { font-size: 1.6rem; letter-spacing: .08em; color: var(--good); }
+
+  /* Contas */
+  .pics-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 16px; }
+  .group { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 2px dashed var(--key-edge); border-radius: 14px; background: var(--paper); }
+  .five { display: flex; gap: 4px; font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.1; }
+  .five span { position: relative; }
+  .five .gone { opacity: .3; }
+  .five .gone::after {
+    content: ""; position: absolute; left: -2px; right: -2px; top: 50%; height: 4px; border-radius: 2px;
+    background: var(--bad); transform: rotate(-35deg);
+  }
+  .sign { font: 800 2.4rem/1 var(--f-display); color: var(--accent); }
+  .equation {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 18px;
+    font: 700 clamp(2.8rem, 10vw, 4.6rem)/1 var(--f-body); font-variant-numeric: tabular-nums;
+  }
+  .equation .op { color: var(--accent); }
+  .answer {
+    min-width: 1.6em; padding: 6px 12px 2px; text-align: center; border-radius: 12px;
+    border-bottom: 6px solid var(--ink); background: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+  .answer.empty { color: var(--key-edge); }
+  .answer.good { color: var(--good); border-color: var(--good); background: var(--good-bg); }
+  .answer.bad { color: var(--bad); border-color: var(--bad); background: var(--bad-bg); }
+  .msg { min-height: 1.6em; margin: 0; text-align: center; font: 700 1.2rem/1.4 var(--f-display); color: var(--bad); }
+  .hint-box {
+    display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+    background: color-mix(in srgb, var(--accent) 12%, var(--paper));
+    border: 2px dashed color-mix(in srgb, var(--accent) 55%, var(--paper));
+    border-radius: 14px; padding: 12px 16px; font-size: 1.15rem;
+    animation: pop .35s cubic-bezier(.3,1.6,.6,1);
+  }
+  .numline { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .cell {
+    width: 36px; height: 40px; border-radius: 8px; display: grid; place-items: center;
+    background: var(--paper); font: 700 1.1rem/1 var(--f-body); font-variant-numeric: tabular-nums; color: var(--ink-soft);
+  }
+  .cell.start { outline: 3px solid var(--accent); color: var(--ink); }
+  .cell.hop { background: var(--good-bg); color: var(--good); }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: min(100%, 320px); margin-inline: auto; }
+  .keypad .key { height: 60px; font-size: 1.7rem; }
+  .keypad .key.wide { font-size: 1.1rem; }
+
+  /* Palavras cruzadas */
+  .sheet.cw { grid-template-columns: minmax(0, 1fr) minmax(0, 320px); }
+  .cw-main, .cw-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .cw-grid {
+    display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 3px;
+    width: min(100%, calc(var(--cols) * 54px)); margin-inline: auto; container-type: inline-size;
+  }
+  .cw-block { aspect-ratio: 1; }
+  .cw-cell {
+    position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: 6px; cursor: pointer;
+    background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink-soft);
+    display: grid; place-items: center; transition: background .15s;
+    font: 700 calc(100cqw / var(--cols) * .56)/1 var(--f-body);
+  }
+  .cw-cell i {
+    position: absolute; top: 3px; left: 4px; font-style: normal; color: var(--ink-soft);
+    font: 700 calc(100cqw / var(--cols) * .24)/1 var(--f-display);
+  }
+  .cw-cell b { font-weight: 700; padding-top: .12em; }
+  .cw-cell.inword { background: color-mix(in srgb, var(--c-cruzadas) 16%, var(--paper)); }
+  .cw-cell.good { background: var(--good-bg); color: var(--good); box-shadow: inset 0 0 0 2px var(--good); }
+  .cw-cell.bad { background: var(--bad-bg); color: var(--bad); box-shadow: inset 0 0 0 2px var(--bad); }
+  .cw-cell.rev b { color: var(--warn); }
+  .cw-cell.sel { background: color-mix(in srgb, var(--c-cruzadas) 40%, var(--paper)); box-shadow: inset 0 0 0 3px var(--c-cruzadas); }
+  .cw-cell.pop b { display: inline-block; animation: pop .35s cubic-bezier(.3,1.6,.6,1); }
+  .cw-current {
+    display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-height: 64px; border-radius: 14px;
+    background: color-mix(in srgb, var(--c-cruzadas) 14%, var(--paper));
+    border: 2px dashed color-mix(in srgb, var(--c-cruzadas) 55%, var(--paper)); font-size: 1.15rem;
+  }
+  .cw-current .pic { font-size: 2rem; line-height: 1; }
+  .cw-current .tag {
+    flex: none; white-space: nowrap; border-radius: 999px; padding: 6px 10px 4px;
+    font: 700 .95rem/1 var(--f-display); color: var(--paper); background: var(--c-cruzadas);
+  }
+  .cw-current .txt { flex: 1; min-width: 0; line-height: 1.3; }
+  .cw-current .icon-btn { box-shadow: none; }
+  .cw-clues { display: flex; flex-direction: column; gap: 14px; }
+  .cw-clues ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .cw-clue {
+    width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer;
+    font: inherit; font-size: 1rem; color: var(--ink); background: var(--paper);
+    border: 2px solid var(--key-edge); border-radius: 12px; padding: 8px 10px;
+  }
+  .cw-clue .n {
+    flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+    font: 700 .85rem/1 var(--f-display); background: var(--ink); color: var(--paper);
+  }
+  .cw-clue .p { flex: none; font-size: 1.5rem; line-height: 1; }
+  .cw-clue .t { flex: 1; min-width: 0; line-height: 1.3; }
+  .cw-clue .len { flex: none; font-size: .85rem; color: var(--ink-soft); white-space: nowrap; }
+  .cw-clue.cur { border-color: var(--c-cruzadas); background: color-mix(in srgb, var(--c-cruzadas) 14%, var(--paper)); }
+  .cw-clue.done { border-color: var(--good); background: var(--good-bg); }
+  .cw-clue.done .n { background: var(--good); }
+  .cw-clue.done .len { color: var(--good); font-weight: 700; font-size: 1.1rem; }
+  .card-art .mini-cw { display: grid; grid-template-columns: repeat(4, 24px); gap: 3px; font-size: 1rem; }
+  .card-art .mini-cw span { height: 24px; display: grid; place-items: center; border-radius: 4px; }
+  .card-art .mini-cw span:not(:empty) { background: var(--paper); box-shadow: inset 0 0 0 2px currentColor; }
+  @media (max-width: 760px) { .sheet.cw { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Jogo da memória */
+  .mem-info { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 20px; }
+  .mem-info .tries-label { font-size: 1.05rem; }
+  .mem-grid {
+    display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 10px;
+    width: min(100%, calc(var(--cols) * 124px)); margin-inline: auto; container-type: inline-size;
+  }
+  .mem-card {
+    aspect-ratio: 3 / 4; padding: 0; border: 0; background: none; cursor: pointer; perspective: 600px;
+  }
+  .mem-card[disabled] { cursor: default; }
+  .mem-inner {
+    position: relative; display: block; width: 100%; height: 100%;
+    transform-style: preserve-3d; transition: transform .4s ease-out;
+  }
+  .mem-card.up .mem-inner { transform: rotateY(180deg); }
+  .mem-face {
+    position: absolute; inset: 0; border-radius: 12px; display: grid; place-items: center;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden; padding: 4px;
+  }
+  .mem-back {
+    background: var(--c-memoria); color: var(--paper);
+    background-image: radial-gradient(circle, color-mix(in srgb, var(--paper) 25%, transparent) 2px, transparent 3px);
+    background-size: 14px 14px;
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--c-memoria) 60%, #000);
+    font: 800 calc(100cqw / var(--cols) * .38)/1 var(--f-display);
+  }
+  .mem-front {
+    transform: rotateY(180deg); background: var(--paper); color: var(--ink);
+    box-shadow: inset 0 0 0 3px var(--key-edge), 0 4px 0 var(--key-edge);
+  }
+  .mem-front .emo { font-size: calc(100cqw / var(--cols) * .5); line-height: 1; }
+  .mem-front .wd {
+    font: 700 calc(100cqw / var(--cols) * .15)/1.1 var(--f-body); letter-spacing: .02em;
+    overflow-wrap: anywhere; text-align: center;
+  }
+  .mem-card.found .mem-front { background: var(--good-bg); color: var(--good); box-shadow: inset 0 0 0 3px var(--good); }
+  .mem-card.found .mem-inner { animation: pop .35s cubic-bezier(.3,1.6,.6,1); }
+  .mem-card.miss .mem-front { background: var(--bad-bg); box-shadow: inset 0 0 0 3px var(--bad); }
+  .card-art .mini-mem { display: flex; gap: 6px; }
+  .card-art .mini-mem span {
+    width: 38px; height: 50px; border-radius: 8px; display: grid; place-items: center; font-size: 1.5rem;
+    background: var(--paper); box-shadow: inset 0 0 0 2px currentColor;
+  }
+  .card-art .mini-mem span.down { background: currentColor; }
+  .card-art .mini-mem span:nth-child(2) { transform: rotate(-6deg); }
+  .card-art .mini-mem span:nth-child(3) { transform: rotate(5deg); }
+
+  /* Caça-palavras */
+  .sheet.ws { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); }
+  .ws-board {
+    position: relative; width: min(100%, calc(var(--cols) * 52px + 20px)); margin-inline: auto; padding: 10px;
+    border-radius: 16px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--key-edge);
+  }
+  .ws-marks { position: absolute; top: 10px; left: 10px; width: calc(100% - 20px); height: calc(100% - 20px); pointer-events: none; }
+  .ws-grid {
+    position: relative; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    container-type: inline-size; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer;
+  }
+  .ws-cell {
+    aspect-ratio: 1; display: grid; place-items: center; padding-top: .1em; border-radius: 50%;
+    font: 700 calc(100cqw / var(--cols) * .56)/1 var(--f-body); color: var(--ink);
+  }
+  .ws-cell.glow { animation: wsglow 1s ease-in-out infinite; }
+  @keyframes wsglow { 50% { background: color-mix(in srgb, var(--accent) 40%, transparent); } }
+  .ws-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .ws-item {
+    display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px;
+    background: var(--paper); border: 2px solid var(--key-edge); font-size: 1.05rem;
+  }
+  .ws-item .p { flex: none; font-size: 1.5rem; line-height: 1; }
+  .ws-item .t { flex: 1; min-width: 0; line-height: 1.3; }
+  .ws-item .t.word { font-weight: 700; letter-spacing: .06em; }
+  .ws-item .ok { flex: none; font-weight: 700; font-size: 1.2rem; }
+  .ws-item.hinted { border-color: var(--accent); }
+  .ws-item.done { background: var(--good-bg); border-color: var(--good); color: var(--good); animation: pop .35s cubic-bezier(.3,1.6,.6,1); }
+  .card-art .mini-ws { display: grid; grid-template-columns: repeat(5, 24px); gap: 2px; font-size: 1.05rem; }
+  .card-art .mini-ws span { height: 26px; display: grid; place-items: center; color: var(--ink-soft); }
+  .card-art .mini-ws span.hit { color: var(--c); background: color-mix(in srgb, var(--c) 22%, transparent); }
+  .card-art .mini-ws span.hit.a { border-radius: 13px 0 0 13px; }
+  .card-art .mini-ws span.hit.z { border-radius: 0 13px 13px 0; }
+  @media (max-width: 760px) {
+    .sheet.ws { grid-template-columns: minmax(0, 1fr); }
+    .ws-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  }
+
+  /* Resultado */
+  .result {
+    grid-column: 1 / -1;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px;
+    border-radius: 16px; padding: 16px 20px; animation: pop .4s cubic-bezier(.3,1.6,.6,1);
+  }
+  .result.win { background: var(--good-bg); }
+  .result.lose { background: var(--bad-bg); }
+  .result h2 { font: 800 1.8rem/1.1 var(--f-display); margin: 0; }
+  .result.win h2 { color: var(--good); }
+  .result.lose h2 { color: var(--bad); }
+  .result p { margin: 2px 0 0; }
+
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 10; width: 100%; height: 100%; }
+
+  @media (max-width: 760px) {
+    .sheet, .sheet.cols, .sheet.one { grid-template-columns: minmax(0, 1fr); padding: 20px 14px 22px 40px; background-image:
+      linear-gradient(to right, transparent 28px, var(--margin) 28px, var(--margin) 30px, transparent 30px),
+      repeating-linear-gradient(to bottom, transparent 0 33px, var(--rule) 33px 34px); }
+    .sheet::before { left: 8px; width: 12px; }
+    .gallows { max-width: 210px; }
+    .key { height: 48px; font-size: 1.15rem; }
+    .krow { gap: 4px; }
+    .tile { width: 50px; height: 56px; font-size: 1.7rem; }
+    .syl { min-width: 64px; height: 70px; padding: 0 10px; }
+    .opt { min-width: 88px; padding: 14px 18px 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+<!--wrapper-->
+</head>
+<body>
+<!--/wrapper-->
+<div class="wrap">
+  <header id="top"></header>
+  <main id="screen"></main>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+(() => {
+  /* ===================== Banco de palavras =====================
+     Formato: ["SÍ·LA·BAS", "dica", "figura"]. O ponto (·) separa as sílabas;
+     o hífen faz parte da palavra (GUARDA-CHUVA). */
+  const BANK = {
+    facil: [
+      ["GA·TO", "Animal que faz miau", "🐱"],
+      ["BO·LA", "Brinquedo redondo para chutar", "⚽"],
+      ["SOL", "Brilha no céu durante o dia", "☀️"],
+      ["LU·A", "Aparece no céu à noite", "🌙"],
+      ["PA·TO", "Ave que nada e faz quá-quá", "🦆"],
+      ["CA·SA", "Lugar onde a gente mora", "🏠"],
+      ["RA·TO", "Bichinho que adora queijo", "🐭"],
+      ["SA·PO", "Pula na lagoa e faz croac", "🐸"],
+      ["U·VA", "Fruta pequena que nasce em cachos", "🍇"],
+      ["BO·LO", "Doce da festa de aniversário", "🎂"],
+      ["DA·DO", "Cubo com bolinhas para jogar", "🎲"],
+      ["FA·DA", "Tem asas e varinha mágica", "🧚"],
+      ["VA·CA", "Animal que dá leite e faz muuu", "🐄"],
+      ["PÃO", "A gente come no café da manhã", "🍞"],
+      ["LE·ÃO", "O rei da selva", "🦁"],
+      ["O·VO", "A galinha bota", "🥚"],
+      ["MA·LA", "Leva as roupas na viagem", "🧳"],
+      ["PI·PA", "Voa no céu presa numa linha", "🪁"],
+      ["MEI·A", "A gente veste no pé antes do sapato", "🧦"],
+      ["LO·BO", "Uiva para a lua", "🐺"],
+      ["FO·CA", "Bate palmas e nada no mar gelado", "🦭"],
+      ["MAR", "Água salgada cheia de ondas", "🌊"],
+      ["FLOR", "Tem pétalas e cheiro bom", "🌸"],
+      ["REI", "Usa coroa e mora no castelo", "👑"],
+      ["CÉU", "Fica lá em cima e é azul", "🌤️"],
+      ["PÉ", "Parte do corpo que usamos para andar", "🦶"],
+      ["MÃO", "Tem cinco dedos e serve para pegar", "✋"],
+      ["BOI", "Animal grande com chifres", "🐂"],
+      ["MEL", "Doce que a abelha faz", "🍯"],
+      ["CA·MA", "Onde a gente dorme", "🛏️"],
+      ["SU·CO", "Bebida feita de fruta", "🧃"],
+      ["PE·RA", "Fruta verde com formato de gota", "🍐"],
+      ["FO·GO", "É quente e queima", "🔥"],
+      ["BE·BÊ", "Criança bem pequenininha", "👶"],
+      ["DE·DO", "A mão tem cinco", "☝️"],
+      ["GA·LO", "Canta cocoricó de manhã", "🐓"],
+      ["MO·TO", "Tem duas rodas e motor", "🏍️"],
+      ["TREM", "Anda nos trilhos e faz piuí", "🚂"],
+      ["SO·PA", "Comida quente que se toma de colher", "🍲"],
+      ["MA·PA", "Mostra onde ficam os lugares", "🗺️"],
+      ["I·LHA", "Pedaço de terra cercado de água", "🏝️"],
+      ["BO·CA", "Usamos para comer e falar", "👄"],
+      ["GE·LO", "Água que ficou dura de tão fria", "🧊"],
+      ["NE·VE", "Floquinhos brancos que caem no frio", "❄️"],
+      ["FI·TA", "Vira um laço bonito no cabelo", "🎀"],
+      ["RO·SA", "Flor vermelha com espinhos", "🌹"],
+      ["CA·FÉ", "Bebida quentinha da manhã", "☕"],
+      ["CHÁ", "Bebida feita com folhas", "🍵"],
+      ["A·VÔ", "O pai do papai ou da mamãe", "👴"],
+      ["A·NEL", "Enfeite que a gente usa no dedo", "💍"],
+      ["SI·NO", "Faz blém blém", "🔔"],
+      ["UR·SO", "Bicho peludo que gosta de mel", "🐻"],
+      ["CO·CO", "Fruta dura com água dentro", "🥥"],
+      ["BO·TA", "Calçado de cano alto", "👢"],
+    ],
+    medio: [
+      ["CA·VA·LO", "Animal que a gente pode montar", "🐴"],
+      ["BA·NA·NA", "Fruta amarela que o macaco adora", "🍌"],
+      ["MA·CA·CO", "Pula de galho em galho", "🐒"],
+      ["ES·CO·LA", "Lugar onde a gente aprende a ler", "🏫"],
+      ["SA·PA·TO", "A gente calça nos pés", "👞"],
+      ["TO·MA·TE", "Fruto vermelho da salada", "🍅"],
+      ["GI·RA·FA", "Animal de pescoço bem comprido", "🦒"],
+      ["CO·E·LHO", "Tem orelhas grandes e pula", "🐰"],
+      ["PEI·XE", "Vive na água e tem nadadeiras", "🐟"],
+      ["ES·TRE·LA", "Brilha no céu à noite", "⭐"],
+      ["LÁ·PIS", "Usamos para escrever e desenhar", "✏️"],
+      ["MA·ÇÃ", "Fruta vermelha e crocante", "🍎"],
+      ["ÁR·VO·RE", "Tem tronco, galhos e folhas", "🌳"],
+      ["CA·MI·SA", "Roupa que a gente veste no corpo", "👕"],
+      ["NU·VEM", "Fica no céu e pode trazer chuva", "☁️"],
+      ["CE·NOU·RA", "Legume laranja que o coelho adora", "🥕"],
+      ["JA·NE·LA", "Abrimos para entrar luz e vento", "🪟"],
+      ["PA·NE·LA", "Usamos para cozinhar no fogão", "🍲"],
+      ["BO·NE·CA", "Brinquedo que parece uma pessoa", "🪆"],
+      ["BA·LÃO", "Enche de ar e enfeita a festa", "🎈"],
+      ["LI·VRO", "Tem páginas cheias de histórias", "📚"],
+      ["PRAI·A", "Tem areia, sol e mar", "🏖️"],
+      ["CHU·VA", "Água que cai das nuvens", "🌧️"],
+      ["ZE·BRA", "Parece um cavalo listrado", "🦓"],
+      ["TI·GRE", "Gato bem grande com listras", "🐯"],
+      ["POR·CO", "Faz oinc oinc", "🐷"],
+      ["O·VE·LHA", "Tem lã e faz méé", "🐑"],
+      ["CO·RU·JA", "Ave que fica acordada à noite", "🦉"],
+      ["A·BE·LHA", "Faz mel e zumbido", "🐝"],
+      ["A·RA·NHA", "Tem oito patas e faz teia", "🕷️"],
+      ["CAR·RO", "Tem quatro rodas e anda na rua", "🚗"],
+      ["BAR·CO", "Navega na água", "⛵"],
+      ["A·VI·ÃO", "Voa levando pessoas", "✈️"],
+      ["LI·MÃO", "Fruta azedinha", "🍋"],
+      ["MI·LHO", "Grão amarelo que vira pipoca", "🌽"],
+      ["PI·PO·CA", "Estoura na panela e se come no cinema", "🍿"],
+      ["QUEI·JO", "Amarelinho, o rato adora", "🧀"],
+      ["SOR·VE·TE", "Doce gelado de casquinha", "🍦"],
+      ["PI·RA·TA", "Tem tapa-olho e procura tesouro", "🏴‍☠️"],
+      ["CAS·TE·LO", "Onde moram o rei e a rainha", "🏰"],
+      ["PA·LHA·ÇO", "Faz graça no circo", "🤡"],
+      ["O·RE·LHA", "Usamos para ouvir", "👂"],
+      ["CA·DEI·RA", "Móvel para sentar", "🪑"],
+      ["RE·LÓ·GIO", "Mostra as horas", "⏰"],
+      ["TE·SOU·RA", "Usamos para cortar papel", "✂️"],
+      ["MO·CHI·LA", "Leva os cadernos para a escola", "🎒"],
+      ["VI·O·LÃO", "Instrumento com cordas", "🎸"],
+      ["FOR·MI·GA", "Bichinho pequeno que trabalha muito", "🐜"],
+      ["CA·RA·COL", "Anda devagar com a casinha nas costas", "🐌"],
+      ["POL·VO", "Tem oito braços e vive no mar", "🐙"],
+      ["BA·LEI·A", "O maior animal do mar", "🐳"],
+      ["GA·LI·NHA", "Bota ovos e faz có-có-có", "🐔"],
+    ],
+    dificil: [
+      ["E·LE·FAN·TE", "Animal enorme com uma tromba", "🐘"],
+      ["BOR·BO·LE·TA", "Inseto com asas coloridas", "🦋"],
+      ["CHO·CO·LA·TE", "Doce feito de cacau", "🍫"],
+      ["BI·CI·CLE·TA", "Tem duas rodas e pedais", "🚲"],
+      ["TAR·TA·RU·GA", "Anda devagar e carrega um casco", "🐢"],
+      ["A·BA·CA·XI", "Fruta com uma coroa de folhas", "🍍"],
+      ["DI·NOS·SAU·RO", "Bicho gigante que viveu há muito tempo", "🦖"],
+      ["CO·RA·ÇÃO", "Bate dentro do peito", "❤️"],
+      ["HE·LI·CÓP·TE·RO", "Voa com uma hélice em cima", "🚁"],
+      ["JA·CA·RÉ", "Tem muitos dentes e vive no rio", "🐊"],
+      ["PAS·SA·RI·NHO", "Tem penas e canta na árvore", "🐦"],
+      ["FO·GUE·TE", "Leva os astronautas para o espaço", "🚀"],
+      ["ME·LAN·CI·A", "Verde por fora e vermelha por dentro", "🍉"],
+      ["GUAR·DA-CHU·VA", "Abre quando começa a chover", "☂️"],
+      ["AR·CO-Í·RIS", "Aparece colorido depois da chuva", "🌈"],
+      ["PIN·GUIM", "Ave que não voa e mora no gelo", "🐧"],
+      ["AS·TRO·NAU·TA", "Pessoa que viaja para o espaço", "🧑‍🚀"],
+      ["MO·RAN·GO", "Frutinha vermelha com sementes por fora", "🍓"],
+      ["CA·CHOR·RO", "Melhor amigo das pessoas, faz au au", "🐶"],
+      ["FLO·RES·TA", "Lugar com muitas e muitas árvores", "🌲"],
+      ["GE·LA·DEI·RA", "Deixa a comida geladinha", "🧊"],
+      ["COM·PU·TA·DOR", "Tem tela e teclado para digitar", "💻"],
+      ["TE·LE·FO·NE", "Usamos para ligar para as pessoas", "📞"],
+      ["TE·LE·VI·SÃO", "Aparelho para ver desenhos", "📺"],
+      ["CA·MI·NHÃO", "Carro grande que carrega cargas", "🚚"],
+      ["AM·BU·LÂN·CI·A", "Leva quem está doente ao hospital", "🚑"],
+      ["BOM·BEI·RO", "Apaga incêndios", "🧑‍🚒"],
+      ["PRO·FES·SO·RA", "Ensina as crianças na escola", "👩‍🏫"],
+      ["DEN·TIS·TA", "Cuida dos nossos dentes", "🦷"],
+      ["BRI·GA·DEI·RO", "Docinho de festa com granulado", "🍬"],
+      ["SAN·DU·Í·CHE", "Lanche com recheio entre dois pães", "🥪"],
+      ["HAM·BÚR·GUER", "Lanche redondo com carne no meio", "🍔"],
+      ["MOR·CE·GO", "Voa à noite e dorme de ponta-cabeça", "🦇"],
+      ["HI·PO·PÓ·TA·MO", "Animal pesado que adora ficar na água", "🦛"],
+      ["RI·NO·CE·RON·TE", "Animal grande com chifre no nariz", "🦏"],
+      ["ES·QUI·LO", "Tem rabo peludo e guarda nozes", "🐿️"],
+      ["CAN·GU·RU", "Pula e leva o filhote numa bolsa", "🦘"],
+      ["GOL·FI·NHO", "Animal esperto que salta no mar", "🐬"],
+      ["TU·BA·RÃO", "Peixe grande com muitos dentes", "🦈"],
+      ["PA·PA·GAI·O", "Ave verde que imita a nossa fala", "🦜"],
+      ["JO·A·NI·NHA", "Besourinho vermelho com bolinhas pretas", "🐞"],
+      ["TRA·VES·SEI·RO", "Apoia a cabeça na hora de dormir", "🛏️"],
+      ["PI·RU·LI·TO", "Doce com um palitinho", "🍭"],
+      ["GI·RAS·SOL", "Flor amarela que gira atrás do sol", "🌻"],
+      ["PRE·SEN·TE", "Ganhamos embrulhado no aniversário", "🎁"],
+      ["A·NI·VER·SÁ·RI·O", "Festa do dia em que a gente nasceu", "🎉"],
+      ["A·BÓ·BO·RA", "Legume laranja e redondo", "🎃"],
+      ["PRIN·CE·SA", "Filha do rei e da rainha", "👸"],
+      ["DRA·GÃO", "Bicho de histórias que solta fogo", "🐉"],
+      ["U·NI·CÓR·NI·O", "Cavalo mágico com um chifre na testa", "🦄"],
+      ["SE·REI·A", "Metade moça, metade peixe", "🧜‍♀️"],
+    ],
+  };
+
+  const LEVELS = [["facil", "Fácil"], ["medio", "Médio"], ["dificil", "Difícil"]];
+  const LEVEL_NAME = Object.fromEntries(LEVELS);
+  const ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
+  const CHEERS = ["Muito bem!", "Você acertou!", "Parabéns!", "Arrasou!", "Isso aí!"];
+
+  /* ===================== Utilidades ===================== */
+  const $ = (id) => document.getElementById(id);
+  const base = (ch) => ch.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+  const isLetter = (ch) => /^[A-Z]$/.test(base(ch));
+  const wordOf = (e) => e[0].replace(/·/g, "");
+  const sylOf = (e) => e[0].split("·");
+  const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const bump = (el, cls = "shake") => { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("forca:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem("forca:" + k, JSON.stringify(v)); } catch {} },
+  };
+
+  const S = {
+    stars: store.get("stars", {}),
+    levels: store.get("levels", {}),
+    sound: store.get("sound", true),
+    bags: {}, last: {},
+    current: null,
+  };
+  // versão antiga guardava só os acertos da forca como número
+  if (typeof S.stars !== "object" || S.stars === null) S.stars = { forca: Number(S.stars) || 0 };
+
+  const levelOf = (id) => (LEVEL_NAME[S.levels[id]] ? S.levels[id] : "facil");
+  const totalStars = () => Object.values(S.stars).reduce((a, b) => a + (Number(b) || 0), 0);
+  function addStar(id) {
+    S.stars[id] = (S.stars[id] || 0) + 1;
+    store.set("stars", S.stars);
+    renderHeader();
+  }
+
+  // sorteia sem repetir até usar todas as palavras do nível
+  function drawWord(id, filter = () => true) {
+    const lvl = levelOf(id), k = id + ":" + lvl;
+    if (!S.bags[k] || !S.bags[k].length) {
+      const bag = shuffle(BANK[lvl].filter(filter));
+      if (bag.length > 1 && bag[bag.length - 1] === S.last[id]) bag.unshift(bag.pop());
+      S.bags[k] = bag;
+    }
+    return (S.last[id] = S.bags[k].pop());
+  }
+
+  /* ---------- som ---------- */
+  let audio;
+  function beep(notes) {
+    if (!S.sound) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      let t = audio.currentTime;
+      for (const [freq, dur, type] of notes) {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = type || "triangle"; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g).connect(audio.destination);
+        o.start(t); o.stop(t + dur + 0.02);
+        t += dur * 0.8;
+      }
+    } catch {}
+  }
+  const SFX = {
+    good: () => beep([[660, .12], [880, .16]]),
+    bad: () => beep([[220, .22, "sine"], [180, .25, "sine"]]),
+    win: () => beep([[523, .14], [659, .14], [784, .14], [1047, .3]]),
+    lose: () => beep([[392, .25, "sine"], [330, .25, "sine"], [262, .4, "sine"]]),
+  };
+
+  /* ---------- voz (ditado) ---------- */
+  const Speech = {
+    ok: "speechSynthesis" in window && "SpeechSynthesisUtterance" in window,
+    voice: null, loaded: false,
+    init() {
+      if (!this.ok) return;
+      const load = () => {
+        const vs = speechSynthesis.getVoices();
+        if (!vs.length) return;
+        this.loaded = true;
+        this.voice = vs.find((v) => /pt[-_]BR/i.test(v.lang)) || vs.find((v) => /^pt/i.test(v.lang)) || null;
+        if (S.current === "ditado") ditado.voiceCheck();
+      };
+      load();
+      try { speechSynthesis.addEventListener("voiceschanged", load); } catch {}
+    },
+    say(text, rate = 0.85) {
+      if (!this.ok) return;
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text.toLowerCase());
+        u.lang = "pt-BR"; u.rate = rate;
+        if (this.voice) u.voice = this.voice;
+        speechSynthesis.speak(u);
+      } catch {}
+    },
+    stop() { try { this.ok && speechSynthesis.cancel(); } catch {} },
+  };
+
+  /* ---------- confete ---------- */
+  function confetti() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const c = $("confetti"), ctx = c.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const colors = ["#FF7A3D", "#3D7BFF", "#22A565", "#FFC93D", "#E0464B", "#B26BFF"];
+    const ps = Array.from({ length: 140 }, () => ({
+      x: innerWidth / 2 + (Math.random() - .5) * 200, y: innerHeight * .35,
+      vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4,
+      r: Math.random() * 6 + 4, a: Math.random() * 6, va: (Math.random() - .5) * .3,
+      c: colors[Math.floor(Math.random() * colors.length)],
+    }));
+    let frame = 0;
+    (function tick() {
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      for (const p of ps) {
+        p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+        ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2);
+        ctx.restore();
+      }
+      if (++frame < 180) requestAnimationFrame(tick);
+      else ctx.clearRect(0, 0, innerWidth, innerHeight);
+    })();
+  }
+
+  /* ---------- ícones e pedaços de tela ---------- */
+  const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICON = {
+    bulb: svg('<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/>'),
+    speaker: svg('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'),
+    mute: svg('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/>'),
+    back: svg('<path d="M15 18l-6-6 6-6"/>'),
+  };
+  const HEART = '<path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/>';
+
+  const keyBtn = (k, label = k, cls = "", aria = "Letra " + k) =>
+    `<button type="button" class="key ${cls}" data-key="${k}" aria-label="${aria}">${label}</button>`;
+  const letterKeys = () => ROWS.map((row) => `<div class="krow">${[...row].map((L) => keyBtn(L)).join("")}</div>`).join("");
+
+  const hintBtnHTML = (label = "Dica") => `<button type="button" class="btn ghost" id="hint-btn">${ICON.bulb} ${label}</button>`;
+  const hintHTML = () => `<div class="hint" id="hint" hidden><span class="pic" id="hint-pic"></span><span id="hint-text"></span></div>`;
+  function showHint(pic, text) {
+    $("hint-pic").textContent = pic || "";
+    $("hint-text").textContent = text;
+    $("hint").hidden = false;
+    $("hint-btn").disabled = true;
+  }
+  function resetHint() { if ($("hint")) $("hint").hidden = true; if ($("hint-btn")) $("hint-btn").disabled = false; }
+
+  const resultHTML = () => `<div class="result" id="result" hidden>
+      <div><h2 id="result-title"></h2><p id="result-text"></p></div>
+      <button type="button" class="btn" id="next-btn">Próxima <kbd>Enter</kbd></button>
+    </div>`;
+  function showResult(win, title, text) {
+    const r = $("result");
+    r.className = "result " + (win ? "win" : "lose");
+    $("result-title").textContent = title;
+    $("result-text").textContent = text;
+    r.hidden = false;
+    if (win) { SFX.win(); confetti(); } else SFX.lose();
+    $("next-btn").focus({ preventScroll: true });
+  }
+  const hideResult = () => { $("result").hidden = true; };
+
+  function slotsHTML(chars, cls) {
+    return chars.map((ch, i) => isLetter(ch) || ch === ""
+      ? `<span class="slot ${cls(i) || ""}">${ch}</span>`
+      : `<span class="slot sep">${ch}</span>`).join("");
+  }
+
+  /* ===================== Jogo 1: Forca ===================== */
+  const forca = (() => {
+    const MAX = 6;
+    const PARTS = ["p-head", "p-body", "p-larm", "p-rarm", "p-lleg", "p-rleg"];
+    const MOUTH = { happy: "M141 79 Q150 87 159 79", ok: "M142 81 L158 81", worried: "M141 84 Q150 77 159 84" };
+    let st = null;
+    const letters = () => [...st.word].filter(isLetter).map(base);
+    const solved = () => letters().every((l) => st.guessed.has(l));
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet cols">
+        <section class="stage" aria-label="Forca">
+          <svg class="gallows" id="gallows" viewBox="0 0 220 260" role="img" aria-label="Desenho da forca">
+            <ellipse class="ground" cx="95" cy="248" rx="90" ry="8"></ellipse>
+            <path class="wood" d="M20 245 H170 M50 245 V20 H152 M50 58 L88 20"></path>
+            <path class="rope" d="M150 22 V50"></path>
+            <g class="figure" id="figure">
+              <path class="part body" id="p-body" pathLength="1" d="M150 94 V160"></path>
+              <path class="part" id="p-larm" pathLength="1" d="M150 110 L122 140"></path>
+              <path class="part" id="p-rarm" pathLength="1" d="M150 110 L178 140"></path>
+              <path class="part" id="p-lleg" pathLength="1" d="M150 158 L128 206"></path>
+              <path class="part" id="p-rleg" pathLength="1" d="M150 158 L172 206"></path>
+              <g class="head-group" id="p-head">
+                <circle class="head" cx="150" cy="72" r="22"></circle>
+                <g class="face">
+                  <circle class="eye" cx="142" cy="68" r="2.8"></circle>
+                  <circle class="eye" cx="158" cy="68" r="2.8"></circle>
+                  <path id="mouth" d="${MOUTH.happy}"></path>
+                  <path class="tear" d="M160 73 q3 5 0 7 q-3 -2 0 -7z"></path>
+                </g>
+              </g>
+            </g>
+          </svg>
+          <div class="hearts" id="hearts" aria-hidden="true"></div>
+          <p class="tries-label" id="tries" aria-live="polite"></p>
+        </section>
+        <section class="play" aria-label="Palavra">
+          <div><p class="eyebrow" id="word-label"></p><div class="word" id="word" aria-live="polite"></div></div>
+          <div class="hint-row">${hintBtnHTML()}${hintHTML()}</div>
+          <div class="lists">
+            <div><p class="eyebrow">Letras erradas</p><div class="chips" id="wrong"></div></div>
+            <div><p class="eyebrow">Letras digitadas</p><div class="chips" id="typed"></div></div>
+          </div>
+          <div>
+            <div class="keyboard" id="keyboard">${letterKeys()}</div>
+            <p class="kb-note">Use o teclado do computador ou toque nas letras. A letra <b>A</b> também mostra <b>Á, Ã, Â</b> e o <b>C</b> mostra o <b>Ç</b>.</p>
+          </div>
+        </section>
+        ${resultHTML()}
+      </div>`;
+      $("keyboard").addEventListener("click", (e) => { const k = e.target.closest(".key"); if (k) guess(k.dataset.key); });
+      $("hint-btn").onclick = () => { st.hint = true; render(); };
+      $("next-btn").onclick = next;
+      next();
+    }
+
+    function next() {
+      const entry = drawWord("forca");
+      st = { entry, word: wordOf(entry), guessed: new Set(), errors: 0, over: false, hint: false };
+      hideResult(); resetHint();
+      $("figure").classList.remove("win", "sad");
+      render();
+    }
+
+    function guess(raw) {
+      if (st.over) return;
+      const L = base(raw);
+      if (!/^[A-Z]$/.test(L) || st.guessed.has(L)) return;
+      st.guessed.add(L);
+      if (letters().includes(L)) {
+        SFX.good();
+        render(L);
+        if (solved()) finish(true);
+      } else {
+        st.errors++;
+        SFX.bad();
+        render();
+        bump($("gallows"));
+        if (st.errors >= MAX) finish(false);
+      }
+    }
+
+    function finish(won) {
+      st.over = true;
+      render();
+      if (won) {
+        addStar("forca");
+        $("figure").classList.add("win");
+        showResult(true, pick(CHEERS), `A palavra é ${st.word}.` + (st.errors === 0 ? " E sem errar nenhuma letra!" : ""));
+      } else {
+        $("figure").classList.add("sad");
+        showResult(false, "Quase!", `A palavra era ${st.word}. Vamos tentar outra?`);
+      }
+    }
+
+    function render(justHit) {
+      $("word").innerHTML = [...st.word].map((ch) => {
+        if (!isLetter(ch)) return `<span class="slot sep">${ch}</span>`;
+        if (st.guessed.has(base(ch))) return `<span class="slot${justHit === base(ch) ? " pop" : ""}">${ch}</span>`;
+        return st.over ? `<span class="slot missed">${ch}</span>` : `<span class="slot"></span>`;
+      }).join("");
+      $("word-label").textContent = `Palavra · ${letters().length} letras`;
+
+      PARTS.forEach((id, i) => $(id).classList.toggle("on", i < st.errors || (st.over && solved() && id === "p-head")));
+      $("mouth").setAttribute("d", st.over ? (solved() ? MOUTH.happy : MOUTH.worried)
+        : st.errors >= 4 ? MOUTH.worried : st.errors >= 2 ? MOUTH.ok : MOUTH.happy);
+
+      const left = MAX - st.errors;
+      $("hearts").innerHTML = Array.from({ length: MAX }, (_, i) => `<svg viewBox="0 0 24 24" class="${i < left ? "full" : "lost"}">${HEART}</svg>`).join("");
+      $("tries").textContent = left === 1 ? "Só mais 1 chance!" : `${left} chances`;
+
+      const wrong = [...st.guessed].filter((l) => !letters().includes(l));
+      $("wrong").innerHTML = wrong.length ? wrong.map((l) => `<span class="chip bad">${l}</span>`).join("") : '<span class="empty">Nenhuma ainda</span>';
+      $("typed").innerHTML = st.guessed.size
+        ? [...st.guessed].map((l) => `<span class="chip ${letters().includes(l) ? "good" : "bad"}">${l}</span>`).join("")
+        : '<span class="empty">Digite uma letra</span>';
+
+      document.querySelectorAll("#keyboard .key").forEach((k) => {
+        const L = k.dataset.key;
+        k.classList.remove("good", "bad");
+        if (st.guessed.has(L)) k.classList.add(letters().includes(L) ? "good" : "bad");
+        k.disabled = st.guessed.has(L) || st.over;
+      });
+      if (st.hint) showHint(st.entry[2], st.entry[1]);
+    }
+
+    function key(e) {
+      if (e.key.length === 1 && isLetter(e.key)) { guess(e.key); return true; }
+      return false;
+    }
+    return { mount, next, key, over: () => !!st && st.over };
+  })();
+
+  /* ===================== Jogo 2: Monte a palavra ===================== */
+  const monte = (() => {
+    let st = null;
+    const wantBase = () => base(st.chars[st.pos] || "");
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet one">
+        <div class="prompt">
+          <span class="big-pic" id="pic" aria-hidden="true"></span>
+          <div><p class="eyebrow" id="word-label"></p><p class="prompt-text">Que palavra é essa? Monte com as letras.</p></div>
+        </div>
+        <div class="word center" id="word" aria-live="polite"></div>
+        <div class="tiles" id="tiles"></div>
+        <div class="hint-row center">${hintBtnHTML()}${hintHTML()}</div>
+        <p class="kb-note">Toque nas letras ou digite no teclado, na ordem certa.</p>
+        ${resultHTML()}
+      </div>`;
+      $("tiles").addEventListener("click", (e) => { const t = e.target.closest(".tile"); if (t && !t.disabled) tryTile(+t.dataset.i); });
+      $("hint-btn").onclick = () => { st.hint = true; render(); };
+      $("next-btn").onclick = next;
+      next();
+    }
+
+    function next() {
+      const entry = drawWord("monte");
+      const word = wordOf(entry);
+      const chars = [...word];
+      const letters = chars.filter(isLetter);
+      let pool = letters.slice();
+      if (levelOf("monte") === "dificil") {
+        const extra = shuffle([..."ABCDEFGILMNOPRSTUVZ"].filter((c) => !letters.some((l) => base(l) === c))).slice(0, 2);
+        pool = pool.concat(extra);
+      }
+      let order = shuffle(pool);
+      for (let n = 0; n < 5 && pool.length > 2 && order.join("") === pool.join(""); n++) order = shuffle(pool);
+      st = { entry, word, chars, tiles: order.map((ch) => ({ ch, used: false })), pos: 0, mistakes: 0, over: false, hint: false };
+      skipFixed();
+      hideResult(); resetHint();
+      $("pic").textContent = entry[2];
+      render();
+    }
+
+    function skipFixed() { while (st.pos < st.chars.length && !isLetter(st.chars[st.pos])) st.pos++; }
+
+    function tryTile(i) {
+      if (st.over) return;
+      const t = st.tiles[i];
+      if (base(t.ch) === wantBase()) {
+        t.used = true;
+        const just = st.pos;
+        st.pos++; skipFixed();
+        SFX.good();
+        if (st.pos >= st.chars.length) {
+          st.over = true;
+          render(just);
+          addStar("monte");
+          showResult(true, pick(CHEERS), `Você escreveu ${st.word}!` + (st.mistakes === 0 ? " Sem nenhum erro!" : ""));
+        } else render(just);
+      } else {
+        st.mistakes++;
+        SFX.bad();
+        const el = document.querySelector(`.tile[data-i="${i}"]`);
+        if (el) { bump(el); el.classList.add("nope"); setTimeout(() => el.classList.remove("nope"), 500); }
+      }
+    }
+
+    function render(just) {
+      const shown = st.chars.map((ch, i) => (!isLetter(ch) || i < st.pos ? ch : ""));
+      $("word").innerHTML = slotsHTML(shown, (i) => (i === just ? "pop" : !st.over && i === st.pos ? "cur" : ""));
+      $("word-label").textContent = `${st.chars.filter(isLetter).length} letras`;
+      let glow = -1;
+      if (st.hint && !st.over) glow = st.tiles.findIndex((t) => !t.used && base(t.ch) === wantBase());
+      $("tiles").innerHTML = st.tiles.map((t, i) =>
+        `<button type="button" class="tile${t.used ? " used" : ""}${i === glow ? " glow" : ""}" data-i="${i}" aria-label="Letra ${t.ch}" ${t.used || st.over ? "disabled" : ""}>${t.ch}</button>`
+      ).join("");
+      if (st.hint) showHint("", st.entry[1] + ". A próxima letra está brilhando.");
+    }
+
+    function key(e) {
+      if (e.key.length !== 1 || !isLetter(e.key)) return false;
+      if (st.over) return true;
+      const L = base(e.key);
+      let i = st.tiles.findIndex((t) => !t.used && base(t.ch) === L && L === wantBase());
+      if (i < 0) i = st.tiles.findIndex((t) => !t.used && base(t.ch) === L);
+      if (i >= 0) tryTile(i);
+      else { st.mistakes++; SFX.bad(); bump($("word")); }
+      return true;
+    }
+    return { mount, next, key, over: () => !!st && st.over };
+  })();
+
+  /* ===================== Jogo 3: Complete a sílaba ===================== */
+  const silaba = (() => {
+    let st = null;
+    const VOWELS = "AEIOUÁÀÂÃÉÊÍÓÔÕÚ";
+    const ONSETS = ["B", "C", "D", "F", "G", "L", "M", "N", "P", "R", "S", "T", "V", "J", "X", "Z", "CH", "LH", "NH"];
+    const fits = (e) => e[0].includes("·") && !e[0].includes("-");
+
+    // sílabas parecidas para confundir: troca a consoante, troca a vogal ou tira a última letra
+    function options(syl, n) {
+      const m = syl.match(new RegExp(`^(QU|GU(?=[EIÉÍÊ])|[^${VOWELS}]*)(.*)$`));
+      const onset = m[1], rest = m[2];
+      const v0 = base(rest[0] || "");
+      const swapOnset = shuffle(ONSETS).filter((o) => o !== onset).map((o) => o + rest);
+      const swapVowel = shuffle([..."AEIOU"]).filter((v) => v !== v0).map((v) => onset + v + rest.slice(1));
+      const cands = [];
+      if (/[RSLMN]$/.test(syl) && syl.length > 2) cands.push(syl.slice(0, -1));
+      for (let i = 0; i < 6; i++) cands.push(swapVowel[i], swapOnset[i]);
+      const out = new Set([syl]);
+      for (const c of cands) { if (out.size >= n) break; if (c && c !== syl) out.add(c); }
+      return shuffle([...out]);
+    }
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet one">
+        <div class="prompt">
+          <span class="big-pic" id="pic" aria-hidden="true"></span>
+          <div><p class="eyebrow" id="word-label"></p><p class="prompt-text">Qual sílaba está faltando?</p></div>
+          ${Speech.ok ? `<button type="button" class="btn ghost" id="listen">${ICON.speaker} Ouvir</button>` : ""}
+        </div>
+        <div class="syls" id="syls" aria-live="polite"></div>
+        <div class="options" id="options"></div>
+        <div class="hint-row center">${hintBtnHTML()}${hintHTML()}</div>
+        <p class="kb-note">Toque na sílaba certa ou aperte o número dela no teclado.</p>
+        ${resultHTML()}
+      </div>`;
+      $("options").addEventListener("click", (e) => { const b = e.target.closest(".opt"); if (b && !b.disabled) choose(+b.dataset.i); });
+      if ($("listen")) $("listen").onclick = () => Speech.say(st.word);
+      $("hint-btn").onclick = () => { st.hint = true; render(); };
+      $("next-btn").onclick = next;
+      next();
+    }
+
+    function next() {
+      const entry = drawWord("silaba", fits);
+      const syls = sylOf(entry);
+      const hide = rand(0, syls.length - 1);
+      const n = levelOf("silaba") === "dificil" ? 4 : 3;
+      st = { entry, word: wordOf(entry), syls, hide, opts: options(syls[hide], n), wrong: new Set(), over: false, won: false, hint: false };
+      hideResult(); resetHint();
+      $("pic").textContent = entry[2];
+      render();
+    }
+
+    function choose(i) {
+      if (st.over) return;
+      if (st.opts[i] === st.syls[st.hide]) {
+        st.over = st.won = true;
+        SFX.good();
+        render();
+        addStar("silaba");
+        showResult(true, pick(CHEERS), `${st.syls.join("-")}: ${st.word} tem ${st.syls.length} sílabas.`);
+      } else {
+        st.wrong.add(i);
+        SFX.bad();
+        bump($("syls"));
+        if (st.wrong.size >= 2) {
+          st.over = true;
+          render();
+          showResult(false, "Quase!", `A sílaba certa era ${st.syls[st.hide]}: ${st.syls.join("-")}.`);
+        } else render();
+      }
+    }
+
+    function render() {
+      const correct = st.syls[st.hide];
+      $("syls").innerHTML = st.syls.map((s, i) => {
+        if (i !== st.hide) return `<span class="syl">${s}</span>`;
+        if (!st.over) return `<span class="syl missing">?</span>`;
+        return `<span class="syl ${st.won ? "good" : "bad"}">${s}</span>`;
+      }).join('<span class="dash" aria-hidden="true">-</span>');
+      $("word-label").textContent = `${st.syls.length} sílabas`;
+      $("options").innerHTML = st.opts.map((o, i) => {
+        const cls = st.wrong.has(i) ? "bad" : st.over && o === correct ? "good" : "";
+        return `<button type="button" class="opt ${cls}" data-i="${i}" ${st.over || st.wrong.has(i) ? "disabled" : ""}><span class="num">${i + 1}</span>${o}</button>`;
+      }).join("");
+      if (st.hint) showHint("", st.entry[1]);
+    }
+
+    function key(e) {
+      if (/^[1-9]$/.test(e.key)) { const i = +e.key - 1; if (st && i < st.opts.length && !st.wrong.has(i)) choose(i); return true; }
+      if (e.key === " " && Speech.ok) { Speech.say(st.word); return true; }
+      return false;
+    }
+    return { mount, next, key, over: () => !!st && st.over, leave: () => Speech.stop() };
+  })();
+
+  /* ===================== Jogo 4: Ditado falado ===================== */
+  const ditado = (() => {
+    let st = null;
+    const ACC = ["Ç", "Ã", "Õ", "Á", "É", "Í", "Ó", "Ú", "Â", "Ê", "Ô"];
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet one">
+        <div class="listen-row" id="listen-row">
+          <button type="button" class="btn big" id="say">${ICON.speaker} Ouvir a palavra</button>
+          <button type="button" class="btn ghost" id="say-slow">Ouvir em sílabas</button>
+          ${hintBtnHTML("Ver figura")}
+        </div>
+        <p class="voice-note" id="voice-note" hidden>Este navegador não tem voz em português. Peça para um adulto ler a palavra em voz alta, ou toque em <b>Ver figura</b>.</p>
+        ${hintHTML()}
+        <div>
+          <p class="eyebrow center-text" id="word-label"></p>
+          <div class="word center" id="word" aria-live="polite"></div>
+          <p class="answer-row" id="answer" hidden></p>
+        </div>
+        <div class="keyboard" id="keyboard">
+          ${letterKeys()}
+          <div class="krow acc">${ACC.map((c) => keyBtn(c)).join("")}</div>
+          <div class="krow">${keyBtn("Backspace", "⌫ Apagar", "wide", "Apagar")}${keyBtn("Enter", "Pronto ✓", "wide go", "Pronto")}</div>
+        </div>
+        <p class="kb-note">Escute, escreva e aperte <kbd>Enter</kbd> ou <b>Pronto</b>.</p>
+        ${resultHTML()}
+      </div>`;
+      $("say").onclick = () => Speech.say(st.word);
+      $("say-slow").onclick = () => Speech.say(st.syls.join(", "), 0.6);
+      $("hint-btn").onclick = () => { st.hint = true; render(); };
+      $("keyboard").addEventListener("click", (e) => {
+        const k = e.target.closest(".key"); if (!k) return;
+        press(k.dataset.key);
+      });
+      $("next-btn").onclick = next;
+      if (!Speech.ok) { $("say").hidden = true; $("say-slow").hidden = true; }
+      voiceCheck();
+      next();
+    }
+
+    function voiceCheck() {
+      const note = $("voice-note");
+      if (note) note.hidden = Speech.ok && (!Speech.loaded || !!Speech.voice);
+    }
+
+    function next() {
+      const entry = drawWord("ditado");
+      const word = wordOf(entry);
+      const chars = [...word];
+      st = { entry, word, chars, syls: entry[0].split(/[·-]/), typed: chars.map((c) => (isLetter(c) ? "" : c)), marks: null, over: false, hint: !Speech.ok };
+      hideResult(); resetHint();
+      $("answer").hidden = true;
+      render();
+      setTimeout(() => { if (S.current === "ditado" && st.entry === entry) Speech.say(word); }, 350);
+    }
+
+    function press(k) {
+      if (st.over) return;
+      if (k === "Backspace") {
+        for (let i = st.chars.length - 1; i >= 0; i--) if (isLetter(st.chars[i]) && st.typed[i]) { st.typed[i] = ""; break; }
+        render();
+      } else if (k === "Enter") check();
+      else {
+        const i = st.chars.findIndex((c, j) => isLetter(c) && !st.typed[j]);
+        if (i < 0) { bump($("word")); return; }
+        st.typed[i] = k.toUpperCase();
+        render(i);
+      }
+    }
+
+    function check() {
+      const missing = st.chars.some((c, i) => isLetter(c) && !st.typed[i]);
+      if (missing) { SFX.bad(); bump($("word")); return; }
+      st.marks = st.chars.map((c, i) => (!isLetter(c) ? "" : st.typed[i] === c ? "good" : base(st.typed[i]) === base(c) ? "acc" : "bad"));
+      st.over = true;
+      render();
+      const bad = st.marks.includes("bad"), acc = st.marks.includes("acc");
+      if (!bad) {
+        addStar("ditado");
+        showResult(true, acc ? "Muito bem!" : "Perfeito!", acc ? `Só faltou caprichar no acento: ${st.word}.` : `Você escreveu ${st.word} certinho!`);
+      } else {
+        $("answer").innerHTML = `Jeito certo: <b>${st.word}</b>`;
+        $("answer").hidden = false;
+        showResult(false, "Quase!", "Compare as letras vermelhas com o jeito certo.");
+      }
+    }
+
+    function render(just) {
+      $("word").innerHTML = slotsHTML(st.typed, (i) => {
+        if (st.marks) return st.marks[i];
+        if (i === just) return "pop";
+        const cur = st.chars.findIndex((c, j) => isLetter(c) && !st.typed[j]);
+        return i === cur ? "cur" : "";
+      });
+      $("word-label").textContent = `${st.chars.filter(isLetter).length} letras`;
+      document.querySelectorAll("#keyboard .key").forEach((k) => { k.disabled = st.over; });
+      if (st.hint) showHint(st.entry[2], st.entry[1]);
+    }
+
+    function key(e) {
+      if (e.key === "Backspace" || e.key === "Enter") { press(e.key); return true; }
+      if (e.key.length === 1 && isLetter(e.key)) { press(e.key); return true; }
+      return false;
+    }
+    return { mount, next, key, voiceCheck, over: () => !!st && st.over, leave: () => Speech.stop() };
+  })();
+
+  /* ===================== Jogo 5: Contas divertidas ===================== */
+  const contas = (() => {
+    let st = null;
+    const PICS = ["🍎", "🍓", "⭐", "🐟", "🎈", "🍪", "🐞", "🌸", "🧁", "🐥"];
+
+    function gen(lvl) {
+      const sub = Math.random() < (lvl === "facil" ? .35 : .5);
+      let a, b;
+      if (lvl === "facil") { if (sub) { a = rand(2, 10); b = rand(1, a - 1); } else { a = rand(1, 9); b = rand(1, 10 - a); } }
+      else if (lvl === "medio") { if (sub) { a = rand(8, 20); b = rand(2, a - 1); } else { a = rand(3, 15); b = rand(2, 20 - a); } }
+      else { if (sub) { a = rand(30, 99); b = rand(11, a - 5); } else { a = rand(12, 80); b = rand(11, 99 - a); } }
+      return { a, b, sub, ans: sub ? a - b : a + b };
+    }
+
+    // figuras em fileiras de 5, que ajudam a contar
+    function group(n, goneFrom = Infinity) {
+      let html = "";
+      for (let r = 0; r < n; r += 5) {
+        html += '<div class="five">';
+        for (let i = r; i < Math.min(n, r + 5); i++) html += `<span class="${i >= goneFrom ? "gone" : ""}">${st.pic}</span>`;
+        html += "</div>";
+      }
+      return `<div class="group">${html}</div>`;
+    }
+    const picsHTML = () => st.sub
+      ? group(st.a, st.a - st.b)
+      : `${group(st.a)}<span class="sign">+</span>${group(st.b)}`;
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet one">
+        <div class="pics-row" id="pics" aria-hidden="true"></div>
+        <div class="equation" id="eq" aria-live="polite"></div>
+        <p class="msg" id="msg" aria-live="polite"></p>
+        <div class="hint-row center">${hintBtnHTML()}</div>
+        <div class="hint-box" id="hint-box" hidden></div>
+        <div class="keypad" id="keypad">
+          ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => keyBtn(String(d), d, "", "Número " + d)).join("")}
+          ${keyBtn("Backspace", "⌫", "", "Apagar")}${keyBtn("0", "0", "", "Número 0")}${keyBtn("Enter", "OK", "wide go", "Conferir")}
+        </div>
+        ${resultHTML()}
+      </div>`;
+      $("keypad").addEventListener("click", (e) => { const k = e.target.closest(".key"); if (k) press(k.dataset.key); });
+      $("hint-btn").onclick = () => { st.hint = true; render(); };
+      $("next-btn").onclick = next;
+      next();
+    }
+
+    function next() {
+      st = { ...gen(levelOf("contas")), pic: pick(PICS), input: "", tries: 0, over: false, won: false, hint: false };
+      hideResult();
+      $("hint-btn").disabled = false;
+      $("msg").textContent = "";
+      render();
+    }
+
+    function press(k) {
+      if (st.over) return;
+      if (k === "Backspace") st.input = st.input.slice(0, -1);
+      else if (k === "Enter") return check();
+      else if (/^[0-9]$/.test(k) && st.input.length < 3) st.input = (st.input === "0" ? "" : st.input) + k;
+      $("msg").textContent = "";
+      render();
+    }
+
+    function check() {
+      if (!st.input) { bump($("eq")); return; }
+      const op = st.sub ? "−" : "+";
+      if (Number(st.input) === st.ans) {
+        st.over = st.won = true;
+        render();
+        addStar("contas");
+        showResult(true, pick(CHEERS), `${st.a} ${op} ${st.b} = ${st.ans}`);
+      } else {
+        st.tries++;
+        SFX.bad();
+        bump($("eq"));
+        if (st.tries >= 2) {
+          st.over = true;
+          render();
+          showResult(false, "Quase!", `${st.a} ${op} ${st.b} = ${st.ans}. Vamos para a próxima?`);
+        } else {
+          $("msg").textContent = `${st.input} não é. Tente de novo!`;
+          st.input = "";
+          render();
+        }
+      }
+    }
+
+    function hintContent() {
+      const lvl = levelOf("contas");
+      if (lvl === "facil") {
+        const cells = Array.from({ length: 11 }, (_, i) => {
+          const hop = st.sub ? i < st.a && i >= st.a - st.b : i > st.a && i <= st.a + st.b;
+          return `<span class="cell${i === st.a ? " start" : ""}${hop ? " hop" : ""}">${i}</span>`;
+        }).join("");
+        return `<div>Comece no <b>${st.a}</b> e ande <b>${st.b}</b> ${st.b === 1 ? "casinha" : "casinhas"} para ${st.sub ? "trás" : "a frente"}.</div><div class="numline">${cells}</div>`;
+      }
+      if (lvl === "medio") return `<div>Conte as figuras${st.sub ? " que sobraram" : ""}:</div><div class="pics-row">${picsHTML()}</div>`;
+      const tens = Math.floor(st.b / 10) * 10, ones = st.b % 10, op = st.sub ? "−" : "+";
+      const mid = st.sub ? st.a - tens : st.a + tens;
+      return ones
+        ? `<div>Primeiro as dezenas: <b>${st.a} ${op} ${tens} = ${mid}</b>.<br>Depois as unidades: <b>${mid} ${op} ${ones} = ?</b></div>`
+        : `<div>Pense só nas dezenas: <b>${st.a} ${op} ${tens}</b>. Mude só o primeiro número.</div>`;
+    }
+
+    function render() {
+      const lvl = levelOf("contas");
+      $("pics").innerHTML = lvl === "facil" ? picsHTML() : "";
+      $("pics").hidden = lvl !== "facil";
+      const cls = st.over ? (st.won ? "good" : "bad") : st.input ? "" : "empty";
+      const shown = st.over && !st.won ? st.ans : st.input || "?";
+      $("eq").innerHTML = `<span>${st.a}</span><span class="op">${st.sub ? "−" : "+"}</span><span>${st.b}</span><span class="op">=</span><span class="answer ${cls}">${shown}</span>`;
+      $("hint-box").hidden = !st.hint;
+      if (st.hint) { $("hint-box").innerHTML = hintContent(); $("hint-btn").disabled = true; }
+      document.querySelectorAll("#keypad .key").forEach((k) => { k.disabled = st.over; });
+    }
+
+    function key(e) {
+      if (/^[0-9]$/.test(e.key) || e.key === "Backspace" || e.key === "Enter") { press(e.key); return true; }
+      return false;
+    }
+    return { mount, next, key, over: () => !!st && st.over };
+  })();
+
+  /* ===================== Jogo 6: Palavras cruzadas ===================== */
+  const cruzadas = (() => {
+    // n = quantas palavras; max = tamanho máximo da palavra; size = lado máximo da grade
+    const CFG = {
+      facil: { n: 4, max: 5, size: 7, pics: true },
+      medio: { n: 5, max: 7, size: 9, pics: true },
+      dificil: { n: 6, max: 10, size: 11, pics: false },
+    };
+    const D = { h: [0, 1], v: [1, 0] };
+    const ARROW = { h: "→", v: "↓" };
+    let st = null;
+
+    /* ---------- montagem da grade ---------- */
+    // coloca as palavras uma a uma, sempre cruzando com alguma que já está na grade
+    function layout(words, n, size) {
+      const grid = new Map(), placed = [];
+      const get = (r, c) => grid.get(r + "," + c);
+      let box = [0, 0, 0, 0]; // linha mín, linha máx, coluna mín, coluna máx
+      const grow = (r, c, dir, L) => {
+        const [dr, dc] = D[dir];
+        return [Math.min(box[0], r), Math.max(box[1], r + dr * (L - 1)), Math.min(box[2], c), Math.max(box[3], c + dc * (L - 1))];
+      };
+      // devolve quantos cruzamentos a palavra faz ali, ou -1 se não cabe
+      function score(chars, r, c, dir) {
+        const [dr, dc] = D[dir], L = chars.length;
+        if (get(r - dr, c - dc) || get(r + dr * L, c + dc * L)) return -1;
+        const b = grow(r, c, dir, L);
+        if (b[1] - b[0] >= size || b[3] - b[2] >= size) return -1;
+        let cross = 0;
+        for (let i = 0; i < L; i++) {
+          const rr = r + dr * i, cc = c + dc * i, cell = get(rr, cc);
+          if (cell) { if (cell.ch !== chars[i] || cell[dir]) return -1; cross++; }
+          else if (get(rr + dc, cc + dr) || get(rr - dc, cc - dr)) return -1;
+        }
+        return cross;
+      }
+      function put(entry, chars, r, c, dir) {
+        const [dr, dc] = D[dir];
+        chars.forEach((ch, i) => {
+          const k = (r + dr * i) + "," + (c + dc * i);
+          const cell = grid.get(k) || { ch };
+          cell[dir] = true;
+          grid.set(k, cell);
+        });
+        box = grow(r, c, dir, chars.length);
+        placed.push({ entry, chars, r, c, dir });
+      }
+      for (const entry of words) {
+        if (placed.length >= n) break;
+        const chars = [...wordOf(entry)];
+        if (!placed.length) { put(entry, chars, 0, 0, Math.random() < .5 ? "h" : "v"); continue; }
+        let best = [], top = 0;
+        for (const [k, cell] of grid) {
+          const [r0, c0] = k.split(",").map(Number);
+          chars.forEach((ch, i) => {
+            if (ch !== cell.ch) return;
+            for (const dir of ["h", "v"]) {
+              if (cell[dir]) continue;
+              const [dr, dc] = D[dir], r = r0 - dr * i, c = c0 - dc * i;
+              const s = score(chars, r, c, dir);
+              if (s > top) { top = s; best = []; }
+              if (s > 0 && s === top) best.push([r, c, dir]);
+            }
+          });
+        }
+        if (best.length) { const [r, c, dir] = pick(best); put(entry, chars, r, c, dir); }
+      }
+      return { placed, box, area: (box[1] - box[0] + 1) * (box[3] - box[2] + 1) };
+    }
+
+    // tenta várias vezes e fica com a grade que tem mais palavras e ocupa menos espaço
+    function build() {
+      const lvl = levelOf("cruzadas"), cfg = CFG[lvl];
+      const pool = BANK[lvl].filter((e) => {
+        const w = wordOf(e), L = [...w].length;
+        return !w.includes("-") && L >= 3 && L <= cfg.max;
+      });
+      let best = null;
+      for (let t = 0; t < 60; t++) {
+        const res = layout(shuffle(pool), cfg.n, cfg.size);
+        if (!best || res.placed.length > best.placed.length || (res.placed.length === best.placed.length && res.area < best.area)) best = res;
+        if (best.placed.length >= cfg.n && t >= 15) break;
+      }
+      const [r0, r1, c0, c1] = best.box;
+      const rows = r1 - r0 + 1, cols = c1 - c0 + 1;
+      const grid = Array.from({ length: rows }, () => Array(cols).fill(null));
+      const words = best.placed.map((p) => ({ ...p, r: p.r - r0, c: p.c - c0, solved: false }));
+      words.sort((a, b) => a.r - b.r || a.c - b.c || (a.dir === "h" ? -1 : 1));
+      let num = 0, lastKey = "";
+      words.forEach((w, wi) => {
+        const k = w.r + "," + w.c;
+        if (k !== lastKey) { num++; lastKey = k; }
+        w.num = num;
+        const [dr, dc] = D[w.dir];
+        w.cells = w.chars.map((ch, i) => {
+          const r = w.r + dr * i, c = w.c + dc * i;
+          grid[r][c] = grid[r][c] || { ch, v: "", good: false, bad: false, rev: false, words: {} };
+          grid[r][c].words[w.dir] = wi;
+          return [r, c];
+        });
+        grid[w.r][w.c].num = w.num;
+      });
+      return { grid, words, rows, cols, pics: cfg.pics };
+    }
+
+    /* ---------- ajudantes ---------- */
+    const cellAt = (r, c) => (st.grid[r] && st.grid[r][c]) || null;
+    const locked = (x) => x.good || x.rev;
+    const word = () => st.words[cellAt(...st.sel).words[st.dir]];
+    const posIn = (w) => w.cells.findIndex(([r, c]) => r === st.sel[0] && c === st.sel[1]);
+
+    function select(r, c, dir = st.dir) {
+      const x = cellAt(r, c);
+      if (!x) return;
+      if (x.words[dir] === undefined) dir = dir === "h" ? "v" : "h";
+      st.sel = [r, c]; st.dir = dir;
+    }
+    function selectWord(i) {
+      const w = st.words[i];
+      let k = w.cells.findIndex((p) => !locked(cellAt(...p)) && !cellAt(...p).v);
+      if (k < 0) k = Math.max(0, w.cells.findIndex((p) => !locked(cellAt(...p))));
+      // volta sobre as letras travadas logo antes, para quem digita a palavra desde o começo
+      while (k > 0 && locked(cellAt(...w.cells[k - 1]))) k--;
+      st.sel = w.cells[k];
+      st.dir = w.dir;
+    }
+    function nextUnsolved(from) {
+      const n = st.words.length;
+      for (let k = 1; k <= n; k++) { const i = (from + k) % n; if (!st.words[i].solved) return i; }
+      return -1;
+    }
+
+    /* ---------- tela ---------- */
+    function mount(root) {
+      root.innerHTML = `<div class="sheet cw">
+        <section class="cw-main" aria-label="Grade">
+          <div class="cw-current" id="cw-current" aria-live="polite"></div>
+          <div class="cw-grid" id="cw-grid"></div>
+          <div>
+            <div class="keyboard" id="keyboard">
+              ${letterKeys()}
+              <div class="krow">${keyBtn("Backspace", "⌫ Apagar", "wide", "Apagar")}</div>
+            </div>
+            <p class="kb-note">Toque num quadradinho ou numa dica e escreva. Tocar de novo no quadradinho troca entre <b>→</b> e <b>↓</b>. As setas do teclado também andam pela grade.</p>
+          </div>
+        </section>
+        <section class="cw-side" aria-label="Dicas">
+          <div class="hint-row">
+            <button type="button" class="btn ghost" id="hint-btn">${ICON.bulb} Revelar letra</button>
+            <span class="tries-label" id="cw-progress"></span>
+          </div>
+          <div class="cw-clues">
+            <div id="box-h"><p class="eyebrow">Deitadas →</p><ol id="clues-h"></ol></div>
+            <div id="box-v"><p class="eyebrow">Em pé ↓</p><ol id="clues-v"></ol></div>
+          </div>
+        </section>
+        ${resultHTML()}
+      </div>`;
+      $("cw-grid").addEventListener("click", (e) => {
+        const b = e.target.closest(".cw-cell");
+        if (!b || st.over) return;
+        const r = +b.dataset.r, c = +b.dataset.c;
+        st.after = null;
+        if (r === st.sel[0] && c === st.sel[1]) select(r, c, st.dir === "h" ? "v" : "h");
+        else select(r, c);
+        render();
+      });
+      root.querySelector(".cw-clues").addEventListener("click", (e) => {
+        const b = e.target.closest(".cw-clue");
+        if (!b || st.over) return;
+        st.after = null;
+        selectWord(+b.dataset.i);
+        render();
+      });
+      $("keyboard").addEventListener("click", (e) => {
+        const k = e.target.closest(".key");
+        if (!k) return;
+        k.dataset.key === "Backspace" ? erase() : type(k.dataset.key);
+      });
+      $("hint-btn").onclick = reveal;
+      $("next-btn").onclick = next;
+      next();
+    }
+
+    function next() {
+      st = { ...build(), sel: [0, 0], dir: "h", after: null, over: false, hints: 0, mistakes: 0 };
+      hideResult();
+      selectWord(0);
+      render();
+    }
+
+    /* ---------- jogadas ---------- */
+    function type(L) {
+      if (st.over) return;
+      // a palavra anterior ficou completa antes do fim: aceita as letras que faltavam digitar nela
+      if (st.after) {
+        const a = st.after, aw = st.words[a.wi];
+        if (base(cellAt(...aw.cells[a.pos]).ch) === L) {
+          if (++a.pos >= aw.cells.length) st.after = null;
+          return;
+        }
+        st.after = null;
+      }
+      const w = word(), last = w.cells.length - 1;
+      let t = posIn(w);
+      // letra já travada (cruzamento ou dica): se a criança digitar a mesma letra, só avança
+      const here = cellAt(...w.cells[t]);
+      if (locked(here) && base(here.ch) === L) { st.sel = w.cells[Math.min(t + 1, last)]; render(); return; }
+      while (t <= last && locked(cellAt(...w.cells[t]))) t++;
+      if (t > last) { bump($("cw-grid")); return; }
+      const x = cellAt(...w.cells[t]);
+      x.v = L; x.bad = false;
+      st.sel = w.cells[Math.min(t + 1, last)];
+      const done = check(w.cells[t]);
+      if (done && !st.over && word().solved) {
+        const wi = st.words.indexOf(word());
+        selectWord(nextUnsolved(wi));
+        if (t < last) st.after = { wi, pos: t + 1 };
+      }
+      render(w.cells[t]);
+    }
+
+    function erase() {
+      if (st.over) return;
+      st.after = null;
+      const w = word(), x = cellAt(...st.sel);
+      if (x.v && !locked(x)) { x.v = ""; x.bad = false; render(); return; }
+      let p = posIn(w) - 1;
+      while (p >= 0 && locked(cellAt(...w.cells[p]))) p--;
+      if (p < 0) return;
+      st.sel = w.cells[p];
+      const y = cellAt(...st.sel);
+      y.v = ""; y.bad = false;
+      render();
+    }
+
+    // mostra a letra certa no quadradinho escolhido (ou no primeiro que falta da palavra)
+    function reveal() {
+      if (st.over) return;
+      st.after = null;
+      const w = word();
+      const wrong = (p) => { const x = cellAt(...p); return !locked(x) && x.v !== base(x.ch); };
+      const rc = wrong(st.sel) ? st.sel : w.cells.find(wrong);
+      if (!rc) return;
+      const x = cellAt(...rc);
+      x.v = base(x.ch); x.bad = false; x.rev = true;
+      st.hints++;
+      const done = check(rc);
+      if (done && !st.over && word().solved) selectWord(nextUnsolved(st.words.indexOf(word())));
+      else if (!st.over) selectWord(st.words.indexOf(w));
+      render(rc);
+    }
+
+    // confere as palavras que passam por este quadradinho quando ficam completas
+    function check(rc) {
+      const x = cellAt(...rc);
+      let solvedNow = false;
+      for (const dir of ["h", "v"]) {
+        const wi = x.words[dir];
+        if (wi === undefined || st.words[wi].solved) continue;
+        const cs = st.words[wi].cells.map((p) => cellAt(...p));
+        if (cs.some((c) => !c.v)) continue;
+        if (cs.every((c) => c.v === base(c.ch))) {
+          st.words[wi].solved = solvedNow = true;
+          cs.forEach((c) => { c.good = true; c.bad = false; });
+        } else {
+          cs.forEach((c) => { if (c.v !== base(c.ch)) c.bad = true; });
+          st.mistakes++;
+          SFX.bad();
+          bump($("cw-grid"));
+        }
+      }
+      if (solvedNow) SFX.good();
+      if (st.words.every((w) => w.solved)) finish();
+      return solvedNow;
+    }
+
+    function finish() {
+      st.over = true;
+      render();
+      addStar("cruzadas");
+      const n = st.words.length;
+      showResult(true, pick(CHEERS), `Você completou as ${n} palavras` +
+        (st.hints ? ` usando ${st.hints} ${st.hints === 1 ? "dica" : "dicas"}.` : " sem usar dicas!"));
+    }
+
+    function move(dr, dc) {
+      const dir = dr ? "v" : "h";
+      let [r, c] = st.sel;
+      st.after = null;
+      if (st.dir !== dir && cellAt(r, c).words[dir] !== undefined) { st.dir = dir; render(); return; }
+      for (r += dr, c += dc; r >= 0 && c >= 0 && r < st.rows && c < st.cols; r += dr, c += dc) {
+        if (cellAt(r, c)) { select(r, c, dir); render(); return; }
+      }
+    }
+
+    function render(just) {
+      const cur = word();
+      const inWord = new Set(cur.cells.map((p) => p.join(",")));
+      let html = "";
+      for (let r = 0; r < st.rows; r++) for (let c = 0; c < st.cols; c++) {
+        const x = cellAt(r, c);
+        if (!x) { html += '<span class="cw-block"></span>'; continue; }
+        const cls = ["cw-cell"];
+        if (!st.over && inWord.has(r + "," + c)) cls.push("inword");
+        if (x.good) cls.push("good"); else if (x.bad) cls.push("bad");
+        if (x.rev) cls.push("rev");
+        if (!st.over && r === st.sel[0] && c === st.sel[1]) cls.push("sel");
+        if (just && just[0] === r && just[1] === c) cls.push("pop");
+        const letter = x.good ? x.ch : x.v;
+        html += `<button type="button" tabindex="-1" class="${cls.join(" ")}" data-r="${r}" data-c="${c}"
+          aria-label="Linha ${r + 1}, coluna ${c + 1}, ${letter ? "letra " + letter : "vazio"}">${x.num ? `<i>${x.num}</i>` : ""}<b>${letter}</b></button>`;
+      }
+      const g = $("cw-grid");
+      g.style.setProperty("--cols", st.cols);
+      g.innerHTML = html;
+
+      $("cw-current").innerHTML = st.over
+        ? `<span class="pic">🏆</span><span class="txt">Todas as palavras certinhas!</span>`
+        : `${st.pics ? `<span class="pic" aria-hidden="true">${cur.entry[2]}</span>` : ""}
+           <span class="tag">${cur.num} ${ARROW[cur.dir]}</span>
+           <span class="txt">${cur.entry[1]} <small>(${cur.chars.length} letras)</small></span>
+           ${Speech.ok ? `<button type="button" class="icon-btn" id="cw-listen" aria-label="Ouvir a dica" title="Ouvir a dica">${ICON.speaker}</button>` : ""}`;
+      if ($("cw-listen")) $("cw-listen").onclick = () => Speech.say(cur.entry[1], 0.9);
+
+      for (const dir of ["h", "v"]) {
+        const items = st.words.map((w, i) => [w, i]).filter(([w]) => w.dir === dir);
+        $("box-" + dir).hidden = !items.length;
+        $("clues-" + dir).innerHTML = items.map(([w, i]) => `<li>
+          <button type="button" class="cw-clue${!st.over && w === cur ? " cur" : ""}${w.solved ? " done" : ""}" data-i="${i}">
+            <span class="n">${w.num}</span>
+            ${st.pics ? `<span class="p" aria-hidden="true">${w.entry[2]}</span>` : ""}
+            <span class="t">${w.entry[1]}</span>
+            <span class="len">${w.solved ? "✓" : w.chars.length + " letras"}</span>
+          </button></li>`).join("");
+      }
+      const solved = st.words.filter((w) => w.solved).length;
+      $("cw-progress").textContent = `${solved} de ${st.words.length} palavras`;
+      $("hint-btn").disabled = st.over;
+      document.querySelectorAll("#keyboard .key").forEach((k) => { k.disabled = st.over; });
+    }
+
+    const ARROWS = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    function key(e) {
+      if (e.key.length === 1 && isLetter(e.key)) { type(base(e.key)); return true; }
+      if (e.key === "Backspace") { erase(); return true; }
+      if (ARROWS[e.key]) { if (!st.over) move(...ARROWS[e.key]); return true; }
+      return false;
+    }
+    return { mount, next, key, over: () => !!st && st.over, leave: () => Speech.stop() };
+  })();
+
+  /* ===================== Jogo 7: Jogo da memória ===================== */
+  const memoria = (() => {
+    // fácil: figura com figura; médio e difícil: figura com a palavra escrita
+    const CFG = {
+      facil: { pairs: 6, cols: 4, words: false },
+      medio: { pairs: 8, cols: 4, words: true },
+      dificil: { pairs: 10, cols: 5, words: true },
+    };
+    let st = null, timer = null;
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet one">
+        <div class="mem-info">
+          <p class="prompt-text" id="mem-goal"></p>
+          <span class="tries-label" id="mem-stats" aria-live="polite"></span>
+        </div>
+        <div class="mem-grid" id="mem-grid"></div>
+        <div class="hint-row center">
+          <button type="button" class="btn ghost" id="hint-btn">${ICON.bulb} Espiar</button>
+        </div>
+        <p class="kb-note">Vire duas cartas. Se formarem um par, elas ficam viradas.</p>
+        ${resultHTML()}
+      </div>`;
+      $("mem-grid").addEventListener("click", (e) => { const b = e.target.closest(".mem-card"); if (b && !b.disabled) flip(+b.dataset.i); });
+      $("hint-btn").onclick = peek;
+      $("next-btn").onclick = next;
+      next();
+    }
+
+    function next() {
+      clearTimeout(timer);
+      const cfg = CFG[levelOf("memoria")];
+      // sem figuras repetidas e sem palavras longas demais para caber na carta
+      const seen = new Set();
+      const pool = shuffle(BANK[levelOf("memoria")]).filter((e) => {
+        if (seen.has(e[2]) || [...wordOf(e)].length > 9) return false;
+        seen.add(e[2]); return true;
+      }).slice(0, cfg.pairs);
+      const cards = [];
+      pool.forEach((e, id) => {
+        cards.push({ id, entry: e, kind: "pic" });
+        cards.push({ id, entry: e, kind: cfg.words ? "word" : "pic" });
+      });
+      st = { cards: shuffle(cards).map((c) => ({ ...c, up: false, found: false, miss: false })),
+        cols: cfg.cols, words: cfg.words, open: [], tries: 0, busy: false, over: false, peeked: false };
+      hideResult();
+      $("hint-btn").disabled = false;
+      $("mem-goal").textContent = cfg.words ? "Junte cada figura com a sua palavra." : "Encontre os pares de figuras iguais.";
+      render();
+    }
+
+    function flip(i) {
+      const c = st.cards[i];
+      if (st.over || st.busy || c.up || c.found) return;
+      c.up = true;
+      st.open.push(i);
+      if (st.open.length < 2) { render(); return; }
+      st.tries++;
+      const [a, b] = st.open.map((k) => st.cards[k]);
+      if (a.id === b.id) {
+        a.found = b.found = true;
+        st.open = [];
+        SFX.good();
+        Speech.say(wordOf(a.entry));
+        render();
+        if (st.cards.every((x) => x.found)) finish();
+      } else {
+        a.miss = b.miss = true;
+        st.busy = true;
+        render();
+        const me = st;
+        timer = setTimeout(() => {
+          if (st !== me) return;
+          a.up = b.up = a.miss = b.miss = false;
+          st.open = []; st.busy = false;
+          render();
+        }, 1100);
+      }
+    }
+
+    // mostra todas as cartas por um instante (uma vez por rodada)
+    function peek() {
+      if (st.over || st.busy || st.peeked) return;
+      st.peeked = true; st.busy = true;
+      $("hint-btn").disabled = true;
+      const hidden = st.cards.filter((c) => !c.up);
+      hidden.forEach((c) => (c.up = true));
+      render();
+      const me = st;
+      timer = setTimeout(() => {
+        if (st !== me) return;
+        hidden.forEach((c) => (c.up = false));
+        st.busy = false;
+        render();
+      }, 1800);
+    }
+
+    function finish() {
+      st.over = true;
+      render();
+      addStar("memoria");
+      const n = st.cards.length / 2;
+      showResult(true, pick(CHEERS), `Você achou os ${n} pares em ${st.tries} jogadas` + (st.tries === n ? ", sem errar nenhuma!" : "."));
+    }
+
+    function render() {
+      const g = $("mem-grid");
+      g.style.setProperty("--cols", st.cols);
+      g.innerHTML = st.cards.map((c, i) => {
+        const face = c.kind === "pic" ? `<span class="emo">${c.entry[2]}</span>` : `<span class="wd">${wordOf(c.entry)}</span>`;
+        const label = c.up || c.found ? (c.kind === "pic" ? "Figura: " + c.entry[1] : "Palavra " + wordOf(c.entry)) : `Carta ${i + 1}, virada para baixo`;
+        return `<button type="button" class="mem-card${c.up || c.found ? " up" : ""}${c.found ? " found" : ""}${c.miss ? " miss" : ""}"
+          data-i="${i}" aria-label="${label}" ${c.found || st.over ? "disabled" : ""}>
+          <span class="mem-inner"><span class="mem-face mem-back" aria-hidden="true">?</span><span class="mem-face mem-front" aria-hidden="true">${face}</span></span>
+        </button>`;
+      }).join("");
+      const found = st.cards.filter((c) => c.found).length / 2;
+      $("mem-stats").textContent = `${found} de ${st.cards.length / 2} pares · ${st.tries} ${st.tries === 1 ? "jogada" : "jogadas"}`;
+    }
+
+    function key() { return false; }
+    return { mount, next, key, over: () => !!st && st.over, leave: () => { clearTimeout(timer); Speech.stop(); } };
+  })();
+
+  /* ===================== Jogo 8: Caça-palavras ===================== */
+  const caca = (() => {
+    // size = lado da grade; n = quantas palavras; dirs = direções em que as palavras podem aparecer
+    const CFG = {
+      facil: { size: 6, n: 4, dirs: [[0, 1]], words: true,
+        goal: "Ache as palavras. Elas estão deitadas →" },
+      medio: { size: 8, n: 6, dirs: [[0, 1], [1, 0]], words: true,
+        goal: "As palavras estão deitadas → ou em pé ↓" },
+      dificil: { size: 10, n: 8, dirs: [[0, 1], [1, 0], [1, 1], [-1, 1]], words: false,
+        goal: "Leia as dicas e ache as palavras: deitadas, em pé ou na diagonal!" },
+    };
+    const FILL = "AAAEEEIIOOOUURRSSTTMMNNLLCDPBGVF";
+    const MARKS = ["--c-forca", "--c-monte", "--c-silaba", "--c-ditado", "--c-contas", "--c-cruzadas", "--c-memoria"];
+    let st = null, drag = null, flashTimer = null;
+
+    /* ---------- montagem da grade ---------- */
+    function place(grid, w, dirs, N) {
+      for (let k = 0; k < 150; k++) {
+        const [dr, dc] = pick(dirs);
+        const r = rand(0, N - 1), c = rand(0, N - 1);
+        const er = r + dr * (w.length - 1), ec = c + dc * (w.length - 1);
+        if (er < 0 || er >= N || ec >= N) continue;
+        let ok = true;
+        for (let i = 0; i < w.length && ok; i++) { const ch = grid[r + dr * i][c + dc * i]; if (ch && ch !== w[i]) ok = false; }
+        if (!ok) continue;
+        const cells = [];
+        for (let i = 0; i < w.length; i++) { grid[r + dr * i][c + dc * i] = w[i]; cells.push([r + dr * i, c + dc * i]); }
+        return cells;
+      }
+      return null;
+    }
+
+    function build() {
+      const lvl = levelOf("caca"), cfg = CFG[lvl], N = cfg.size;
+      // na grade as letras ficam sem acento, como nos caça-palavras de revista
+      const pool = BANK[lvl].map((e) => ({ entry: e, w: base(wordOf(e)) }))
+        .filter((x) => /^[A-Z]+$/.test(x.w) && x.w.length >= 3 && x.w.length <= N);
+      let best = null;
+      for (let t = 0; t < 20; t++) {
+        const grid = Array.from({ length: N }, () => Array(N).fill(""));
+        const words = [];
+        // as compridas primeiro, que são as mais difíceis de encaixar
+        const cands = shuffle(pool).slice(0, cfg.n * 3).sort((a, b) => b.w.length - a.w.length);
+        for (const x of cands) {
+          if (words.length >= cfg.n) break;
+          // evita SOL junto com GIRASSOL, por exemplo
+          if (words.some((y) => y.w.includes(x.w) || x.w.includes(y.w))) continue;
+          const cells = place(grid, x.w, cfg.dirs, N);
+          if (cells) words.push({ ...x, cells, found: false });
+        }
+        if (!best || words.length > best.words.length) best = { grid, words };
+        if (best.words.length >= cfg.n) break;
+      }
+      best.grid.forEach((row) => row.forEach((ch, c) => { if (!ch) row[c] = pick([...FILL]); }));
+      return { ...best, N, cfg };
+    }
+
+    /* ---------- tela ---------- */
+    function mount(root) {
+      root.innerHTML = `<div class="sheet ws">
+        <section class="cw-main" aria-label="Letras">
+          <p class="prompt-text center-text" id="ws-goal"></p>
+          <div class="ws-board" id="ws-board">
+            <svg class="ws-marks" id="ws-marks" aria-hidden="true"></svg>
+            <div class="ws-grid" id="ws-grid"></div>
+          </div>
+          <p class="kb-note">Arraste o dedo da primeira até a última letra da palavra. Ou toque na primeira letra e depois na última.</p>
+        </section>
+        <section class="cw-side" aria-label="Palavras">
+          <div class="hint-row">
+            <button type="button" class="btn ghost" id="hint-btn">${ICON.bulb} Dica</button>
+            <span class="tries-label" id="ws-progress" aria-live="polite"></span>
+          </div>
+          <ol class="ws-list" id="ws-list"></ol>
+        </section>
+        ${resultHTML()}
+      </div>`;
+      const g = $("ws-grid");
+      const cellFrom = (e) => {
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        const b = el && el.closest && el.closest(".ws-cell");
+        return b && g.contains(b) ? [+b.dataset.r, +b.dataset.c] : null;
+      };
+      g.addEventListener("pointerdown", (e) => {
+        if (st.over || e.button > 0) return;
+        const p = cellFrom(e);
+        if (!p) return;
+        e.preventDefault();
+        drag = { start: p, end: p, id: e.pointerId };
+        try { g.setPointerCapture(e.pointerId); } catch {}
+        drawMarks();
+      });
+      g.addEventListener("pointermove", (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const p = cellFrom(e);
+        if (p && line(drag.start, p)) { drag.end = p; drawMarks(); }
+      });
+      g.addEventListener("pointerup", (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const { start, end } = drag;
+        drag = null;
+        if (start[0] === end[0] && start[1] === end[1]) tap(start);
+        else { st.anchor = null; tryLine(line(start, end)); }
+      });
+      g.addEventListener("pointercancel", () => { drag = null; drawMarks(); });
+      $("hint-btn").onclick = hint;
+      $("next-btn").onclick = next;
+      next();
+    }
+
+    function next() {
+      clearTimeout(flashTimer);
+      drag = null;
+      st = { ...build(), anchor: null, flash: null, glow: null, hints: 0, over: false };
+      hideResult();
+      $("ws-goal").textContent = st.cfg.goal;
+      $("ws-board").style.setProperty("--cols", st.N);
+      $("ws-grid").style.setProperty("--cols", st.N);
+      $("ws-marks").setAttribute("viewBox", `0 0 ${st.N} ${st.N}`);
+      $("ws-grid").innerHTML = st.grid.flatMap((row, r) => row.map((ch, c) =>
+        `<span class="ws-cell" data-r="${r}" data-c="${c}">${ch}</span>`)).join("");
+      render();
+    }
+
+    /* ---------- jogadas ---------- */
+    // casas em linha reta de a até b (deitado, em pé ou diagonal); null se não for reta
+    function line(a, b) {
+      const dr = b[0] - a[0], dc = b[1] - a[1], n = Math.max(Math.abs(dr), Math.abs(dc));
+      if (dr && dc && Math.abs(dr) !== Math.abs(dc)) return null;
+      const sr = Math.sign(dr), sc = Math.sign(dc);
+      return Array.from({ length: n + 1 }, (_, i) => [a[0] + sr * i, a[1] + sc * i]);
+    }
+
+    function tap(p) {
+      if (!st.anchor) { st.anchor = p; drawMarks(); return; }
+      const a = st.anchor;
+      st.anchor = null;
+      if (a[0] === p[0] && a[1] === p[1]) { drawMarks(); return; }
+      const l = line(a, p);
+      if (!l) { st.anchor = p; drawMarks(); return; }
+      tryLine(l);
+    }
+
+    function tryLine(l) {
+      const s = l.map(([r, c]) => st.grid[r][c]).join(""), rev = [...s].reverse().join("");
+      const w = st.words.find((x) => !x.found && (x.w === s || x.w === rev));
+      if (w) {
+        w.found = true;
+        w.mark = l;
+        w.color = MARKS[(st.words.filter((x) => x.found).length - 1) % MARKS.length];
+        if (st.glow === w) st.glow = null;
+        SFX.good();
+        Speech.say(wordOf(w.entry));
+        render();
+        if (st.words.every((x) => x.found)) finish();
+      } else {
+        SFX.bad();
+        st.flash = l;
+        drawMarks();
+        clearTimeout(flashTimer);
+        flashTimer = setTimeout(() => { if (st) { st.flash = null; drawMarks(); } }, 600);
+      }
+    }
+
+    // faz piscar a primeira letra de uma palavra que ainda falta
+    function hint() {
+      if (st.over) return;
+      const w = st.words.find((x) => !x.found && x !== st.glow) || st.glow;
+      if (!w || w === st.glow) return;
+      st.glow = w;
+      st.hints++;
+      render();
+    }
+
+    function finish() {
+      st.over = true;
+      st.glow = null;
+      render();
+      addStar("caca");
+      const n = st.words.length;
+      showResult(true, pick(CHEERS), `Você achou as ${n} palavras` +
+        (st.hints ? ` usando ${st.hints} ${st.hints === 1 ? "dica" : "dicas"}.` : " sem usar dicas!"));
+    }
+
+    /* ---------- desenho ---------- */
+    function seg(l, color, op) {
+      const a = l[0], b = l[l.length - 1], style = `stroke: var(${color}); fill: var(${color})`;
+      if (l.length === 1) return `<circle cx="${a[1] + .5}" cy="${a[0] + .5}" r=".42" style="${style}" fill-opacity="${op}"/>`;
+      return `<line x1="${a[1] + .5}" y1="${a[0] + .5}" x2="${b[1] + .5}" y2="${b[0] + .5}" style="${style}"
+        stroke-opacity="${op}" stroke-width=".82" stroke-linecap="round"/>`;
+    }
+    function drawMarks() {
+      let h = st.words.filter((w) => w.found).map((w) => seg(w.mark, w.color, .4)).join("");
+      if (st.flash) h += seg(st.flash, "--bad", .45);
+      const cur = drag ? line(drag.start, drag.end) : st.anchor ? [st.anchor] : null;
+      if (cur) h += seg(cur, "--accent", .45);
+      $("ws-marks").innerHTML = h;
+    }
+
+    function render() {
+      drawMarks();
+      document.querySelectorAll("#ws-grid .ws-cell.glow").forEach((el) => el.classList.remove("glow"));
+      if (st.glow) {
+        const [r, c] = st.glow.cells[0];
+        const el = document.querySelector(`#ws-grid .ws-cell[data-r="${r}"][data-c="${c}"]`);
+        if (el) el.classList.add("glow");
+      }
+      $("ws-list").innerHTML = st.words.map((w) => `<li class="ws-item${w.found ? " done" : ""}${st.glow === w ? " hinted" : ""}">
+          <span class="p" aria-hidden="true">${w.entry[2]}</span>
+          ${st.cfg.words || w.found
+            ? `<span class="t word">${wordOf(w.entry)}</span>`
+            : `<span class="t">${w.entry[1]} <small>(${w.w.length} letras)</small></span>`}
+          ${w.found ? '<span class="ok" aria-label="achada">✓</span>' : ""}
+        </li>`).join("");
+      const found = st.words.filter((w) => w.found).length;
+      $("ws-progress").textContent = `${found} de ${st.words.length} palavras`;
+      $("hint-btn").disabled = st.over;
+    }
+
+    return { mount, next, key: () => false, over: () => !!st && st.over,
+      leave: () => { clearTimeout(flashTimer); drag = null; Speech.stop(); } };
+  })();
+
+  /* ===================== Menu e navegação ===================== */
+  const GAMES = {
+    forca: { name: "Forca", impl: forca, color: "--c-forca",
+      desc: "Descubra a palavra antes de o bonequinho aparecer inteiro.",
+      art: "G _ T _" },
+    monte: { name: "Monte a palavra", impl: monte, color: "--c-monte",
+      desc: "Veja a figura e coloque as letras na ordem certa.",
+      art: '<span class="mini-tiles"><span>G</span><span>A</span><span>T</span><span>O</span></span>' },
+    silaba: { name: "Complete a sílaba", impl: silaba, color: "--c-silaba",
+      desc: "Descubra qual pedacinho está faltando na palavra.",
+      art: "CA-?-LO" },
+    ditado: { name: "Ditado falado", impl: ditado, color: "--c-ditado",
+      desc: "Escute a palavra e escreva do jeito que ouviu.",
+      art: `${ICON.speaker}ga·to` },
+    contas: { name: "Contas divertidas", impl: contas, color: "--c-contas",
+      desc: "Somar e tirar com figuras. Até 10, até 20 e até 100.",
+      art: "3 + 4 = ?" },
+    cruzadas: { name: "Palavras cruzadas", impl: cruzadas, color: "--c-cruzadas",
+      desc: "Leia as dicas e escreva as palavras que se cruzam na grade.",
+      art: `<span class="mini-cw">${[..."···B" + "GATO" + "···L" + "···A"].map((ch) => `<span>${ch === "·" ? "" : ch}</span>`).join("")}</span>` },
+    memoria: { name: "Jogo da memória", impl: memoria, color: "--c-memoria",
+      desc: "Vire as cartas e encontre os pares. Figura com figura ou figura com palavra.",
+      art: '<span class="mini-mem"><span>🐱</span><span class="down"></span><span style="font-size:.7rem">GATO</span></span>' },
+    caca: { name: "Caça-palavras", impl: caca, color: "--c-caca",
+      desc: "Ache as palavras escondidas no meio das letras.",
+      art: `<span class="mini-ws">${["BKQRZ", "GATOL", "MUEPS"].map((row, r) => [...row].map((ch, c) =>
+        `<span class="${r === 1 && c < 4 ? `hit${c === 0 ? " a" : c === 3 ? " z" : ""}` : ""}">${ch}</span>`).join("")).join("")}</span>` },
+  };
+
+  function renderHeader() {
+    const id = S.current, g = GAMES[id];
+    const total = totalStars();
+    $("top").innerHTML = g
+      ? `<div class="brand">
+          <button type="button" class="icon-btn" id="back" aria-label="Voltar para os jogos" title="Voltar para os jogos">${ICON.back}</button>
+          <h1>${g.name}</h1>
+          <span class="stars"><b>★</b> ${S.stars[id] || 0}</span>
+        </div>
+        <div class="controls">
+          <div class="levels" role="group" aria-label="Nível">
+            ${LEVELS.map(([k, n]) => `<button type="button" id="lvl-${k}" data-level="${k}" aria-pressed="${levelOf(id) === k}">${n}</button>`).join("")}
+          </div>
+          <button type="button" class="icon-btn" id="sound" aria-label="${S.sound ? "Som ligado" : "Som desligado"}" title="Ligar ou desligar o som">${S.sound ? ICON.speaker : ICON.mute}</button>
+        </div>`
+      : `<div class="brand">
+          <h1>Caderninho <span>de jogos</span></h1>
+          <span class="stars"><b>★</b> ${total} ${total === 1 ? "acerto" : "acertos"}</span>
+        </div>
+        <div class="controls">
+          <button type="button" class="icon-btn" id="sound" aria-label="${S.sound ? "Som ligado" : "Som desligado"}" title="Ligar ou desligar o som">${S.sound ? ICON.speaker : ICON.mute}</button>
+        </div>`;
+    $("sound").onclick = () => { S.sound = !S.sound; store.set("sound", S.sound); renderHeader(); };
+    if (g) {
+      $("back").onclick = () => go(null);
+      $("top").querySelectorAll(".levels button").forEach((b) => (b.onclick = () => {
+        S.levels[id] = b.dataset.level;
+        store.set("levels", S.levels);
+        renderHeader();
+        g.impl.next();
+      }));
+    }
+  }
+
+  function renderMenu(root) {
+    root.innerHTML = `<p class="intro">Escolha um jogo. Todos têm os níveis Fácil, Médio e Difícil.</p>
+      <div class="cards">${Object.entries(GAMES).map(([id, g]) => `
+        <button type="button" class="card" id="card-${id}" data-game="${id}" style="--c: var(${g.color})">
+          <span class="card-art" aria-hidden="true">${g.art}</span>
+          <h2>${g.name}</h2>
+          <p>${g.desc}</p>
+          <span class="card-stars">★ ${S.stars[id] || 0} ${(S.stars[id] || 0) === 1 ? "acerto" : "acertos"} · ${LEVEL_NAME[levelOf(id)]}</span>
+        </button>`).join("")}
+      </div>`;
+    root.querySelectorAll(".card").forEach((c) => (c.onclick = () => go(c.dataset.game)));
+  }
+
+  function show(id) {
+    const prev = GAMES[S.current];
+    if (prev && prev.impl.leave) prev.impl.leave();
+    S.current = GAMES[id] ? id : null;
+    renderHeader();
+    const root = $("screen");
+    if (S.current) GAMES[S.current].impl.mount(root);
+    else renderMenu(root);
+    window.scrollTo({ top: 0 });
+  }
+
+  function go(id) {
+    show(id);
+    try { history.replaceState(null, "", id ? "#" + id : location.pathname + location.search); } catch {}
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const g = GAMES[S.current];
+    if (!g) return;
+    if (e.key === "Escape") { go(null); return; }
+    if (e.key === "Enter" && g.impl.over()) { e.preventDefault(); g.impl.next(); return; }
+    if (e.target.closest && e.target.closest(".levels") && (e.key === "Enter" || e.key === " ")) return;
+    if (g.impl.key(e)) e.preventDefault();
+  });
+  window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if ((GAMES[id] ? id : null) !== S.current) show(id); });
+
+  function start(saved) {
+    Speech.init();
+    const fromHash = location.hash.slice(1);
+    show(saved && saved.screen !== undefined ? saved.screen : fromHash);
+  }
+  // funciona offline quando instalado (só em sites http/https, não ao abrir o arquivo direto)
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+  }
+  window.claude?.hot?.snapshot?.(() => ({ screen: S.current }));
+  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>
+<!--wrapper-->
+</body>
+</html>
