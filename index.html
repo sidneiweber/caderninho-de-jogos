@@ -545,6 +545,9 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
+
+  /* o atributo hidden precisa vencer regras como .result { display: flex }; fica no fim de propósito */
+  [hidden] { display: none !important; }
 </style>
 <!--wrapper-->
 </head>
