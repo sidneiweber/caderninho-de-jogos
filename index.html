@@ -755,6 +755,7 @@
     stars: store.get("stars", {}),
     levels: store.get("levels", {}),
     sound: store.get("sound", true),
+    music: store.get("music", false),
     bags: {}, last: {},
     current: null,
   };
@@ -805,6 +806,92 @@
     win: () => beep([[523, .14], [659, .14], [784, .14], [1047, .3]]),
     lose: () => beep([[392, .25, "sine"], [330, .25, "sine"], [262, .4, "sine"]]),
   };
+
+  /* ---------- música de fundo 8 bits (composição própria, feita na hora pelo Web Audio) ---------- */
+  const Music = (() => {
+    const BPM = 132, STEP = 60 / BPM / 2;   // cada passo é uma colcheia
+    // 8 compassos de 8 colcheias. Números = notas MIDI (60 = Dó central); 0 = pausa.
+    const MELODY = [
+      72, 76, 79, 76, 84, 0, 79, 0,     // Dó
+      74, 79, 83, 79, 86, 0, 83, 0,     // Sol
+      76, 72, 69, 72, 76, 79, 81, 0,    // Lá menor
+      77, 76, 74, 72, 74, 0, 0, 0,      // Fá
+      72, 76, 79, 84, 83, 79, 76, 79,   // Dó
+      74, 71, 67, 71, 74, 79, 83, 0,    // Sol
+      81, 79, 77, 76, 77, 81, 84, 0,    // Fá
+      83, 0, 79, 0, 74, 76, 72, 0,      // Sol → Dó
+    ];
+    const ROOTS = [48, 43, 45, 41, 48, 43, 41, 43];
+    const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
+    let timer = null, step = 0, next = 0, out = null, noise = null;
+
+    function tone(freq, t, dur, type, vol) {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(vol * 0.6, t + dur * 0.5);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.95);
+      o.connect(g).connect(out);
+      o.start(t); o.stop(t + dur);
+    }
+    function hat(t, vol) {
+      if (!noise) {
+        noise = audio.createBuffer(1, audio.sampleRate * 0.05, audio.sampleRate);
+        const d = noise.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+      src.buffer = noise; f.type = "highpass"; f.frequency.value = 6000;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+      src.connect(f).connect(g).connect(out);
+      src.start(t); src.stop(t + 0.05);
+    }
+    function kick(t) {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+      g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+      o.connect(g).connect(out);
+      o.start(t); o.stop(t + 0.16);
+    }
+    function play(i, t) {
+      const bar = Math.floor(i / 8) % 8, n = MELODY[i % MELODY.length];
+      if (n) tone(midi(n), t, STEP * 0.95, "square", 0.045);
+      tone(midi(ROOTS[bar] + (i % 2 ? 12 : 0)), t, STEP * 0.9, "triangle", 0.12);
+      if (i % 4 === 0) kick(t);
+      if (i % 2 === 1) hat(t, 0.025);
+    }
+    // agenda as notas um pouquinho adiantado, para o ritmo não falhar
+    function tick() {
+      if (next < audio.currentTime) next = audio.currentTime + 0.05;
+      while (next < audio.currentTime + 0.15) { play(step, next); next += STEP; step = (step + 1) % MELODY.length; }
+    }
+    function start() {
+      if (!S.music || timer || document.hidden) return;
+      try {
+        audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+        if (audio.state === "suspended") audio.resume();
+        out = audio.createGain();
+        out.gain.value = 0.5;
+        out.connect(audio.destination);
+      } catch { return; }
+      step = 0; next = audio.currentTime + 0.1;
+      timer = setInterval(tick, 25);
+    }
+    function stop() {
+      clearInterval(timer); timer = null;
+      if (out) {
+        const g = out; out = null;
+        try { g.gain.setTargetAtTime(0.0001, audio.currentTime, 0.05); setTimeout(() => g.disconnect(), 400); } catch {}
+      }
+    }
+    return { start, stop, playing: () => !!timer };
+  })();
+  // o navegador só deixa tocar som depois de um toque ou tecla
+  ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, () => Music.start(), { passive: true }));
+  // pausa quando a aba ou o app fica em segundo plano
+  document.addEventListener("visibilitychange", () => { if (document.hidden) Music.stop(); else Music.start(); });
 
   /* ---------- voz (ditado) ---------- */
   const Speech = {
@@ -869,6 +956,8 @@
     bulb: svg('<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/>'),
     speaker: svg('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'),
     mute: svg('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/>'),
+    music: svg('<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'),
+    musicOff: svg('<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M3 3l18 18"/>'),
     back: svg('<path d="M15 18l-6-6 6-6"/>'),
   };
   const HEART = '<path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/>';
@@ -2215,6 +2304,7 @@
           <div class="levels" role="group" aria-label="Nível">
             ${LEVELS.map(([k, n]) => `<button type="button" id="lvl-${k}" data-level="${k}" aria-pressed="${levelOf(id) === k}">${n}</button>`).join("")}
           </div>
+          <button type="button" class="icon-btn" id="music" aria-label="${S.music ? "Música ligada" : "Música desligada"}" title="Ligar ou desligar a música">${S.music ? ICON.music : ICON.musicOff}</button>
           <button type="button" class="icon-btn" id="sound" aria-label="${S.sound ? "Som ligado" : "Som desligado"}" title="Ligar ou desligar o som">${S.sound ? ICON.speaker : ICON.mute}</button>
         </div>`
       : `<div class="brand">
@@ -2222,9 +2312,16 @@
           <span class="stars"><b>★</b> ${total} ${total === 1 ? "acerto" : "acertos"}</span>
         </div>
         <div class="controls">
+          <button type="button" class="icon-btn" id="music" aria-label="${S.music ? "Música ligada" : "Música desligada"}" title="Ligar ou desligar a música">${S.music ? ICON.music : ICON.musicOff}</button>
           <button type="button" class="icon-btn" id="sound" aria-label="${S.sound ? "Som ligado" : "Som desligado"}" title="Ligar ou desligar o som">${S.sound ? ICON.speaker : ICON.mute}</button>
         </div>`;
     $("sound").onclick = () => { S.sound = !S.sound; store.set("sound", S.sound); renderHeader(); };
+    $("music").onclick = () => {
+      S.music = !S.music;
+      store.set("music", S.music);
+      S.music ? Music.start() : Music.stop();
+      renderHeader();
+    };
     if (g) {
       $("back").onclick = () => go(null);
       $("top").querySelectorAll(".levels button").forEach((b) => (b.onclick = () => {
