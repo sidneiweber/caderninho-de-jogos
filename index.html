@@ -427,8 +427,9 @@
   @media (max-width: 760px) { .sheet.cw { grid-template-columns: minmax(0, 1fr); } }
 
   /* Jogo da memória */
-  .mem-info { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 20px; }
-  .mem-info .tries-label { font-size: 1.05rem; }
+  /* instrução e contador em linhas separadas e com altura fixa: a grade de cartas não muda de lugar */
+  .mem-info { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+  .mem-info .tries-label { font-size: 1.05rem; min-height: 1.5em; font-variant-numeric: tabular-nums; }
   .mem-grid {
     display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 10px;
     width: min(100%, calc(var(--cols) * 124px)); margin-inline: auto; container-type: inline-size;
@@ -463,7 +464,9 @@
     overflow-wrap: anywhere; text-align: center;
   }
   .mem-card.found .mem-front { background: var(--good-bg); color: var(--good); box-shadow: inset 0 0 0 3px var(--good); }
-  .mem-card.found .mem-inner { animation: pop .35s cubic-bezier(.3,1.6,.6,1); }
+  /* pulinho quando forma o par: começa depois do giro da carta (.4s) e mantém a carta virada */
+  .mem-card.found .mem-inner { animation: memfound .4s ease-out .4s; }
+  @keyframes memfound { 50% { transform: rotateY(180deg) scale(1.08); } }
   .mem-card.miss .mem-front { background: var(--bad-bg); box-shadow: inset 0 0 0 3px var(--bad); }
   .card-art .mini-mem { display: flex; gap: 6px; }
   .card-art .mini-mem span {
@@ -1025,7 +1028,8 @@
         if (st.guessed.has(L)) k.classList.add(letters().includes(L) ? "good" : "bad");
         k.disabled = st.guessed.has(L) || st.over;
       });
-      if (st.hint) showHint(st.entry[2], st.entry[1]);
+      // a figura entrega a resposta fácil demais: só aparece no nível Fácil
+      if (st.hint) showHint(levelOf("forca") === "facil" ? st.entry[2] : "", st.entry[1]);
     }
 
     function key(e) {
@@ -1458,7 +1462,7 @@
     // n = quantas palavras; max = tamanho máximo da palavra; size = lado máximo da grade
     const CFG = {
       facil: { n: 4, max: 5, size: 7, pics: true },
-      medio: { n: 5, max: 7, size: 9, pics: true },
+      medio: { n: 5, max: 7, size: 9, pics: false },
       dificil: { n: 6, max: 10, size: 11, pics: false },
     };
     const D = { h: [0, 1], v: [1, 0] };
@@ -1853,6 +1857,7 @@
       hideResult();
       $("hint-btn").disabled = false;
       $("mem-goal").textContent = cfg.words ? "Junte cada figura com a sua palavra." : "Encontre os pares de figuras iguais.";
+      drawCards();
       render();
     }
 
@@ -1910,17 +1915,30 @@
       showResult(true, pick(CHEERS), `Você achou os ${n} pares em ${st.tries} jogadas` + (st.tries === n ? ", sem errar nenhuma!" : "."));
     }
 
-    function render() {
+    // as cartas são criadas uma vez por rodada; depois só mudam as classes,
+    // assim a carta gira de verdade e as que já formaram par não repetem a animação
+    function drawCards() {
       const g = $("mem-grid");
       g.style.setProperty("--cols", st.cols);
       g.innerHTML = st.cards.map((c, i) => {
         const face = c.kind === "pic" ? `<span class="emo">${c.entry[2]}</span>` : `<span class="wd">${wordOf(c.entry)}</span>`;
-        const label = c.up || c.found ? (c.kind === "pic" ? "Figura: " + c.entry[1] : "Palavra " + wordOf(c.entry)) : `Carta ${i + 1}, virada para baixo`;
-        return `<button type="button" class="mem-card${c.up || c.found ? " up" : ""}${c.found ? " found" : ""}${c.miss ? " miss" : ""}"
-          data-i="${i}" aria-label="${label}" ${c.found || st.over ? "disabled" : ""}>
+        return `<button type="button" class="mem-card" data-i="${i}">
           <span class="mem-inner"><span class="mem-face mem-back" aria-hidden="true">?</span><span class="mem-face mem-front" aria-hidden="true">${face}</span></span>
         </button>`;
       }).join("");
+    }
+
+    function render() {
+      $("mem-grid").querySelectorAll(".mem-card").forEach((b) => {
+        const i = +b.dataset.i, c = st.cards[i];
+        b.classList.toggle("up", c.up || c.found);
+        b.classList.toggle("found", c.found);
+        b.classList.toggle("miss", c.miss);
+        b.disabled = c.found || st.over;
+        b.setAttribute("aria-label", c.up || c.found
+          ? (c.kind === "pic" ? "Figura: " + c.entry[1] : "Palavra " + wordOf(c.entry))
+          : `Carta ${i + 1}, virada para baixo`);
+      });
       const found = st.cards.filter((c) => c.found).length / 2;
       $("mem-stats").textContent = `${found} de ${st.cards.length / 2} pares · ${st.tries} ${st.tries === 1 ? "jogada" : "jogadas"}`;
     }

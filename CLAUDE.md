@@ -2,6 +2,9 @@
 
 Jogos educativos em português (pt-BR) para crianças em alfabetização. Tudo fica em um único arquivo, `index.html` (HTML + CSS + JS puro, sem build e sem dependências). Para rodar, basta abrir o arquivo no navegador. É um PWA (`manifest.webmanifest` + `sw.js`, ícones em `icons/`) hospedado como site estático na Vercel (`vercel.json`), sem build.
 
+- Produção: https://caderninho-de-jogos.vercel.app (cada push na `main` publica sozinho)
+- Repositório: https://github.com/sidneiweber/caderninho-de-jogos (privado)
+
 ## Estrutura do `index.html`
 - **CSS**: tokens de cor no `:root`, com tema escuro em `@media (prefers-color-scheme: dark)` e em `:root[data-theme="dark"]`. Cada jogo tem uma cor `--c-<id>`, que deve ser definida nos **3** blocos. Visual de "folha de caderno" (`.sheet`, `.sheet.cols`, `.sheet.one`).
 - **`BANK`**: banco de palavras por nível (`facil`, `medio`, `dificil`). Formato: `["SÍ·LA·BAS", "dica", "emoji"]`. O `·` separa as sílabas e o hífen faz parte da palavra (ex.: GUARDA-CHUVA). Todos os jogos de palavras usam esse banco.

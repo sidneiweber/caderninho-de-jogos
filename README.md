@@ -2,6 +2,8 @@
 
 Jogos educativos em português para crianças em fase de alfabetização: forca, monte a palavra, complete a sílaba, ditado falado, contas divertidas, palavras cruzadas, jogo da memória e caça-palavras. Todos têm níveis Fácil, Médio e Difícil.
 
+**No ar:** https://caderninho-de-jogos.vercel.app
+
 Funciona no navegador do computador, do tablet e do celular. Pode ser instalado como app e roda sem internet.
 
 ## Rodar localmente
