@@ -2,7 +2,7 @@
    - Página: tenta a rede primeiro (para receber atualizações) e usa a cópia guardada se estiver offline.
    - Fontes e ícones: usa a cópia guardada e só baixa da rede se ainda não tiver.
    Ao mudar a lista de arquivos abaixo, aumente a versão para limpar o cache antigo. */
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = "caderninho-" + VERSION;
 const FILES = [
   "./",

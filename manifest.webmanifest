@@ -7,7 +7,7 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#E8F0FA",
+  "background_color": "#FFFDF7",
   "theme_color": "#FF7A3D",
   "categories": ["education", "games", "kids"],
   "icons": [
