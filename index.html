@@ -549,11 +549,17 @@
   }
 
   /* Resultado */
-  .result {
-    grid-column: 1 / -1;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px;
-    border-radius: 24px; padding: 16px 20px; animation: pop .4s cubic-bezier(.3,1.6,.6,1);
+  /* aparece por cima do jogo, no meio da tela, para não precisar rolar até o botão */
+  .result-pop {
+    position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; padding: 16px;
+    background: rgba(20, 28, 51, .35);
   }
+  .result {
+    width: min(440px, 100%); display: flex; flex-direction: column; align-items: center; gap: 16px;
+    text-align: center; border-radius: 28px; padding: 26px 22px 22px; box-shadow: var(--shadow);
+    animation: pop .4s cubic-bezier(.3,1.6,.6,1);
+  }
+  .result .btn { font-size: 1.25rem; padding-inline: 28px; }
   .result.win { background: var(--good-bg); }
   .result.lose { background: var(--bad-bg); }
   .result h2 { font: 700 1.8rem/1.1 var(--f-display); margin: 0; }
@@ -1022,13 +1028,15 @@
   }
   function resetHint() { if ($("hint")) $("hint").hidden = true; if ($("hint-btn")) $("hint-btn").disabled = false; }
 
-  const resultHTML = () => `<div class="result" id="result" hidden>
-      <div><h2 id="result-title"></h2><p id="result-text"></p></div>
-      <button type="button" class="btn" id="next-btn">Próxima <kbd>Enter</kbd></button>
+  const resultHTML = () => `<div class="result-pop" id="result" hidden>
+      <div class="result" id="result-card" role="dialog" aria-labelledby="result-title" aria-describedby="result-text">
+        <div><h2 id="result-title"></h2><p id="result-text"></p></div>
+        <button type="button" class="btn" id="next-btn">Próxima <kbd>Enter</kbd></button>
+      </div>
     </div>`;
   function showResult(win, title, text) {
     const r = $("result");
-    r.className = "result " + (win ? "win" : "lose");
+    $("result-card").className = "result " + (win ? "win" : "lose");
     $("result-title").textContent = title;
     $("result-text").textContent = text;
     r.hidden = false;
