@@ -51,6 +51,10 @@
     --c-cruzadas: #C0783A; --c-cruzadas-ink: #1E2A4A;
     --c-memoria: #8B5CD6; --c-memoria-ink: #FFFDF7;
     --c-caca: #2FA36B;    --c-caca-ink: #1E2A4A;
+    --c-letra: #4F5BD5;   --c-letra-ink: #FFFDF7;
+    --c-frase: #8AA82E;   --c-frase-ink: #1E2A4A;
+    --c-rima: #A8459B;    --c-rima-ink: #FFFDF7;
+    --c-mercado: #17806D; --c-mercado-ink: #FFFDF7;
     --shadow: 0 0 0 2px var(--edge);
     --puff: inset 0 -6px 0 rgba(0,0,0,.14);   /* volume de massinha */
 
@@ -68,6 +72,8 @@
       --c-silaba: #F08CBE; --c-silaba-ink: #1E2A4A; --c-ditado: #5FCFDB; --c-ditado-ink: #1E2A4A;
       --c-contas: #7FB2F5; --c-contas-ink: #1E2A4A; --c-cruzadas: #E0A06A; --c-cruzadas-ink: #1E2A4A;
       --c-memoria: #B79AF0; --c-memoria-ink: #1E2A4A; --c-caca: #6FD39C; --c-caca-ink: #1E2A4A;
+      --c-letra: #9AA4F5; --c-letra-ink: #1E2A4A; --c-frase: #BFD66B; --c-frase-ink: #1E2A4A;
+      --c-rima: #DE8FD4; --c-rima-ink: #1E2A4A; --c-mercado: #5CC7AE; --c-mercado-ink: #1E2A4A;
       --shadow: 0 0 0 2px var(--edge);
       color-scheme: dark;
     }
@@ -82,6 +88,8 @@
     --c-silaba: #F08CBE; --c-silaba-ink: #1E2A4A; --c-ditado: #5FCFDB; --c-ditado-ink: #1E2A4A;
     --c-contas: #7FB2F5; --c-contas-ink: #1E2A4A; --c-cruzadas: #E0A06A; --c-cruzadas-ink: #1E2A4A;
     --c-memoria: #B79AF0; --c-memoria-ink: #1E2A4A; --c-caca: #6FD39C; --c-caca-ink: #1E2A4A;
+    --c-letra: #9AA4F5; --c-letra-ink: #1E2A4A; --c-frase: #BFD66B; --c-frase-ink: #1E2A4A;
+    --c-rima: #DE8FD4; --c-rima-ink: #1E2A4A; --c-mercado: #5CC7AE; --c-mercado-ink: #1E2A4A;
     --shadow: 0 0 0 2px var(--edge);
     color-scheme: dark;
   }
@@ -129,6 +137,12 @@
     font: 700 1.05rem/1 var(--f-display); font-variant-numeric: tabular-nums;
   }
   .stars svg { width: 20px; height: 20px; fill: #FFFDF7; color: #FFFDF7; }
+  /* o contador também é o botão de zerar */
+  button.stars { border: 0; cursor: pointer; min-height: 44px; }
+  button.stars:disabled { cursor: default; }
+  button.stars:active:not(:disabled) { transform: translateY(2px); }
+  .stars .redo { display: inline-flex; margin-left: 2px; }
+  .stars .redo svg { width: 17px; height: 17px; fill: none; color: #1E2A4A; stroke-width: 2.8; }
 
   .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .levels { display: flex; background: var(--paper); border-radius: 999px; padding: 4px; box-shadow: var(--shadow); }
@@ -548,6 +562,48 @@
     .ws-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   }
 
+  /* Qual é a letra? / Monte a frase / Rima com quê? */
+  .opt.letter { min-width: 76px; padding-inline: 20px; }
+  .phrase { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .pw { font: 700 1.5rem/1 var(--f-body); min-height: 46px; padding: 10px 6px 6px; border-bottom: 4px solid var(--good); }
+  .pw.blank { width: 40px; min-height: 36px; padding: 0; align-self: flex-end; border-bottom-color: var(--key-edge); }
+  .pw.cur { border-bottom-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .pw.pop { animation: pop .35s cubic-bezier(.3,1.6,.6,1); color: var(--good); }
+  .tile.text { position: relative; width: auto; min-width: 58px; height: 58px; padding: 0 16px; font-size: 1.4rem; }
+  .tile .num, .money .num {
+    position: absolute; top: -8px; left: -8px; width: 22px; height: 22px; border-radius: 50%;
+    font: 700 .75rem/22px var(--f-display); text-align: center; background: var(--ink); color: var(--paper);
+  }
+  .rhyme-word { font-size: 1.6rem; white-space: nowrap; }
+  .rhyme-word b { color: var(--good); }
+  .opt.pic-opt { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 122px; padding: 14px 10px 16px; font-size: 1.15rem; }
+  .opt-pic { font-size: 3rem; line-height: 1.1; }
+
+  /* Mercadinho */
+  .price {
+    display: inline-block; margin-top: 6px; padding: 8px 16px 6px; border-radius: 12px;
+    font: 700 1.9rem/1 var(--f-display); background: var(--c-mercado); color: var(--c-mercado-ink);
+  }
+  .counter, .wallet { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 10px; }
+  .counter { min-height: 96px; padding: 14px 10px; border-radius: 18px; border: 3px dashed var(--key-edge); background: var(--paper); }
+  .counter .sum { flex-basis: 100%; text-align: center; font: 600 1.15rem/1 var(--f-display); }
+  .money {
+    position: relative; border: 0; cursor: pointer; color: #1E2A4A; background: var(--m);
+    display: grid; place-content: center; justify-items: center; box-shadow: inset 0 0 0 3px rgba(0,0,0,.16);
+    transition: transform .08s;
+  }
+  .money:active { transform: translateY(2px); }
+  .money[disabled] { cursor: default; }
+  .money b { font: 700 1.35rem/1 var(--f-display); }
+  .money small { font: 600 .62rem/1 var(--f-display); }
+  .coin { width: 60px; height: 60px; border-radius: 50%; }
+  .note { width: 96px; height: 54px; border-radius: 8px; grid-template-columns: auto auto; column-gap: 8px; align-items: center; }
+  .note .bug { font-size: 1.3rem; line-height: 1; }
+  .note small { grid-column: 1 / -1; }
+  .m5 { --m: #D9956B; } .m10, .m25 { --m: #E3C065; } .m50 { --m: #CBD2DB; }
+  .m100 { --m: radial-gradient(circle, #DDE2E9 60%, #E3C065 62%); }
+  .m200 { --m: #9CC3EE; } .m500 { --m: #C9B1EC; } .m1000 { --m: #F2A3A0; } .m2000 { --m: #F6D77A; }
+
   /* Resultado */
   /* aparece por cima do jogo, no meio da tela, para não precisar rolar até o botão */
   .result-pop {
@@ -569,6 +625,12 @@
   }
   .result.lose h2 { color: var(--bad); }
   .result p { margin: 2px 0 0; }
+
+  /* Pergunta antes de zerar os acertos */
+  .ask { border: 0; padding: 0; background: transparent; color: var(--ink); width: min(440px, calc(100% - 32px)); }
+  .ask::backdrop { background: rgba(20, 28, 51, .35); }
+  .ask .result { width: 100%; background: var(--paper); }
+  .ask-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 
   #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 10; width: 100%; height: 100%; }
 
@@ -607,6 +669,15 @@
   <header id="top"></header>
   <main id="screen"></main>
 </div>
+<dialog class="ask" id="ask" aria-labelledby="ask-title" aria-describedby="ask-text">
+  <div class="result">
+    <div><h2 id="ask-title"></h2><p id="ask-text"></p></div>
+    <div class="ask-btns">
+      <button type="button" class="btn" id="ask-no">Não</button>
+      <button type="button" class="btn ghost" id="ask-yes">Sim, zerar</button>
+    </div>
+  </div>
+</dialog>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script>
@@ -821,10 +892,12 @@
   }
 
   // sorteia sem repetir até usar todas as palavras do nível
-  function drawWord(id, filter = () => true) {
-    const lvl = levelOf(id), k = id + ":" + lvl;
+  const drawWord = (id, filter = () => true) => drawFrom(id, BANK[levelOf(id)].filter(filter));
+  // o mesmo sorteio, para jogos com lista própria (frases, rimas, produtos)
+  function drawFrom(id, list) {
+    const k = id + ":" + levelOf(id);
     if (!S.bags[k] || !S.bags[k].length) {
-      const bag = shuffle(BANK[lvl].filter(filter));
+      const bag = shuffle(list);
       if (bag.length > 1 && bag[bag.length - 1] === S.last[id]) bag.unshift(bag.pop());
       S.bags[k] = bag;
     }
@@ -1009,6 +1082,7 @@
     music: svg('<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'),
     musicOff: svg('<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M3 3l18 18"/>'),
     back: svg('<path d="M15 18l-6-6 6-6"/>'),
+    redo: svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),
   };
   const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L14.6 8.6 L20.6 9.2 L16 13.2 L17.4 19.2 L12 16 L6.6 19.2 L8 13.2 L3.4 9.2 L9.4 8.6 Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
   // logo do kit de marca: folha pautada com um "A" de traço arredondado
@@ -2295,6 +2369,442 @@
       leave: () => { clearTimeout(flashTimer); drag = null; Speech.stop(); } };
   })();
 
+  /* ===================== Jogo 9: Qual é a letra? ===================== */
+  const letra = (() => {
+    let st = null;
+    const ASK = { facil: "Com que letra começa?", medio: "Com que letra termina?", dificil: "Qual letra está faltando?" };
+    const POOL = { facil: "ABCDEFGILMNOPRSTUV", medio: "AEIOULMRS" };
+    // letras com som parecido não aparecem juntas no Fácil e no Médio
+    const SAME = { C: "SKQ", S: "CZ", G: "J", J: "G", O: "U", U: "OL", L: "U", E: "I", I: "E", M: "N", N: "M" };
+    // trocas comuns de quem está aprendendo a escrever, usadas no Difícil
+    const PAIRS = ["PB", "TD", "FV"];
+    const spots = (e) => {
+      const chars = [...wordOf(e)], lvl = levelOf("letra");
+      if (lvl === "dificil") return chars.map((c, i) => (PAIRS.some((p) => p.includes(c)) ? i : -1)).filter((i) => i >= 0);
+      const i = lvl === "facil" ? 0 : chars.length - 1;
+      return chars[i] === base(chars[i]) ? [i] : [];
+    };
+
+    function options(right) {
+      const lvl = levelOf("letra");
+      if (lvl === "dificil") {
+        const own = PAIRS.find((p) => p.includes(right));
+        return shuffle([...own, ...pick(PAIRS.filter((p) => p !== own))]);
+      }
+      const others = [...POOL[lvl]].filter((c) => c !== right && !(SAME[right] || "").includes(c));
+      return shuffle([right, ...shuffle(others).slice(0, lvl === "facil" ? 2 : 3)]);
+    }
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet one">
+        <div class="prompt">
+          <span class="big-pic" id="pic" aria-hidden="true"></span>
+          <p class="prompt-text" id="ask-letter"></p>
+          ${Speech.ok ? `<button type="button" class="btn ghost" id="listen">${ICON.speaker} Ouvir</button>` : ""}
+        </div>
+        <div class="word center" id="word" aria-live="polite"></div>
+        <div class="options" id="options"></div>
+        <div class="hint-row center">${hintBtnHTML()}${hintHTML()}</div>
+        <p class="kb-note">Toque na letra certa ou aperte essa letra no teclado.</p>
+        ${resultHTML()}
+      </div>`;
+      $("options").addEventListener("click", (e) => { const b = e.target.closest(".opt"); if (b && !b.disabled) choose(+b.dataset.i); });
+      if ($("listen")) $("listen").onclick = () => Speech.say(st.word);
+      $("hint-btn").onclick = () => showHint("", st.entry[1]);
+      $("next-btn").onclick = next;
+      next();
+    }
+
+    function next() {
+      const entry = drawWord("letra", (e) => spots(e).length > 0);
+      const chars = [...wordOf(entry)], hide = pick(spots(entry));
+      st = { entry, word: wordOf(entry), chars, hide, right: chars[hide], opts: options(chars[hide]), wrong: new Set(), over: false, won: false };
+      hideResult(); resetHint();
+      $("pic").textContent = entry[2];
+      $("ask-letter").textContent = ASK[levelOf("letra")];
+      render();
+    }
+
+    function choose(i) {
+      if (st.over || st.wrong.has(i)) return;
+      if (st.opts[i] === st.right) {
+        st.over = st.won = true;
+        SFX.good();
+        render();
+        addStar("letra");
+        showResult(true, pick(CHEERS), `${st.word} se escreve com ${st.right}.`);
+        return;
+      }
+      st.wrong.add(i);
+      SFX.bad();
+      bump($("word"));
+      st.over = st.wrong.size >= 2;
+      render();
+      if (st.over) showResult(false, "Quase!", `A letra certa era ${st.right}: ${st.word}.`);
+    }
+
+    function render() {
+      $("word").innerHTML = slotsHTML(st.chars.map((c, i) => (i === st.hide && !st.over ? "" : c)),
+        (i) => (i !== st.hide ? "" : !st.over ? "cur" : st.won ? "good" : "bad"));
+      $("options").innerHTML = st.opts.map((o, i) => {
+        const cls = st.wrong.has(i) ? "bad" : st.over && o === st.right ? "good" : "";
+        return `<button type="button" class="opt letter ${cls}" data-i="${i}" aria-label="Letra ${o}" ${st.over || st.wrong.has(i) ? "disabled" : ""}>${o}</button>`;
+      }).join("");
+    }
+
+    function key(e) {
+      if (e.key === " " && Speech.ok) { Speech.say(st.word); return true; }
+      if (e.key.length !== 1 || !isLetter(e.key)) return false;
+      const i = st.opts.indexOf(base(e.key));
+      if (i >= 0) choose(i); else if (!st.over) bump($("options"));
+      return true;
+    }
+    return { mount, next, key, over: () => !!st && st.over, leave: () => Speech.stop() };
+  })();
+
+  /* ===================== Jogo 10: Monte a frase ===================== */
+  const frase = (() => {
+    let st = null;
+    // Cada frase só pode ter UMA ordem que faça sentido, e no máximo 9 palavras (teclas 1 a 9).
+    // A letra maiúscula mostra o começo e o ponto mostra o fim.
+    const PHRASES = {
+      facil: [
+        ["O gato bebe leite.", "🐱🥛"], ["A vaca come capim.", "🐄🌿"], ["O sapo pula alto.", "🐸"],
+        ["A menina come uva.", "👧🍇"], ["O bebê toma banho.", "👶🛁"], ["O pato nada bem.", "🦆"],
+        ["A bola é azul.", "🔵"], ["O sol é quente.", "☀️"], ["Eu gosto de bolo.", "🎂"],
+        ["O rato come queijo.", "🐭🧀"], ["A lua é branca.", "🌙"], ["O galo canta cedo.", "🐓"],
+        ["Eu amo a vovó.", "👵❤️"], ["A abelha faz mel.", "🐝🍯"], ["O trem é rápido.", "🚂"],
+        ["A foca bate palmas.", "🦭👏"], ["O macaco come banana.", "🐒🍌"], ["Eu tomo suco gelado.", "🧃"],
+        ["O cachorro late muito.", "🐶"], ["A flor é bonita.", "🌸"],
+      ],
+      medio: [
+        ["O cavalo corre no campo verde.", "🐴"], ["A menina leva a mochila vermelha.", "👧🎒"],
+        ["O coelho come uma cenoura.", "🐰🥕"], ["A coruja dorme de dia.", "🦉"],
+        ["A girafa tem o pescoço comprido.", "🦒"], ["Eu leio um livro na cama.", "📖🛏️"],
+        ["O palhaço usa um nariz vermelho.", "🤡"], ["A aranha faz a sua teia.", "🕷️🕸️"],
+        ["O menino joga bola na escola.", "👦⚽"], ["A chuva molha as flores.", "🌧️🌸"],
+        ["O sorvete derrete no calor.", "🍦"], ["A formiga carrega uma folha.", "🐜🍃"],
+        ["O barco navega no rio.", "⛵"], ["Vovó fez um bolo gostoso.", "👵🎂"],
+        ["O avião voa sobre a cidade.", "✈️🏙️"], ["Eu escovo os dentes todo dia.", "🪥"],
+        ["O dragão cospe fogo pela boca.", "🐉🔥"], ["A tartaruga anda bem devagar.", "🐢"],
+        ["O pirata procura o tesouro escondido.", "🏴‍☠️"], ["A galinha cuida dos pintinhos.", "🐔🐥"],
+      ],
+      dificil: [
+        ["O astronauta viajou para a lua no foguete.", "🧑‍🚀🚀"], ["A borboleta pousou em cima de uma flor.", "🦋🌸"],
+        ["O bombeiro apagou o fogo com muita água.", "🧑‍🚒🔥"], ["Minha professora contou uma história de dragões.", "👩‍🏫🐉"],
+        ["O cachorro enterrou o osso no quintal.", "🐶🦴"], ["As crianças brincam de roda no recreio.", "👧👦"],
+        ["O elefante joga água com a tromba.", "🐘💦"], ["Quando chove, eu uso meu guarda-chuva.", "☂️"],
+        ["O passarinho fez um ninho no alto da árvore.", "🐦🌳"], ["Meu tio me ensinou a andar de bicicleta.", "🚲"],
+        ["O golfinho pula para fora da água.", "🐬"], ["O jacaré tem muitos dentes na boca.", "🐊"],
+        ["O morcego dorme de cabeça para baixo.", "🦇"], ["Papai fez um sanduíche de queijo para mim.", "🥪"],
+        ["O canguru leva o filhote na bolsa.", "🦘"], ["A ambulância leva os doentes para o hospital.", "🚑🏥"],
+        ["O esquilo guarda nozes para o inverno.", "🐿️🌰"], ["A princesa mora em um castelo de pedra.", "👸🏰"],
+        ["Eu e minha irmã fizemos um castelo de areia.", "🏖️"], ["Antes de dormir, eu escovo os dentes.", "🪥🌙"],
+      ],
+    };
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet one">
+        <div class="prompt">
+          <span class="big-pic" id="pic" aria-hidden="true"></span>
+          <div><p class="eyebrow" id="word-label"></p><p class="prompt-text">Coloque as palavras na ordem certa.</p></div>
+          ${Speech.ok ? `<button type="button" class="btn ghost" id="listen">${ICON.speaker} Ouvir</button>` : ""}
+        </div>
+        <div class="phrase" id="phrase" aria-live="polite"></div>
+        <div class="tiles" id="tiles"></div>
+        <div class="hint-row center">${hintBtnHTML()}${hintHTML()}</div>
+        <p class="kb-note">A frase começa com letra maiúscula e termina com ponto.<br>Toque nas palavras ou aperte os números.</p>
+        ${resultHTML()}
+      </div>`;
+      $("tiles").addEventListener("click", (e) => { const t = e.target.closest(".tile"); if (t && !t.disabled) tryTile(+t.dataset.i); });
+      if ($("listen")) $("listen").onclick = () => Speech.say(st.text);
+      $("hint-btn").onclick = () => { st.hint = true; showHint("", "A próxima palavra está brilhando."); render(); };
+      $("next-btn").onclick = next;
+      next();
+    }
+
+    function next() {
+      const [text, pic] = drawFrom("frase", PHRASES[levelOf("frase")]);
+      const words = text.split(" ");
+      let order = shuffle(words);
+      while (order.join(" ") === text) order = shuffle(words);
+      st = { text, words, tiles: order.map((w) => ({ w, used: false })), pos: 0, mistakes: 0, over: false, hint: false };
+      hideResult(); resetHint();
+      $("pic").textContent = pic;
+      $("word-label").textContent = `${words.length} palavras`;
+      render();
+    }
+
+    function tryTile(i) {
+      const t = st.tiles[i];
+      if (st.over || !t || t.used) return;
+      if (t.w !== st.words[st.pos]) {
+        st.mistakes++;
+        SFX.bad();
+        const el = document.querySelector(`.tile[data-i="${i}"]`);
+        bump(el); el.classList.add("nope"); setTimeout(() => el.classList.remove("nope"), 500);
+        return;
+      }
+      t.used = true;
+      st.pos++;
+      st.over = st.pos === st.words.length;
+      SFX.good();
+      render(st.pos - 1);
+      if (!st.over) return;
+      addStar("frase");
+      showResult(true, pick(CHEERS), st.text + (st.mistakes === 0 ? " Sem nenhum erro!" : ""));
+    }
+
+    function render(just) {
+      $("phrase").innerHTML = st.words.map((w, i) => i < st.pos
+        ? `<span class="pw${i === just ? " pop" : ""}">${w}</span>`
+        : `<span class="pw blank${i === st.pos ? " cur" : ""}"></span>`).join("");
+      const glow = st.hint && !st.over ? st.tiles.findIndex((t) => !t.used && t.w === st.words[st.pos]) : -1;
+      $("tiles").innerHTML = st.tiles.map((t, i) =>
+        `<button type="button" class="tile text${t.used ? " used" : ""}${i === glow ? " glow" : ""}" data-i="${i}" ${t.used || st.over ? "disabled" : ""}><span class="num" aria-hidden="true">${i + 1}</span>${t.w}</button>`
+      ).join("");
+    }
+
+    function key(e) {
+      if (/^[1-9]$/.test(e.key)) { tryTile(+e.key - 1); return true; }
+      if (e.key === " " && Speech.ok) { Speech.say(st.text); return true; }
+      return false;
+    }
+    return { mount, next, key, over: () => !!st && st.over, leave: () => Speech.stop() };
+  })();
+
+  /* ===================== Jogo 11: Rima com quê? ===================== */
+  const rima = (() => {
+    let st = null;
+    // Grupos de rimas: a vogal forte precisa ter o MESMO som (borboleta e bicicleta não rimam: ê e é)
+    const RHYMES = {
+      facil: {
+        ATO: "GATO 🐱 PATO 🦆 RATO 🐭 SAPATO 👞", "ÃO": "PÃO 🍞 MÃO ✋ LEÃO 🦁 BALÃO 🎈", "É": "PÉ 🦶 CAFÉ ☕ BONÉ 🧢 JACARÉ 🐊",
+        OLA: "BOLA ⚽ ESCOLA 🏫 SACOLA 🛍️", UVA: "UVA 🍇 CHUVA 🌧️ LUVA 🧤", EIA: "MEIA 🧦 BALEIA 🐳 SEREIA 🧜‍♀️",
+        ALA: "MALA 🧳 BALA 🍬", ALO: "GALO 🐓 CAVALO 🐴", OLO: "BOLO 🎂 TIJOLO 🧱", OCA: "FOCA 🦭 PIPOCA 🍿 MINHOCA 🪱",
+      },
+      medio: {
+        ELA: "JANELA 🪟 PANELA 🍲 VELA 🕯️", ELHA: "ABELHA 🐝 OVELHA 🐑 ORELHA 👂", ACO: "MACACO 🐒 CASACO 🧥",
+        OURA: "CENOURA 🥕 TESOURA ✂️ VASSOURA 🧹", ANA: "BANANA 🍌 CABANA 🛖", OR: "FLOR 🌸 TAMBOR 🥁 TRATOR 🚜 COMPUTADOR 💻",
+        ATA: "BATATA 🥔 GRAVATA 👔 PIRATA 🏴‍☠️ LATA 🥫", "ÃO": "AVIÃO ✈️ LIMÃO 🍋 VIOLÃO 🎸 CORAÇÃO ❤️",
+        ENTE: "DENTE 🦷 PRESENTE 🎁 SERPENTE 🐍", ELO: "GELO 🧊 CAMELO 🐫",
+      },
+      dificil: {
+        ETA: "BORBOLETA 🦋 CANETA 🖊️ LUNETA 🔭", ATA: "BATATA 🥔 GRAVATA 👔 PIRATA 🏴‍☠️ BARATA 🪳", EIRA: "CADEIRA 🪑 BANDEIRA 🚩 FOGUEIRA 🔥 MAMADEIRA 🍼",
+        ELHA: "ABELHA 🐝 OVELHA 🐑 ORELHA 👂", ELA: "JANELA 🪟 PANELA 🍲 VELA 🕯️", INHO: "PASSARINHO 🐦 GOLFINHO 🐬 PINTINHO 🐥",
+        ADO: "DADO 🎲 SOLDADO 💂 MACHADO 🪓", ACO: "MACACO 🐒 CASACO 🧥", ATO: "SAPATO 👞 GATO 🐱 PRATO 🍽️",
+        ANTE: "ELEFANTE 🐘 DIAMANTE 💎", ENTE: "DENTE 🦷 PRESENTE 🎁 SERPENTE 🐍",
+      },
+    };
+    // vira uma lista de { w: palavra, pic: figura, end: final da rima }
+    const LISTS = Object.fromEntries(Object.entries(RHYMES).map(([lvl, groups]) => [lvl, Object.entries(groups).flatMap(([end, text]) => {
+      const p = text.split(" ");
+      return p.filter((_, i) => i % 2 === 0).map((w, i) => ({ w, pic: p[i * 2 + 1], end }));
+    })]));
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet one">
+        <div class="prompt">
+          <span class="big-pic" id="pic" aria-hidden="true"></span>
+          <p class="prompt-text">O que rima com <span class="rhyme-word" id="target"></span>?</p>
+          ${Speech.ok ? `<button type="button" class="btn ghost" id="listen">${ICON.speaker} Ouvir tudo</button>` : ""}
+        </div>
+        <div class="options" id="options"></div>
+        <div class="hint-row center">${hintBtnHTML()}${hintHTML()}</div>
+        <p class="kb-note">Palavras que rimam terminam com o mesmo som.<br>Toque na figura ou aperte o número dela.</p>
+        ${resultHTML()}
+      </div>`;
+      $("options").addEventListener("click", (e) => { const b = e.target.closest(".opt"); if (b && !b.disabled) choose(+b.dataset.i); });
+      if ($("listen")) $("listen").onclick = listen;
+      $("hint-btn").onclick = () => { st.hint = true; showHint("", `Procure outra palavra que termina com ${st.target.end}.`); render(); };
+      $("next-btn").onclick = next;
+      next();
+    }
+    const listen = () => Speech.say(`${st.target.w}. ${st.opts.map((o) => o.w).join(", ")}.`);
+
+    function next() {
+      const lvl = levelOf("rima"), list = LISTS[lvl];
+      const target = drawFrom("rima", list);
+      const right = pick(list.filter((x) => x.end === target.end && x.w !== target.w));
+      let others = shuffle(list.filter((x) => x.end !== target.end));
+      // no Difícil, primeiro as palavras que terminam com a mesma letra
+      if (lvl === "dificil") others.sort((a, b) => (b.w.at(-1) === target.w.at(-1)) - (a.w.at(-1) === target.w.at(-1)));
+      // uma palavra de cada final, para não aparecerem duas que rimam entre si
+      others = others.filter((x, i) => others.findIndex((y) => y.end === x.end) === i);
+      st = { target, right, opts: shuffle([right, ...others.slice(0, lvl === "facil" ? 2 : 3)]), wrong: new Set(), over: false, hint: false };
+      hideResult(); resetHint();
+      $("pic").textContent = target.pic;
+      render();
+    }
+
+    function choose(i) {
+      if (st.over || st.wrong.has(i)) return;
+      const both = `${st.target.w} rima com ${st.right.w}`;
+      if (st.opts[i] === st.right) {
+        st.over = true;
+        SFX.good();
+        render();
+        addStar("rima");
+        showResult(true, pick(CHEERS), `${both}!`);
+        return;
+      }
+      st.wrong.add(i);
+      SFX.bad();
+      bump($("options"));
+      st.over = st.wrong.size >= 2;
+      render();
+      if (st.over) showResult(false, "Quase!", `${both}.`);
+    }
+
+    function render() {
+      const { w, end } = st.target;
+      const marked = (word) => `${word.slice(0, -end.length)}<b>${end}</b>`;
+      $("target").innerHTML = st.hint || st.over ? marked(w) : w;
+      $("options").innerHTML = st.opts.map((o, i) => {
+        const ok = st.over && o === st.right;
+        return `<button type="button" class="opt pic-opt ${st.wrong.has(i) ? "bad" : ok ? "good" : ""}" data-i="${i}" ${st.over || st.wrong.has(i) ? "disabled" : ""}><span class="num" aria-hidden="true">${i + 1}</span><span class="opt-pic" aria-hidden="true">${o.pic}</span>${o.w}</button>`;
+      }).join("");
+    }
+
+    function key(e) {
+      if (/^[1-9]$/.test(e.key)) { if (+e.key <= st.opts.length) choose(+e.key - 1); return true; }
+      if (e.key === " " && Speech.ok) { listen(); return true; }
+      return false;
+    }
+    return { mount, next, key, over: () => !!st && st.over, leave: () => Speech.stop() };
+  })();
+
+  /* ===================== Jogo 12: Mercadinho ===================== */
+  const mercado = (() => {
+    let st = null;
+    const MAX = 20; // quantas moedas e notas cabem no balcão
+    // Todos os valores são em centavos, para a conta nunca dar errado.
+    // money = dinheiro da carteira; step = de quanto em quanto o preço varia; items = [figura, nome, menor preço, maior preço]
+    const CFG = {
+      facil: { money: [100, 200, 500], step: 100, items: [
+        ["🍎", "A maçã", 100, 300], ["🍌", "A banana", 100, 300], ["🍬", "A bala", 100, 200], ["🍦", "O sorvete", 400, 1000],
+        ["🧃", "O suco", 300, 700], ["🍿", "A pipoca", 400, 900], ["✏️", "O lápis", 200, 500], ["🎈", "O balão", 200, 600],
+        ["🍪", "O biscoito", 200, 600], ["🥥", "O coco", 500, 900], ["🌽", "O milho", 300, 800],
+      ] },
+      medio: { money: [100, 200, 500, 1000, 2000], step: 100, items: [
+        ["⚽", "A bola", 2000, 5000], ["🧢", "O boné", 1500, 4000], ["📚", "O livro", 1800, 5000], ["🧸", "O ursinho", 2500, 5000],
+        ["🪁", "A pipa", 1100, 2500], ["🍕", "A pizza", 2800, 5000], ["🎂", "O bolo", 2200, 5000], ["🧦", "A meia", 1100, 2000],
+        ["🍉", "A melancia", 1100, 2500], ["🌻", "O girassol", 1100, 2000], ["🍔", "O hambúrguer", 1600, 3500],
+      ] },
+      dificil: { money: [5, 10, 25, 50, 100, 200, 500, 1000], step: 5, items: [
+        ["🥛", "O leite", 450, 800], ["🍞", "O pão", 350, 1200], ["🧀", "O queijo", 800, 1950], ["🍫", "O chocolate", 350, 900],
+        ["🍯", "O mel", 900, 1950], ["🍇", "A uva", 600, 1400], ["🍓", "O morango", 500, 1200], ["🍪", "O biscoito", 250, 700],
+        ["🥕", "A cenoura", 200, 600], ["🍅", "O tomate", 300, 900], ["🍋", "O limão", 150, 500],
+      ] },
+    };
+    const ANIMAL = { 200: "🐢", 500: "🐦", 1000: "🦜", 2000: "🐒" }; // bichos das notas de verdade
+    const cfg = () => CFG[levelOf("mercado")];
+    const reais = (c) => `R$ ${Math.floor(c / 100)},${String(c % 100).padStart(2, "0")}`;
+    const nameOf = (c) => c < 100 ? `Moeda de ${c} centavos` : c === 100 ? "Moeda de 1 real" : `Nota de ${c / 100} reais`;
+    const total = () => st.paid.reduce((a, b) => a + b, 0);
+
+    const moneyHTML = (c, i, attr, num) => `<button type="button" class="money ${c > 100 ? "note" : "coin"} m${c}" data-${attr}="${i}"
+      aria-label="${attr === "paid" ? "Tirar: " : ""}${nameOf(c)}" ${st.over ? "disabled" : ""}>${num ? `<span class="num" aria-hidden="true">${i + 1}</span>` : ""}${
+      c > 100 ? `<b>${c / 100}</b><span class="bug" aria-hidden="true">${ANIMAL[c]}</span><small>reais</small>`
+        : `<b>${c === 100 ? 1 : c}</b><small>${c === 100 ? "real" : "centavos"}</small>`}</button>`;
+
+    // junta o preço usando sempre a maior nota ou moeda que cabe
+    function change(value) {
+      const out = [];
+      for (const m of [...cfg().money].reverse()) while (value >= m) { out.push(m); value -= m; }
+      return out;
+    }
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet one squares">
+        <div class="prompt">
+          <span class="big-pic" id="pic" aria-hidden="true"></span>
+          <div><p class="prompt-text" id="item"></p><span class="price" id="price"></span></div>
+        </div>
+        <div>
+          <div class="counter" id="counter" role="group" aria-label="Balcão"></div>
+          <p class="msg" id="msg" aria-live="polite"></p>
+        </div>
+        <div class="wallet" id="wallet" role="group" aria-label="Sua carteira"></div>
+        <div class="hint-row center"><button type="button" class="btn" id="pay">Pagar</button>${hintBtnHTML()}${hintHTML()}</div>
+        <p class="kb-note">Toque no dinheiro para pôr no balcão. Toque de novo para tirar.<br>No teclado: números, <kbd>⌫</kbd> e <kbd>Enter</kbd>.</p>
+        ${resultHTML()}
+      </div>`;
+      $("wallet").addEventListener("click", (e) => { const b = e.target.closest(".money"); if (b) put(+b.dataset.put); });
+      $("counter").addEventListener("click", (e) => { const b = e.target.closest(".money"); if (b) take(+b.dataset.paid); });
+      $("pay").onclick = pay;
+      $("hint-btn").onclick = () => {
+        st.hint = true;
+        showHint("", `Comece com: ${nameOf(change(st.price)[0]).toLowerCase()}. Agora o balcão mostra a soma.`);
+        render();
+      };
+      $("next-btn").onclick = next;
+      next();
+    }
+
+    function next() {
+      const { step, items } = cfg();
+      const [pic, name, min, max] = drawFrom("mercado", items);
+      st = { name, price: rand(min / step, max / step) * step, paid: [], over: false, hint: false };
+      hideResult(); resetHint();
+      $("pic").textContent = pic;
+      $("item").textContent = `${name} custa`;
+      $("price").textContent = reais(st.price);
+      $("msg").textContent = "";
+      render();
+    }
+
+    function put(i) {
+      const m = cfg().money[i];
+      if (st.over || !m) return;
+      if (st.paid.length >= MAX) { $("msg").textContent = "O balcão está cheio! Troque por notas maiores."; bump($("counter")); return; }
+      st.paid.push(m);
+      $("msg").textContent = "";
+      render();
+    }
+
+    function take(i) {
+      if (st.over || i < 0) return;
+      st.paid.splice(i, 1);
+      $("msg").textContent = "";
+      render();
+    }
+
+    function pay() {
+      if (st.over) return;
+      const t = total();
+      if (t !== st.price) {
+        SFX.bad();
+        bump($("counter"));
+        $("msg").textContent = !t ? "Coloque o dinheiro no balcão." : t < st.price ? "Ainda falta dinheiro. Coloque mais!" : "Passou do preço. Tire um pouco!";
+        return;
+      }
+      st.over = true;
+      SFX.good();
+      render();
+      addStar("mercado");
+      showResult(true, pick(CHEERS), `${st.name} custa ${reais(st.price)} e você pagou certinho!`);
+    }
+
+    function render() {
+      // no Fácil a soma aparece sempre; nos outros níveis, só com a dica
+      const sum = st.hint || st.over || levelOf("mercado") === "facil";
+      $("counter").innerHTML = (st.paid.length ? st.paid.map((c, i) => moneyHTML(c, i, "paid")).join("") : '<span class="empty">O balcão está vazio.</span>')
+        + (sum ? `<span class="sum">Soma: <b>${reais(total())}</b></span>` : "");
+      $("wallet").innerHTML = cfg().money.map((c, i) => moneyHTML(c, i, "put", true)).join("");
+      $("pay").disabled = st.over;
+    }
+
+    function key(e) {
+      if (/^[1-9]$/.test(e.key)) put(+e.key - 1);
+      else if (e.key === "Backspace") take(st.paid.length - 1);
+      else if (e.key === "Enter") pay();
+      else return false;
+      return true;
+    }
+    return { mount, next, key, over: () => !!st && st.over };
+  })();
+
   /* ===================== Menu e navegação ===================== */
   const GAMES = {
     forca: { name: "Forca", impl: forca, color: "--c-forca",
@@ -2322,7 +2832,41 @@
       desc: "Ache as palavras escondidas no meio das letras.",
       art: `<span class="mini-ws">${["BKQRZ", "GATOL", "MUEPS"].map((row, r) => [...row].map((ch, c) =>
         `<span class="${r === 1 && c < 4 ? `hit${c === 0 ? " a" : c === 3 ? " z" : ""}` : ""}">${ch}</span>`).join("")).join("")}</span>` },
+    letra: { name: "Qual é a letra?", impl: letra, color: "--c-letra",
+      desc: "Veja a figura e descubra a letra que está faltando.",
+      art: '<span class="mini-tiles"><span>?</span><span>A</span><span>T</span><span>O</span></span>' },
+    frase: { name: "Monte a frase", impl: frase, color: "--c-frase",
+      desc: "Coloque as palavras em ordem para formar uma frase.",
+      art: '<span style="font-size:1.7rem;letter-spacing:0">O gato bebe…</span>' },
+    rima: { name: "Rima com quê?", impl: rima, color: "--c-rima",
+      desc: "Ache a palavra que termina com o mesmo som.",
+      art: "🐱 + 🦆" },
+    mercado: { name: "Mercadinho", impl: mercado, color: "--c-mercado",
+      desc: "Faça compras e pague com moedas e notas de real.",
+      art: "🍎 R$ 2" },
   };
+
+  const nAcertos = (n) => `${n} ${n === 1 ? "acerto" : "acertos"}`;
+  const starsHTML = (n, full) => `<button type="button" class="stars" id="stars" ${n ? "" : "disabled"}
+      aria-label="${nAcertos(n)}${n ? ". Zerar" : ""}" title="${n ? "Zerar os acertos" : "Acertos"}">${STAR} ${full ? nAcertos(n) : n}${n ? `<span class="redo">${ICON.redo}</span>` : ""}</button>`;
+
+  // dentro de um jogo zera só aquele jogo; no menu zera todos
+  function askReset(id) {
+    const g = GAMES[id], n = g ? S.stars[id] || 0 : totalStars();
+    $("ask-title").textContent = "Zerar os acertos?";
+    $("ask-text").textContent = g
+      ? `O jogo ${g.name} tem ${nAcertos(n)} e vai voltar para 0.`
+      : `Todos os jogos juntos têm ${nAcertos(n)} e vão voltar para 0.`;
+    $("ask-no").onclick = () => $("ask").close();
+    $("ask-yes").onclick = () => {
+      if (g) delete S.stars[id]; else S.stars = {};
+      store.set("stars", S.stars);
+      $("ask").close();
+      renderHeader();
+      if (!g) renderMenu($("screen"));
+    };
+    $("ask").showModal();
+  }
 
   function renderHeader() {
     const id = S.current, g = GAMES[id];
@@ -2333,7 +2877,7 @@
       ? `<div class="brand">
           <button type="button" class="icon-btn" id="back" aria-label="Voltar para os jogos" title="Voltar para os jogos">${ICON.back}</button>
           <h1>${g.name}</h1>
-          <span class="stars" title="Acertos neste jogo">${STAR} ${S.stars[id] || 0}</span>
+          ${starsHTML(S.stars[id] || 0, false)}
         </div>
         <div class="controls">
           <div class="levels" role="group" aria-label="Nível">
@@ -2344,12 +2888,13 @@
         </div>`
       : `<div class="brand">
           <div class="logo">${LOGO}<h1 class="logo-name" aria-label="Caderninho de jogos">caderninho<small aria-hidden="true"><span>de</span>${[..."jogos"].map((l) => `<span>${l}</span>`).join("")}</small></h1></div>
-          <span class="stars">${STAR} ${total} ${total === 1 ? "acerto" : "acertos"}</span>
+          ${starsHTML(total, true)}
         </div>
         <div class="controls">
           <button type="button" class="icon-btn" id="music" aria-label="${S.music ? "Música ligada" : "Música desligada"}" title="Ligar ou desligar a música">${S.music ? ICON.music : ICON.musicOff}</button>
           <button type="button" class="icon-btn" id="sound" aria-label="${S.sound ? "Som ligado" : "Som desligado"}" title="Ligar ou desligar o som">${S.sound ? ICON.speaker : ICON.mute}</button>
         </div>`;
+    $("stars").onclick = () => askReset(id);
     $("sound").onclick = () => { S.sound = !S.sound; store.set("sound", S.sound); renderHeader(); };
     $("music").onclick = () => {
       S.music = !S.music;
@@ -2382,6 +2927,7 @@
   }
 
   function show(id) {
+    if ($("ask").open) $("ask").close();
     const prev = GAMES[S.current];
     if (prev && prev.impl.leave) prev.impl.leave();
     S.current = GAMES[id] ? id : null;
@@ -2399,7 +2945,9 @@
 
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if ($("ask").open) return; // com a pergunta aberta, as teclas não vão para o jogo
     const g = GAMES[S.current];
+    if (g && e.target.id === "stars" && (e.key === "Enter" || e.key === " ")) return;
     if (!g) return;
     if (e.key === "Escape") { go(null); return; }
     if (e.key === "Enter" && g.impl.over()) { e.preventDefault(); g.impl.next(); return; }
