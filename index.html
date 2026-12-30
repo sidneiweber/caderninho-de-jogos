@@ -43,6 +43,7 @@
     --key-off: #EFE9DC;     /* tecla já usada */
     --key-off-ink: #A3A9B8;
     --tint: #FFF1E8;        /* fundo clarinho laranja */
+    --c-rpg: #2F7D4F;     --c-rpg-ink: #FFFDF7;
     --c-forca: #E8504A;   --c-forca-ink: #FFFDF7;
     --c-monte: #FF7A3D;   --c-monte-ink: #1E2A4A;
     --c-silaba: #E2589A;  --c-silaba-ink: #FFFDF7;
@@ -68,6 +69,7 @@
       --good: #6FD39C; --good-bg: #1D3F3A; --bad: #FF8A80; --bad-bg: #4A2A36;
       --warn: #FFC44D; --warn-bg: #4A3A1E;
       --key: #27355A; --key-edge: #3A4A75; --key-off: #1A2440; --key-off-ink: #5D6A8C; --tint: #2A2F4A;
+      --c-rpg: #7FD39A; --c-rpg-ink: #1E2A4A;
       --c-forca: #FF8A80; --c-forca-ink: #1E2A4A; --c-monte: #FF8F5A; --c-monte-ink: #1E2A4A;
       --c-silaba: #F08CBE; --c-silaba-ink: #1E2A4A; --c-ditado: #5FCFDB; --c-ditado-ink: #1E2A4A;
       --c-contas: #7FB2F5; --c-contas-ink: #1E2A4A; --c-cruzadas: #E0A06A; --c-cruzadas-ink: #1E2A4A;
@@ -84,6 +86,7 @@
     --good: #6FD39C; --good-bg: #1D3F3A; --bad: #FF8A80; --bad-bg: #4A2A36;
     --warn: #FFC44D; --warn-bg: #4A3A1E;
     --key: #27355A; --key-edge: #3A4A75; --key-off: #1A2440; --key-off-ink: #5D6A8C; --tint: #2A2F4A;
+    --c-rpg: #7FD39A; --c-rpg-ink: #1E2A4A;
     --c-forca: #FF8A80; --c-forca-ink: #1E2A4A; --c-monte: #FF8F5A; --c-monte-ink: #1E2A4A;
     --c-silaba: #F08CBE; --c-silaba-ink: #1E2A4A; --c-ditado: #5FCFDB; --c-ditado-ink: #1E2A4A;
     --c-contas: #7FB2F5; --c-contas-ink: #1E2A4A; --c-cruzadas: #E0A06A; --c-cruzadas-ink: #1E2A4A;
@@ -604,6 +607,22 @@
   .m100 { --m: radial-gradient(circle, #DDE2E9 60%, #E3C065 62%); }
   .m200 { --m: #9CC3EE; } .m500 { --m: #C9B1EC; } .m1000 { --m: #F2A3A0; } .m2000 { --m: #F6D77A; }
 
+  /* Aventura das Palavras (rpg.js) */
+  .rpg-canvas { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; image-rendering: pixelated; box-shadow: 0 0 0 3px var(--ink); }
+  .rpg-area, .rpg-question { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .rpg-stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .rpg-stages .btn { justify-content: flex-start; }
+  .rpg-bars { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px; font: 600 1.05rem/1.4 var(--f-display); }
+  .rpg-foe { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rpg-hp { display: inline-flex; gap: 3px; }
+  .rpg-hp i { width: 16px; height: 14px; border-radius: 4px; background: var(--key-off); }
+  .rpg-hp i.on { background: var(--bad); }
+  .rpg-word { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .rpg-part { min-width: 30px; min-height: 52px; padding: 4px 4px 0; text-align: center; font: 700 2.2rem/1.3 var(--f-body); border-bottom: 5px solid var(--ink); }
+  .rpg-part.blank { color: var(--accent); border-bottom-color: var(--accent); }
+  .rpg-part.good { color: var(--good); border-bottom-color: var(--good); }
+  .card-art .mini-rpg { font-size: 2.6rem; letter-spacing: 0; }
+
   /* Resultado */
   /* aparece por cima do jogo, no meio da tela, para não precisar rolar até o botão */
   .result-pop {
@@ -680,6 +699,7 @@
 </dialog>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
+<script src="rpg.js"></script>
 <script>
 (() => {
   /* ===================== Banco de palavras =====================
@@ -1422,7 +1442,7 @@
       if (e.key === " " && Speech.ok) { Speech.say(st.word); return true; }
       return false;
     }
-    return { mount, next, key, over: () => !!st && st.over, leave: () => Speech.stop() };
+    return { mount, next, key, options, over: () => !!st && st.over, leave: () => Speech.stop() };
   })();
 
   /* ===================== Jogo 4: Ditado falado ===================== */
@@ -2805,8 +2825,17 @@
     return { mount, next, key, over: () => !!st && st.over };
   })();
 
+  /* ===================== Jogo 13: Aventura das Palavras (RPG, em rpg.js) ===================== */
+  const rpg = window.criarRPG && window.criarRPG({
+    levelOf, wordOf, sylOf, base, rand, pick, shuffle, bump, store, drawWord, addStar, syllableOptions: silaba.options,
+    SFX, Speech, ICON, CHEERS, showResult, hideResult, resultHTML,
+  });
+
   /* ===================== Menu e navegação ===================== */
   const GAMES = {
+    ...(rpg && { rpg: { name: "Aventura das Palavras", impl: rpg, color: "--c-rpg",
+      desc: "Um RPG: vença monstros e o chefão acertando letras, sílabas e palavras.",
+      art: '<span class="mini-rpg">✏️🌲👑</span>' } }),
     forca: { name: "Forca", impl: forca, color: "--c-forca",
       desc: "Descubra a palavra antes de estourar todos os balões.",
       art: "G _ T _" },

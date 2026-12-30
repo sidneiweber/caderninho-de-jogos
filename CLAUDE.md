@@ -1,6 +1,6 @@
 # Caderninho de Jogos
 
-Jogos educativos em português (pt-BR) para crianças em alfabetização. Tudo fica em um único arquivo, `index.html` (HTML + CSS + JS puro, sem build e sem dependências). Para rodar, basta abrir o arquivo no navegador. É um PWA (`manifest.webmanifest` + `sw.js`, ícones em `icons/`) hospedado como site estático na Vercel (`vercel.json`), sem build.
+Jogos educativos em português (pt-BR) para crianças em alfabetização. Fica em `index.html` (HTML + CSS + JS puro, sem build e sem dependências), mais o RPG em `rpg.js`. Para rodar, basta abrir o arquivo no navegador. É um PWA (`manifest.webmanifest` + `sw.js`, ícones em `icons/`) hospedado como site estático na Vercel (`vercel.json`), sem build.
 
 - Produção: https://caderninho-de-jogos.vercel.app (cada push na `main` publica sozinho)
 - Repositório: https://github.com/sidneiweber/caderninho-de-jogos (privado)
@@ -13,6 +13,7 @@ Jogos educativos em português (pt-BR) para crianças em alfabetização. Tudo f
 - **Jogos**: cada um é um módulo IIFE que retorna `{ mount(root), next(), key(e) → bool, over(), leave?() }`. Para registrar um jogo, ele entra em `GAMES` (nome, impl, cor, desc, art do cartão do menu). O nível, as estrelas, o menu e o roteamento por `#hash` são automáticos.
   - `forca`, `monte`, `silaba`, `ditado`, `contas`, `cruzadas` (palavras cruzadas), `memoria` (jogo da memória), `caca` (caça-palavras), `letra` (qual é a letra?), `frase` (monte a frase), `rima` (rima com quê?) e `mercado` (mercadinho, com dinheiro).
   - `frase`, `rima` e `mercado` têm listas próprias dentro do módulo e sorteiam com `drawFrom(id, lista)`. Cada frase deve ter uma única ordem possível e no máximo 9 palavras. Nas rimas, a vogal forte precisa ter o mesmo som (ê e é não rimam). No mercadinho, os valores são em centavos.
+  - `rpg` (Aventura das Palavras) fica em `rpg.js`: `window.criarRPG(kit)` recebe as utilidades do `index.html`. Mapa em trilha, batalhas e chefão em pixel art desenhado no código (`ART`), fases em `STAGES`, progresso por nível em `store` (`rpg`).
 - O teclado é global: `Esc` volta ao menu, `Enter` vai para a próxima rodada quando o jogo acabou, e o resto é repassado para `impl.key(e)`.
 
 ## Convenções
@@ -23,7 +24,7 @@ Jogos educativos em português (pt-BR) para crianças em alfabetização. Tudo f
 - Caça-palavras: a grade usa letras sem acento. A seleção é por arrasto (pointer events, com `touch-action: none` na grade) ou por dois toques (primeira e última letra). As marcações são linhas num SVG por baixo das letras.
 
 ## PWA / offline
-- `sw.js`: a página é buscada na rede primeiro (as atualizações chegam sozinhas) e o resto vem primeiro do cache. Ao adicionar arquivos novos (imagens, sons, JS separado), inclua-os em `FILES` e aumente `VERSION`.
+- `sw.js`: a página e os `.js` são buscados na rede primeiro (as atualizações chegam sozinhas) e o resto vem primeiro do cache. Ao adicionar arquivos novos (imagens, sons, JS separado), inclua-os em `FILES` e aumente `VERSION`.
 - Ícones: edite `icons/icon.svg` / `icons/icon-maskable.svg` e gere os PNGs com `magick -background none -density 300 icons/icon.svg -resize 512x512 icons/icon-512.png` (e o mesmo para 192, maskable 512 e apple-touch 180).
 
 ## Testes
