@@ -2829,6 +2829,7 @@
   const rpg = window.criarRPG && window.criarRPG({
     levelOf, wordOf, sylOf, base, rand, pick, shuffle, bump, store, drawWord, addStar, syllableOptions: silaba.options,
     SFX, Speech, ICON, CHEERS, showResult, hideResult, resultHTML,
+    askConfirm: (...args) => askConfirm(...args),
   });
 
   /* ===================== Menu e navegação ===================== */
@@ -2882,18 +2883,24 @@
   // dentro de um jogo zera só aquele jogo; no menu zera todos
   function askReset(id) {
     const g = GAMES[id], n = g ? S.stars[id] || 0 : totalStars();
-    $("ask-title").textContent = "Zerar os acertos?";
-    $("ask-text").textContent = g
+    const text = g
       ? `O jogo ${g.name} tem ${nAcertos(n)} e vai voltar para 0.`
       : `Todos os jogos juntos têm ${nAcertos(n)} e vão voltar para 0.`;
-    $("ask-no").onclick = () => $("ask").close();
-    $("ask-yes").onclick = () => {
+    askConfirm("Zerar os acertos?", text, "Sim, zerar", () => {
       if (g) delete S.stars[id]; else S.stars = {};
       store.set("stars", S.stars);
-      $("ask").close();
       renderHeader();
       if (!g) renderMenu($("screen"));
-    };
+    });
+  }
+
+  // pergunta "tem certeza?" antes de apagar alguma coisa
+  function askConfirm(title, text, yes, onYes) {
+    $("ask-title").textContent = title;
+    $("ask-text").textContent = text;
+    $("ask-yes").textContent = yes;
+    $("ask-no").onclick = () => $("ask").close();
+    $("ask-yes").onclick = () => { $("ask").close(); onYes(); };
     $("ask").showModal();
   }
 

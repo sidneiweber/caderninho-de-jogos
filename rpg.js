@@ -5,7 +5,7 @@
 window.criarRPG = (kit) => {
   "use strict";
   const { levelOf, wordOf, sylOf, base, rand, pick, shuffle, bump, store, drawWord, addStar, syllableOptions,
-    SFX, Speech, ICON, CHEERS, showResult, hideResult, resultHTML } = kit;
+    SFX, Speech, ICON, CHEERS, showResult, hideResult, resultHTML, askConfirm } = kit;
   const $ = (id) => document.getElementById(id);
 
   /* ===================== Pixel art ===================== */
@@ -251,8 +251,21 @@ window.criarRPG = (kit) => {
           <span aria-hidden="true">${i < n ? "⭐" : i > n ? "🔒" : s.boss ? "👑" : "⚔️"}</span> ${i + 1}. ${s.name}
         </button>`).join("")}
       </div>
-      <p class="kb-note">Toque em uma batalha ou aperte o número dela.</p>`;
+      <p class="kb-note">Toque em uma batalha ou aperte o número dela.</p>
+      ${n ? `<div class="hint-row center"><button type="button" class="btn ghost" id="rpg-reset">${ICON.redo} Recomeçar a trilha</button></div>` : ""}`;
+    if (n) $("rpg-reset").onclick = reset;
     loop();
+  }
+
+  // apaga só as fases do nível escolhido; as estrelas continuam
+  function reset() {
+    const level = levelOf("rpg");
+    askConfirm("Recomeçar a trilha?", "As batalhas deste nível voltam a ficar trancadas. Suas estrelas continuam.", "Sim, recomeçar", () => {
+      const all = progress();
+      delete all[level];
+      store.set("rpg", all);
+      showMap();
+    });
   }
 
   function goTo(i) {
