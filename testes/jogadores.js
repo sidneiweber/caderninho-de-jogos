@@ -276,6 +276,94 @@ export const JOGADORES = {
     ...multiplaEscolha((c) => c.$("#ask-math").textContent.match(/\d+/g).reduce((a, b) => a * b, 1)),
   },
 
+  casinha: {
+    rodadas: 20,
+    vencer(c) {
+      const seta = (d) => c.usar(`[data-dir="${d}"]`, d), vai = () => { c.usar("#run", "Enter"); c.esperar(20000); };
+      const caminho = acharCaminho(c);
+      // primeiro erra: falta a última seta, e o bichinho precisa voltar para o começo
+      caminho.slice(0, -1).forEach(seta);
+      vai();
+      assert.ok(!c.acabou() && c.$("#msg").textContent, "O caminho incompleto devia dar um aviso.");
+      assert.equal(c.$$(".step").length, caminho.length - 1, "O caminho devia continuar na tela.");
+      seta(caminho.at(-1));
+      vai();
+    },
+  },
+
+  padrao: {
+    rodadas: 40,
+    ...multiplaEscolha((c) => {
+      const fila = c.$("#show").getAttribute("aria-label").replace("Fila: ", "").split(", ");
+      return continuar(fila, c.nivel);
+    }, (b) => b.getAttribute("aria-label")),
+  },
+
+  vagoes: (() => {
+    const carga = (c) => c.$$("#train .wagon").map((b) => b.getAttribute("aria-label").split(": ")[1]);
+    const jogar = (c, escolher) => {
+      const trem = carga(c);
+      if (c.modo === "teclado") c.teclar("Enter"); else c.esperar(10000); // "Já decorei!" ou espera o tempo acabar
+      assert.ok(carga(c).every((x) => x === "vazio"), "O trem devia ter se escondido.");
+      const pecas = c.$$("#tiles .tile").map((b) => b.getAttribute("aria-label"));
+      const encher = () => {
+        for (let i; (i = carga(c).indexOf("vazio")) >= 0;) {
+          const k = pecas.findIndex((nome) => escolher(nome, trem[i]));
+          c.usar(c.$$("#tiles .tile")[k], String(k + 1));
+        }
+        c.usar("#done", "Enter");
+      };
+      encher();
+      if (!c.acabou()) encher();
+    };
+    return { rodadas: 15, vencer: (c) => jogar(c, (x, certo) => x === certo), perder: (c) => jogar(c, (x, certo) => x !== certo) };
+  })(),
+
+  espelho: {
+    vencer(c) {
+      const cor = (el) => el.style.getPropertyValue("--px"), [desenho, minha] = c.$$(".px-half").map((x) => [...x.children]);
+      const colunas = c.sorteado()[1].indexOf(" "), linhas = desenho.length / colunas, baixo = c.$("#mirror").classList.contains("down");
+      for (const tinta of c.$$("#inks button").map(cor)) {
+        const k = c.$$("#inks button").findIndex((b) => cor(b) === tinta);
+        if (c.$$("#inks button").length > 1) c.usar(c.$$("#inks button")[k], String(k + 1));
+        for (let i = 0; i < minha.length; i++) {
+          const l = Math.floor(i / colunas), n = i % colunas;
+          const modelo = baixo ? desenho[(linhas - 1 - l) * colunas + n] : desenho[l * colunas + colunas - 1 - n];
+          if (cor(modelo) === tinta) apertarCasa(c, minha, colunas, i);
+        }
+      }
+    },
+  },
+
+  // segue a dica até o fim: assim o teste também confere que a dica sempre leva à resposta
+  luzes: {
+    rodadas: 20,
+    vencer(c) {
+      const janelas = c.$$("#tower button"), lado = Math.sqrt(janelas.length);
+      const acesas = () => janelas.map((b) => b.classList.contains("on"));
+      const antes = acesas();
+      apertarCasa(c, janelas, lado, 0);
+      const mudou = acesas().map((x, i) => x !== antes[i]).flatMap((x, i) => (x ? [i] : []));
+      if (!c.acabou()) assert.deepEqual(mudou, [0, 1, lado], "A janela do canto muda ela mesma e duas vizinhas.");
+      for (let n = 0; n < 30 && !c.acabou(); n++) {
+        c.tocar("#hint-btn");
+        apertarCasa(c, janelas, lado, janelas.findIndex((b) => b.classList.contains("glow")));
+      }
+    },
+  },
+
+  sudoku: {
+    rodadas: 15,
+    vencer(c) {
+      const casas = c.$$("#board button"), n = Math.sqrt(casas.length), resposta = respostaDoSudoku(c);
+      for (let i = 0; i < casas.length; i++) {
+        if (casas[i].textContent) continue;
+        if (c.modo === "teclado") irAteCasa(c, casas, n, i); else c.tocar(casas[i]);
+        c.usar(c.$$("#tiles .tile")[resposta[i]], String(resposta[i] + 1));
+      }
+    },
+  },
+
   // uma rodada é uma batalha; 12 seguidas passam pelos três mundos
   rpg: {
     rodadas: 12,
@@ -289,6 +377,87 @@ export const JOGADORES = {
     },
   },
 };
+
+// grades de botões: no toque aperta a casa; no teclado anda até ela com as setas e aperta Enter
+function irAteCasa(c, casas, colunas, alvo) {
+  if (!casas.includes(c.document.activeElement)) c.teclar("ArrowDown");
+  for (let n = 0; n < 40; n++) {
+    const em = casas.indexOf(c.document.activeElement);
+    assert.ok(em >= 0, "O foco saiu da grade.");
+    if (em === alvo) return;
+    const [l, k, L, K] = [Math.floor(em / colunas), em % colunas, Math.floor(alvo / colunas), alvo % colunas];
+    c.teclar(l < L ? "ArrowDown" : l > L ? "ArrowUp" : k < K ? "ArrowRight" : "ArrowLeft");
+  }
+  assert.fail("Não cheguei na casa com as setas.");
+}
+function apertarCasa(c, casas, colunas, alvo) {
+  if (c.modo !== "teclado") return c.tocar(casas[alvo]);
+  irAteCasa(c, casas, colunas, alvo);
+  c.teclar("Enter");
+}
+
+// menor caminho no gramado, passando pela comida se houver; devolve as setas
+function acharCaminho(c) {
+  const casas = c.$$("#garden .plot").map((x) => x.getAttribute("aria-label")), n = Math.sqrt(casas.length);
+  const achar = (de, ate) => {
+    const fila = [[de, []]], vistas = new Set([de]);
+    for (const [em, setas] of fila) {
+      if (em === ate) return setas;
+      const l = Math.floor(em / n), k = em % n;
+      for (const [d, L, K] of [["ArrowUp", l - 1, k], ["ArrowDown", l + 1, k], ["ArrowLeft", l, k - 1], ["ArrowRight", l, k + 1]]) {
+        const x = L * n + K;
+        if (L < 0 || K < 0 || L >= n || K >= n || casas[x] === "árvore" || vistas.has(x)) continue;
+        vistas.add(x);
+        fila.push([x, [...setas, d]]);
+      }
+    }
+    return assert.fail("Não há caminho até a casa.");
+  };
+  const comeco = casas.indexOf("começo"), casa = casas.indexOf("casa"), comida = casas.indexOf("comida");
+  return comida < 0 ? achar(comeco, casa) : [...achar(comeco, comida), ...achar(comida, casa)];
+}
+
+// descobre o que falta na fila ("?") e exige que só uma resposta sirva
+const GIROS = ["para cima", "para cima e para a direita", "para a direita", "para baixo e para a direita", "para baixo", "para baixo e para a esquerda", "para a esquerda", "para cima e para a esquerda"];
+function continuar(fila, nivel) {
+  const vazio = fila.indexOf("?");
+  const repetir = (lista) => {
+    const respostas = new Set();
+    for (let p = 1; p <= lista.length / 2; p++) {
+      const grupos = Array.from({ length: p }, (_, g) => new Set(lista.filter((x, i) => i % p === g && i !== vazio)));
+      if (grupos.every((g) => g.size === 1)) respostas.add([...grupos[vazio % p]][0]);
+    }
+    assert.equal(respostas.size, 1, `A fila precisa ter uma resposta só: ${[...respostas].join(" ou ") || "nenhuma"}`);
+    return [...respostas][0];
+  };
+  if (nivel !== "dificil") return repetir(fila);
+  if (GIROS.includes(fila[0])) {
+    const k = fila.map((x) => GIROS.indexOf(x)), giro = k[1] - k[0];
+    k.forEach((x, i) => { if (i !== vazio) assert.equal(x, (k[0] + giro * i + 56) % 8, "A seta não gira sempre igual."); });
+    return GIROS[(k[0] + giro * vazio + 56) % 8];
+  }
+  return [0, 1].map((parte) => repetir(fila.map((x) => x.split(" ")[parte]))).join(" ");
+}
+
+// lê o quadro da tela e exige que ele tenha uma resposta só; devolve o número da figura de cada casa
+export function respostaDoSudoku(c) {
+  const figuras = c.$$("#tiles .tile").map((b) => b.getAttribute("aria-label"));
+  const quadro = c.$$("#board button").map((b) => figuras.indexOf(b.getAttribute("aria-label").split(": ")[1]));
+  assert.ok(quadro.includes(-1), "O sudoku já veio pronto.");
+  const respostas = resolverSudoku(quadro, figuras.length);
+  assert.equal(respostas.length, 1, `O sudoku tem ${respostas.length === 0 ? "nenhuma resposta" : "mais de uma resposta"}.`);
+  return respostas[0];
+}
+// todas as respostas de um sudoku (para em duas); quadros de 2 linhas
+function resolverSudoku(quadro, n, achadas = []) {
+  const larg = n / 2, q = (i) => Math.floor(Math.floor(i / n) / 2) * 2 + Math.floor((i % n) / larg);
+  const pode = (i) => [...Array(n).keys()].filter((v) => !quadro.some((x, k) => x === v && (Math.floor(k / n) === Math.floor(i / n) || k % n === i % n || q(k) === q(i))));
+  const vazias = quadro.flatMap((v, i) => (v < 0 ? [[i, pode(i)]] : [])).sort((a, b) => a[1].length - b[1].length);
+  if (!vazias.length) return achadas.push([...quadro]), achadas;
+  const [i, opcoes] = vazias[0];
+  for (const v of opcoes) if (achadas.length < 2) resolverSudoku(quadro.with(i, v), n, achadas);
+  return achadas;
+}
 
 // "duzentos e trinta e um" → 231
 function porExtenso(t) {
