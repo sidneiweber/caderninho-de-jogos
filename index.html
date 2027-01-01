@@ -920,12 +920,16 @@
   // o mesmo sorteio, para jogos com lista própria (frases, rimas, produtos)
   function drawFrom(id, list) {
     const k = id + ":" + levelOf(id);
-    if (!S.bags[k] || !S.bags[k].length) {
+    let left = S.bags[k] || [];
+    // na Aventura, perguntas com filtros diferentes dividem o saco: só vale o que está na lista de agora
+    if (!left.some((x) => list.includes(x))) {
       const bag = shuffle(list);
       if (bag.length > 1 && bag[bag.length - 1] === S.last[id]) bag.unshift(bag.pop());
-      S.bags[k] = bag;
+      left = left.concat(bag);
     }
-    return (S.last[id] = S.bags[k].pop());
+    const drawn = left.filter((x) => list.includes(x)).pop();
+    S.bags[k] = left.filter((x) => x !== drawn);
+    return (S.last[id] = drawn);
   }
 
   /* ---------- som ---------- */
@@ -2400,23 +2404,27 @@
     const POOL = { facil: "ABCDEFGILMNOPRSTUV", medio: "AEIOULMRS" };
     // letras com som parecido não aparecem juntas no Fácil e no Médio
     const SAME = { C: "SKQ", S: "CZ", G: "J", J: "G", O: "U", U: "OL", L: "U", E: "I", I: "E", M: "N", N: "M" };
+    const alike = (a, b) => (SAME[a] || "").includes(b) || (SAME[b] || "").includes(a);
     // trocas comuns de quem está aprendendo a escrever, usadas no Difícil
     const PAIRS = ["PB", "TD", "FV"];
-    const spots = (e) => {
-      const chars = [...wordOf(e)], lvl = levelOf("letra");
+    // spots e options também são usados pela Aventura (rpg.js), que tem o próprio nível
+    const spots = (e, lvl = levelOf("letra")) => {
+      const chars = [...wordOf(e)];
       if (lvl === "dificil") return chars.map((c, i) => (PAIRS.some((p) => p.includes(c)) ? i : -1)).filter((i) => i >= 0);
       const i = lvl === "facil" ? 0 : chars.length - 1;
       return chars[i] === base(chars[i]) ? [i] : [];
     };
 
-    function options(right) {
-      const lvl = levelOf("letra");
+    function options(right, lvl = levelOf("letra")) {
       if (lvl === "dificil") {
         const own = PAIRS.find((p) => p.includes(right));
         return shuffle([...own, ...pick(PAIRS.filter((p) => p !== own))]);
       }
-      const others = [...POOL[lvl]].filter((c) => c !== right && !(SAME[right] || "").includes(c));
-      return shuffle([right, ...shuffle(others).slice(0, lvl === "facil" ? 2 : 3)]);
+      const opts = [right], total = lvl === "facil" ? 3 : 4;
+      for (const c of shuffle([...POOL[lvl]])) {
+        if (opts.length < total && !opts.some((o) => o === c || alike(o, c))) opts.push(c);
+      }
+      return shuffle(opts);
     }
 
     function mount(root) {
@@ -2483,7 +2491,7 @@
       if (i >= 0) choose(i); else if (!st.over) bump($("options"));
       return true;
     }
-    return { mount, next, key, over: () => !!st && st.over, leave: () => Speech.stop() };
+    return { mount, next, key, over: () => !!st && st.over, leave: () => Speech.stop(), spots, options };
   })();
 
   /* ===================== Jogo 10: Monte a frase ===================== */
@@ -2832,6 +2840,7 @@
   /* ===================== Jogo 13: Aventura das Palavras (RPG, em rpg.js) ===================== */
   const rpg = window.criarRPG && window.criarRPG({
     levelOf, wordOf, sylOf, base, rand, pick, shuffle, bump, store, drawWord, addStar, syllableOptions: silaba.options,
+    letterSpots: letra.spots, letterOptions: letra.options,
     SFX, Speech, ICON, CHEERS, showResult, hideResult, resultHTML,
     askConfirm: (...args) => askConfirm(...args),
   });

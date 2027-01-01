@@ -5,7 +5,7 @@
 window.criarRPG = (kit) => {
   "use strict";
   const { levelOf, wordOf, sylOf, base, rand, pick, shuffle, bump, store, drawWord, addStar, syllableOptions,
-    SFX, Speech, ICON, CHEERS, showResult, hideResult, resultHTML, askConfirm } = kit;
+    letterSpots, letterOptions, SFX, Speech, ICON, CHEERS, showResult, hideResult, resultHTML, askConfirm } = kit;
   const $ = (id) => document.getElementById(id);
 
   /* ===================== Pixel art ===================== */
@@ -536,12 +536,7 @@ window.criarRPG = (kit) => {
   let last = null;
   function draft(fits) {
     const lvl = levelOf("rpg"), { words } = WORLDS[st.world];
-    if (!words) {
-      // o sorteio do index.html é um só para todos os tipos de pergunta: pula as que não servem para esta
-      let e;
-      do e = drawWord("rpg", fits); while (!fits(e));
-      return e;
-    }
+    if (!words) return drawWord("rpg", fits);
     let i = (bags[lvl] || []).findIndex(fits);
     if (i < 0) {
       bags[lvl] = shuffle(words[lvl]);
@@ -559,19 +554,14 @@ window.criarRPG = (kit) => {
 
   // as perguntas: cada tipo monta o que precisa a partir do banco de palavras
   const MAKE = {
-    // Fácil: letra do começo; Médio: letra do fim; Difícil: letra do meio
+    // Fácil: letra do começo; Médio: letra do fim; Difícil: P/B, T/D ou F/V em qualquer lugar
+    // (as mesmas regras do jogo "Qual é a letra?")
     letra() {
       const lvl = levelOf("rpg");
-      const spots = (e) => {
-        const c = [...wordOf(e)];
-        const at = lvl === "facil" ? [0] : lvl === "medio" ? [c.length - 1] : c.map((_, i) => i).slice(1, -1);
-        return at.filter((i) => /^[A-Z]$/.test(c[i]));
-      };
-      const entry = draft((e) => spots(e).length > 0);
-      const chars = [...wordOf(entry)], hide = pick(spots(entry)), right = chars[hide];
-      const others = shuffle([..."ABCDEFGILMNOPRSTUV"].filter((c) => c !== right)).slice(0, lvl === "facil" ? 2 : 3);
+      const entry = draft((e) => letterSpots(e, lvl).length > 0);
+      const chars = [...wordOf(entry)], hide = pick(letterSpots(entry, lvl)), right = chars[hide];
       const ask = { facil: "Com que letra começa?", medio: "Com que letra termina?", dificil: "Qual letra está faltando?" }[lvl];
-      return { type: "choice", entry, chars, hide, right, ask, opts: shuffle([right, ...others]), wrong: new Set() };
+      return { type: "choice", entry, chars, hide, right, ask, opts: letterOptions(right, lvl), wrong: new Set() };
     },
     silaba() {
       const entry = draft((e) => e[0].includes("·") && !e[0].includes("-"));
