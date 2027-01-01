@@ -1,6 +1,6 @@
 # Caderninho de Jogos
 
-Jogos educativos em português para crianças em fase de alfabetização: forca, monte a palavra, complete a sílaba, ditado falado, contas divertidas, palavras cruzadas, jogo da memória, caça-palavras, qual é a letra?, monte a frase, rima com quê?, mercadinho (compras com dinheiro de real) e Aventura das Palavras (um RPG com batalhas e chefão). São 13 jogos, e todos têm níveis Fácil, Médio e Difícil.
+Jogos educativos em português para crianças em fase de alfabetização: forca, monte a palavra, complete a sílaba, ditado falado, contas divertidas, palavras cruzadas, jogo da memória, caça-palavras, qual é a letra?, monte a frase, rima com quê?, mercadinho (compras com dinheiro de real), leia e descubra, que horas são?, qual é o certo?, trenzinho do alfabeto, conte as sílabas e Aventura das Palavras (um RPG com três mundos, batalhas e chefões). São 18 jogos, separados por assunto na tela inicial (Aventura, Português, Matemática e Lógica), e todos têm níveis Fácil, Médio e Difícil. As estrelas ganhas em qualquer jogo abrem figurinhas no álbum.
 
 **No ar:** https://caderninho-de-jogos.vercel.app
 

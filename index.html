@@ -56,6 +56,11 @@
     --c-frase: #8AA82E;   --c-frase-ink: #1E2A4A;
     --c-rima: #A8459B;    --c-rima-ink: #FFFDF7;
     --c-mercado: #17806D; --c-mercado-ink: #FFFDF7;
+    --c-leia: #B5476B;    --c-leia-ink: #FFFDF7;
+    --c-hora: #0F7599;    --c-hora-ink: #FFFDF7;
+    --c-certo: #B84A17;   --c-certo-ink: #FFFDF7;
+    --c-trem: #56668A;    --c-trem-ink: #FFFDF7;
+    --c-palmas: #D98BD0;  --c-palmas-ink: #1E2A4A;
     --shadow: 0 0 0 2px var(--edge);
     --puff: inset 0 -6px 0 rgba(0,0,0,.14);   /* volume de massinha */
 
@@ -76,6 +81,9 @@
       --c-memoria: #B79AF0; --c-memoria-ink: #1E2A4A; --c-caca: #6FD39C; --c-caca-ink: #1E2A4A;
       --c-letra: #9AA4F5; --c-letra-ink: #1E2A4A; --c-frase: #BFD66B; --c-frase-ink: #1E2A4A;
       --c-rima: #DE8FD4; --c-rima-ink: #1E2A4A; --c-mercado: #5CC7AE; --c-mercado-ink: #1E2A4A;
+      --c-leia: #EE94B0; --c-leia-ink: #1E2A4A; --c-hora: #6CC5E6; --c-hora-ink: #1E2A4A;
+      --c-certo: #F2A277; --c-certo-ink: #1E2A4A; --c-trem: #AAB8D6; --c-trem-ink: #1E2A4A;
+      --c-palmas: #EDB3E6; --c-palmas-ink: #1E2A4A;
       --shadow: 0 0 0 2px var(--edge);
       color-scheme: dark;
     }
@@ -93,6 +101,9 @@
     --c-memoria: #B79AF0; --c-memoria-ink: #1E2A4A; --c-caca: #6FD39C; --c-caca-ink: #1E2A4A;
     --c-letra: #9AA4F5; --c-letra-ink: #1E2A4A; --c-frase: #BFD66B; --c-frase-ink: #1E2A4A;
     --c-rima: #DE8FD4; --c-rima-ink: #1E2A4A; --c-mercado: #5CC7AE; --c-mercado-ink: #1E2A4A;
+    --c-leia: #EE94B0; --c-leia-ink: #1E2A4A; --c-hora: #6CC5E6; --c-hora-ink: #1E2A4A;
+    --c-certo: #F2A277; --c-certo-ink: #1E2A4A; --c-trem: #AAB8D6; --c-trem-ink: #1E2A4A;
+    --c-palmas: #EDB3E6; --c-palmas-ink: #1E2A4A;
     --shadow: 0 0 0 2px var(--edge);
     color-scheme: dark;
   }
@@ -195,6 +206,10 @@
   /* Menu */
   .intro { margin: 0; color: var(--ink-soft); font-size: 1.1rem; }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+  /* tela inicial: um cartão para cada assunto, dois por linha no celular */
+  .cards.subjects { grid-template-columns: repeat(auto-fit, minmax(min(200px, 44%), 1fr)); gap: 14px; }
+  .subjects .card-art { font-size: 3.6rem; letter-spacing: 0; }
+  @media (max-width: 760px) { .subjects .card h2 { font-size: 1.2rem; } .subjects .card p { font-size: .9rem; } }
   .card {
     --c: var(--accent); --c-ink: var(--accent-ink);
     text-align: left; font: inherit; color: var(--ink); cursor: pointer;
@@ -607,6 +622,89 @@
   .m100 { --m: radial-gradient(circle, #DDE2E9 60%, #E3C065 62%); }
   .m200 { --m: #9CC3EE; } .m500 { --m: #C9B1EC; } .m1000 { --m: #F2A3A0; } .m2000 { --m: #F6D77A; }
 
+  /* Leia e descubra */
+  .story { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; border-radius: 20px; background: var(--paper); box-shadow: inset 0 0 0 3px var(--key-edge); }
+  .story p { margin: 0; padding: 2px 8px; border-radius: 8px; font-size: clamp(1.3rem, 4.4vw, 1.6rem); line-height: 1.5; }
+  .story .clue { background: var(--warn-bg); }
+
+  /* Que horas são? */
+  .clock-box { display: grid; place-items: center; }
+  .clock { width: min(100%, 300px); }
+  .clock .face { fill: var(--paper); stroke: var(--c-hora); stroke-width: 8; }
+  .clock line { stroke: var(--ink); stroke-linecap: round; }
+  .clock .tick { stroke: var(--ink-soft); stroke-width: 1.5; }
+  .clock .hour { stroke-width: 9; stroke: var(--bad); }
+  .clock .minute { stroke-width: 6; }
+  .clock .pin { fill: var(--ink); }
+  .clock text { font: 700 19px/1 var(--f-display); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+  .clock .min { font-size: 13px; fill: var(--accent); }
+  .time { white-space: nowrap; font: 700 1.9rem/1.2 var(--f-display); color: var(--c-hora); font-variant-numeric: tabular-nums; }
+  .clock-set { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 24px; }
+  .set-row { display: flex; align-items: center; gap: 10px; font: 600 1.15rem/1 var(--f-display); }
+  .set-row .btn { font-size: 1.8rem; width: 60px; padding-inline: 0; justify-content: center; }
+
+  /* Qual é o certo? */
+  @media (max-width: 760px) { .spell .opt { font-size: clamp(1.25rem, 6vw, 1.8rem); } }
+
+  /* Trenzinho do alfabeto */
+  .train { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 14px 8px; }
+  .engine { font-size: 3.4rem; line-height: 1; }
+  .wagon {
+    position: relative; min-width: 50px; height: 52px; padding: 0 8px; margin-bottom: 8px; display: grid; place-items: center; border-radius: 10px;
+    border: 3px dashed var(--key-edge); background: var(--paper); font: 700 1.6rem/1 var(--f-body);
+  }
+  .wagon.wide { min-width: 84px; font-size: 1.15rem; }
+  .wagon::before, .wagon::after { content: ""; position: absolute; bottom: -12px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); }
+  .wagon::before { left: 7px; }
+  .wagon::after { right: 7px; }
+  .wagon.cur { border-color: var(--accent); }
+  .wagon.full { border: 0; background: var(--c-trem); color: var(--c-trem-ink); box-shadow: var(--puff); }
+  .wagon.pop { animation: pop .35s cubic-bezier(.3,1.6,.6,1); }
+
+  /* Conte as sílabas */
+  .clap-word { font-size: clamp(1.5rem, 7vw, 2.2rem); letter-spacing: .04em; }
+  #claps { min-height: 84px; }
+  .clap-dot {
+    width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+    font: 700 1.3rem/1 var(--f-display); background: var(--c-palmas); color: var(--c-palmas-ink); box-shadow: inset 0 -4px 0 rgba(0,0,0,.14);
+  }
+  .clap-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px 24px; }
+  .clap-side { display: flex; flex-direction: column; gap: 12px; }
+  .clap-side .btn { justify-content: center; }
+  .clap {
+    width: 128px; height: 128px; border: 0; border-radius: 50%; cursor: pointer; font-size: 4rem; line-height: 1;
+    background: var(--c-palmas); box-shadow: inset 0 -9px 0 rgba(0,0,0,.14); touch-action: manipulation;
+  }
+  .clap.clapping { animation: clapping .18s ease-out; }
+  .clap[disabled] { opacity: .5; cursor: default; }
+  @keyframes clapping { 50% { transform: scale(.9); } }
+
+  /* Álbum de figurinhas */
+  .album-btn {
+    font: inherit; text-align: left; border: 0; cursor: pointer; display: flex; align-items: center; gap: 14px; width: 100%; margin-block: 14px 18px;
+    padding: 14px 18px 18px; border-radius: 24px; background: var(--accent); color: var(--accent-ink); box-shadow: var(--puff);
+  }
+  .album-btn > span:first-child { font-size: 2.2rem; line-height: 1; }
+  .album-btn b { display: block; font: 700 1.3rem/1.2 var(--f-display); }
+  .album-btn .tag { margin-left: auto; flex: none; }
+  .tag { display: inline-block; border-radius: 999px; padding: 6px 12px 5px; background: var(--star); color: #1E2A4A; font: 700 .95rem/1 var(--f-display); }
+  .album { display: flex; flex-direction: column; gap: 18px; }
+  .album-page { background: var(--paper); border-radius: 28px; box-shadow: var(--shadow); padding: 16px; }
+  .album-page h2 { margin: 0 0 14px; padding: 10px 16px 12px; border-radius: 16px; background: var(--c); color: var(--c-ink); font: 700 1.3rem/1.1 var(--f-display); display: flex; justify-content: space-between; box-shadow: var(--puff); }
+  .stickers { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
+  .sticker {
+    position: relative; min-width: 0; min-height: 116px; padding: 10px 4px; border: 0; border-radius: 18px; cursor: pointer; color: var(--ink);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
+    background: var(--bg); box-shadow: inset 0 0 0 4px var(--star); font: 600 .88rem/1.15 var(--f-display);
+  }
+  .sticker-pic { font-size: 3rem; line-height: 1.1; }
+  .sticker .tag { position: absolute; top: -6px; right: -4px; font-size: .75rem; padding: 4px 8px 3px; transform: rotate(6deg); }
+  .sticker.locked { cursor: default; color: var(--ink-soft); background: none; box-shadow: none; border: 3px dashed var(--key-edge); }
+  .sticker.locked .sticker-pic { font: 700 2.2rem/1.3 var(--f-display); }
+  .sticker.hop { animation: pop .35s cubic-bezier(.3,1.6,.6,1); }
+  .result .won-sticker { display: flex; align-items: center; justify-content: center; gap: 10px; text-align: left; color: var(--ink); }
+  .result .won-sticker .sticker-pic { font-size: 2.6rem; }
+
   /* Aventura das Palavras (rpg.js) */
   .rpg-canvas { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; image-rendering: pixelated; box-shadow: 0 0 0 3px var(--ink); }
   .rpg-area, .rpg-question { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
@@ -912,8 +1010,65 @@
   function addStar(id) {
     S.stars[id] = (S.stars[id] || 0) + 1;
     store.set("stars", S.stars);
+    album.star();
     renderHeader();
   }
+
+  /* ===================== Álbum de figurinhas ===================== */
+  // As estrelas de qualquer jogo abrem figurinhas, sempre na ordem do álbum. cost = estrelas para cada figurinha da página.
+  // Página nova entra sempre no fim, para ninguém perder figurinha.
+  const PAGES = [
+    { name: "Floresta e fazenda", cost: 3, color: "--c-rpg", pics: "🦊 Raposa|🐢 Tartaruga|🦋 Borboleta|🐓 Galo|🦉 Coruja|🐿️ Esquilo|🐰 Coelho|🐝 Abelha|🦔 Ouriço|🐴 Cavalo|🦥 Preguiça|🦜 Papagaio" },
+    { name: "Fundo do mar", cost: 5, color: "--c-contas", pics: "🐙 Polvo|🐬 Golfinho|🦀 Siri|🐡 Baiacu|🐳 Baleia|🐚 Concha|🦈 Tubarão|🦑 Lula|🐠 Peixinho|🦞 Lagosta|🧜‍♀️ Sereia|🏴‍☠️ Pirata" },
+    { name: "Castelo encantado", cost: 8, color: "--c-silaba", pics: "👑 Coroa|🏰 Castelo|🐉 Dragão|🦄 Unicórnio|🧚 Fada|🧙‍♂️ Mago|👻 Fantasma|🗝️ Chave|💎 Diamante|🛡️ Escudo|🤴 Príncipe|👸 Princesa" },
+    { name: "Espaço", cost: 10, color: "--c-letra", pics: "🚀 Foguete|🌙 Lua|⭐ Estrela|🪐 Saturno|🌍 Terra|☀️ Sol|🛸 Disco voador|👽 Extraterrestre|🤖 Robô|👨‍🚀 Astronauta|🔭 Telescópio|☄️ Cometa" },
+  ];
+  const album = (() => {
+    const split = (t) => { const at = t.indexOf(" "); return { pic: t.slice(0, at), name: t.slice(at + 1) }; };
+    let total = 0;
+    // at = com quantas estrelas a figurinha abre
+    const STICKERS = PAGES.flatMap((p, page) => p.pics.split("|").map((t) => ({ ...split(t), page, at: (total += p.cost) })));
+    // won = estrelas ganhas desde sempre (zerar os acertos não mexe aqui); seen = figurinhas que a criança já viu no álbum
+    const saved = store.get("album", null) || {};
+    const data = { won: Number.isFinite(saved.won) ? saved.won : totalStars(), seen: Number(saved.seen) || 0 };
+    let fresh = null;
+    const save = () => store.set("album", data);
+    save();
+    const opened = () => STICKERS.filter((s) => s.at <= data.won).length;
+
+    function star() {
+      const before = opened();
+      data.won++;
+      save();
+      if (opened() > before) fresh = STICKERS[before];
+    }
+    // a figurinha que acabou de abrir, para aparecer no aviso de vitória (só uma vez)
+    const takeFresh = () => { const s = fresh; fresh = null; return s; };
+
+    function mount(root) {
+      const n = opened(), next = STICKERS[n], from = data.seen;
+      const missing = next ? next.at - data.won : 0;
+      root.innerHTML = `<div class="album">
+        <p class="intro" id="album-info">Você tem <b>${n}</b> de ${STICKERS.length} figurinhas. ${next
+          ? `${missing === 1 ? "Falta 1 estrela" : `Faltam ${missing} estrelas`} para a próxima!` : "Álbum completo! Parabéns!"}</p>
+        ${PAGES.map((p, page) => {
+          const here = STICKERS.map((s, i) => ({ ...s, i })).filter((s) => s.page === page);
+          return `<section class="album-page" style="--c: var(${p.color}); --c-ink: var(${p.color}-ink)">
+            <h2>${p.name} <small>${here.filter((s) => s.i < n).length}/${here.length}</small></h2>
+            <div class="stickers">${here.map((s) => s.i < n
+              ? `<button type="button" class="sticker${s.i >= from ? " new" : ""}" data-s="${s.i}"><span class="sticker-pic" aria-hidden="true">${s.pic}</span><span>${s.name}</span>${s.i >= from ? '<b class="tag">nova</b>' : ""}</button>`
+              : `<span class="sticker locked" role="img" aria-label="Figurinha ${s.i + 1}, ainda fechada"><span class="sticker-pic" aria-hidden="true">?</span><span aria-hidden="true">${s.i + 1}</span></span>`).join("")}
+            </div>
+          </section>`;
+        }).join("")}
+      </div>`;
+      root.querySelectorAll("[data-s]").forEach((b) => (b.onclick = () => { bump(b, "hop"); Speech.say(STICKERS[+b.dataset.s].name); }));
+      data.seen = n;
+      save();
+    }
+    return { mount, star, takeFresh, news: () => Math.max(0, opened() - data.seen), count: () => `${opened()} de ${STICKERS.length}`,
+      next: () => {}, key: () => false, over: () => false, leave: () => Speech.stop() };
+  })();
 
   // sorteia sem repetir até usar todas as palavras do nível
   const drawWord = (id, filter = () => true) => drawFrom(id, BANK[levelOf(id)].filter(filter));
@@ -1131,8 +1286,9 @@
   function resetHint() { if ($("hint")) $("hint").hidden = true; if ($("hint-btn")) $("hint-btn").disabled = false; }
 
   const resultHTML = () => `<div class="result-pop" id="result" hidden>
-      <div class="result" id="result-card" role="dialog" aria-labelledby="result-title" aria-describedby="result-text">
+      <div class="result" id="result-card" role="dialog" aria-labelledby="result-title" aria-describedby="result-text result-sticker">
         <div><h2 id="result-title"></h2><p id="result-text"></p></div>
+        <p class="won-sticker" id="result-sticker" hidden></p>
         <button type="button" class="btn" id="next-btn">Próxima <kbd>Enter</kbd></button>
       </div>
     </div>`;
@@ -1141,6 +1297,9 @@
     $("result-card").className = "result " + (win ? "win" : "lose");
     $("result-title").textContent = title;
     $("result-text").textContent = text;
+    const won = album.takeFresh();
+    $("result-sticker").hidden = !won;
+    if (won) $("result-sticker").innerHTML = `<span class="sticker-pic" aria-hidden="true">${won.pic}</span><span>Figurinha nova no álbum:<br><b>${won.name}</b></span>`;
     r.hidden = false;
     if (win) { SFX.win(); confetti(); } else SFX.lose();
     $("next-btn").focus({ preventScroll: true });
@@ -2837,7 +2996,588 @@
     return { mount, next, key, over: () => !!st && st.over };
   })();
 
-  /* ===================== Jogo 13: Aventura das Palavras (RPG, em rpg.js) ===================== */
+  /* ===================== Jogo 13: Leia e descubra ===================== */
+  const leia = (() => {
+    let st = null;
+    // f = frases da historinha; q = pergunta; o = respostas ("figura texto", a PRIMEIRA é a certa); d = qual frase dá a resposta (dica)
+    const STORIES = {
+      facil: [
+        { f: ["O gato subiu na árvore.", "Ele viu um passarinho."], q: "Onde o gato subiu?", o: ["🌳 Na árvore", "🛏️ Na cama", "🚗 No carro"], d: 0 },
+        { f: ["Ana ganhou uma bola.", "A bola é azul."], q: "O que Ana ganhou?", o: ["⚽ Uma bola", "🧸 Um ursinho", "🪁 Uma pipa"], d: 0 },
+        { f: ["O pato foi passear.", "Ele nadou no lago."], q: "Quem foi passear?", o: ["🦆 O pato", "🐱 O gato", "🐄 A vaca"], d: 0 },
+        { f: ["Hoje está chovendo.", "Léo pegou o guarda-chuva."], q: "Como está o dia?", o: ["🌧️ Com chuva", "☀️ Com sol", "❄️ Com neve"], d: 0 },
+        { f: ["A vovó fez um bolo.", "O bolo é de cenoura."], q: "O bolo é de quê?", o: ["🥕 De cenoura", "🍌 De banana", "🍓 De morango"], d: 1 },
+        { f: ["O coelho está com fome.", "Ele comeu uma maçã."], q: "O que o coelho comeu?", o: ["🍎 Uma maçã", "🥕 Uma cenoura", "🌽 Um milho"], d: 1 },
+        { f: ["Bia foi à praia.", "Ela achou uma concha."], q: "O que Bia achou?", o: ["🐚 Uma concha", "🔑 Uma chave", "🌸 Uma flor"], d: 1 },
+        { f: ["O rato entrou na cozinha.", "Ele pegou o queijo."], q: "Onde o rato entrou?", o: ["🍳 Na cozinha", "🏫 Na escola", "🚿 No banheiro"], d: 0 },
+        { f: ["Papai tem um carro.", "O carro é vermelho."], q: "De que cor é o carro?", o: ["🔴 Vermelho", "🔵 Azul", "🟢 Verde"], d: 1 },
+        { f: ["A menina está com sono.", "Ela vai para a cama."], q: "Para onde a menina vai?", o: ["🛏️ Para a cama", "🏖️ Para a praia", "🏫 Para a escola"], d: 1 },
+        { f: ["O cachorro achou um osso.", "Ele ficou feliz."], q: "Como o cachorro ficou?", o: ["😀 Feliz", "😢 Triste", "😡 Bravo"], d: 1 },
+        { f: ["Teo tem dois peixes.", "Os peixes moram no aquário."], q: "Quantos peixes Teo tem?", o: ["2️⃣ Dois", "1️⃣ Um", "5️⃣ Cinco"], d: 0 },
+      ],
+      medio: [
+        { f: ["Lia plantou uma semente.", "Todo dia ela colocava água.", "Depois nasceu uma flor amarela."], q: "O que nasceu?", o: ["🌼 Uma flor", "🍄 Um cogumelo", "🌵 Um cacto"], d: 2 },
+        { f: ["O macaco queria uma banana.", "A banana estava no alto.", "A girafa ajudou o macaco."], q: "Quem ajudou o macaco?", o: ["🦒 A girafa", "🐘 O elefante", "🦁 O leão"], d: 2 },
+        { f: ["Davi foi à feira com a mamãe.", "Eles compraram uvas.", "Davi carregou a sacola."], q: "O que eles compraram?", o: ["🍇 Uvas", "🍉 Melancia", "🍞 Pão"], d: 1 },
+        { f: ["O barco saiu bem cedo.", "Veio um vento forte.", "O chapéu do capitão voou."], q: "O que voou com o vento?", o: ["👒 O chapéu", "⛵ O barco", "🐟 O peixe"], d: 2 },
+        { f: ["Hoje é o aniversário da Nina.", "Ela faz sete anos.", "Os amigos trouxeram balões."], q: "Quantos anos Nina faz?", o: ["7️⃣ Sete", "5️⃣ Cinco", "9️⃣ Nove"], d: 1 },
+        { f: ["A coruja dorme de dia.", "De noite ela acorda.", "Então ela sai para voar."], q: "Quando a coruja voa?", o: ["🌙 De noite", "☀️ De dia", "🍽️ No almoço"], d: 1 },
+        { f: ["Caio perdeu o sapato.", "Ele procurou na sala e no quarto.", "O sapato estava com o cachorro."], q: "Com quem estava o sapato?", o: ["🐶 Com o cachorro", "👵 Com a vovó", "🐱 Com o gato"], d: 2 },
+        { f: ["Rosa pintou um desenho.", "Ela usou tinta verde.", "Era um sapo na lagoa."], q: "O que Rosa desenhou?", o: ["🐸 Um sapo", "🦋 Uma borboleta", "🏠 Uma casa"], d: 2 },
+        { f: ["A turma foi ao zoológico.", "Eles foram de ônibus.", "O leão estava dormindo."], q: "Como a turma foi?", o: ["🚌 De ônibus", "🚲 De bicicleta", "✈️ De avião"], d: 1 },
+        { f: ["O urso sentiu um cheiro doce.", "Ele seguiu o cheiro.", "Achou um pote de mel."], q: "O que o urso achou?", o: ["🍯 Mel", "🐟 Peixe", "🍕 Pizza"], d: 2 },
+        { f: ["Joana quebrou o lápis.", "Pedro viu e emprestou o dele.", "Joana disse obrigada."], q: "Quem emprestou o lápis?", o: ["👦 Pedro", "👧 Joana", "👩‍🏫 A professora"], d: 1 },
+        { f: ["O galo cantou.", "O sol apareceu.", "Vovô foi tirar leite da vaca."], q: "O que apareceu depois que o galo cantou?", o: ["☀️ O sol", "🌙 A lua", "🌈 O arco-íris"], d: 1 },
+      ],
+      dificil: [
+        { f: ["Marina colocou o maiô e pegou a boia.", "Passou protetor solar no rosto.", "Depois saiu correndo para a água."], q: "O que Marina foi fazer?", o: ["🏊 Nadar", "🛏️ Dormir", "📚 Estudar", "🍳 Cozinhar"], d: 2 },
+        { f: ["Tom abriu a mochila na escola.", "O lanche não estava lá.", "Ele lembrou da mesa da cozinha."], q: "Onde Tom deixou o lanche?", o: ["🏠 Em casa", "🏫 Na escola", "🚌 No ônibus", "🌳 No parque"], d: 2 },
+        { f: ["A nuvem ficou escura e o vento soprou.", "Mamãe correu para o quintal.", "Ela tirou toda a roupa do varal."], q: "Por que mamãe tirou a roupa do varal?", o: ["🌧️ Ia chover", "☀️ Fazia sol", "🎂 Era festa", "🌙 Era hora de dormir"], d: 0 },
+        { f: ["O pinguim queria brincar com o urso.", "O urso estava dormindo.", "Então o pinguim brincou com a foca."], q: "Com quem o pinguim brincou?", o: ["🦭 Com a foca", "🐻 Com o urso", "🐧 Com outro pinguim", "🐳 Com a baleia"], d: 2 },
+        { f: ["Beto soprou as velas.", "Todos bateram palmas.", "Depois ele abriu os presentes."], q: "O que Beto estava comemorando?", o: ["🎂 O aniversário", "🎄 O Natal", "🐰 A Páscoa", "⚽ Um gol"], d: 0 },
+        { f: ["A lagarta comeu muitas folhas.", "Ela fez um casulo e dormiu.", "Quando acordou, tinha asas coloridas."], q: "O que a lagarta virou?", o: ["🦋 Uma borboleta", "🐝 Uma abelha", "🐦 Um passarinho", "🐞 Uma joaninha"], d: 2 },
+        { f: ["Lucas tinha três figurinhas.", "Ele deu uma para a irmã.", "A irmã ficou muito contente."], q: "Com quantas figurinhas Lucas ficou?", o: ["2️⃣ Duas", "3️⃣ Três", "1️⃣ Uma", "4️⃣ Quatro"], d: 1 },
+        { f: ["O dente da Clara estava mole.", "Ela mordeu uma maçã e sentiu algo diferente.", "Agora o sorriso dela tem uma janelinha."], q: "O que aconteceu com Clara?", o: ["🦷 O dente caiu", "🍎 A maçã sumiu", "🪟 A janela quebrou", "😴 Ela dormiu"], d: 2 },
+        { f: ["Primeiro, vovó misturou ovos e farinha.", "Depois, colocou a massa no forno.", "Por último, passou a cobertura de chocolate."], q: "O que vovó fez por último?", o: ["🍫 Passou a cobertura", "🥚 Misturou os ovos", "🔥 Usou o forno", "🧽 Lavou a louça"], d: 2 },
+        { f: ["A tartaruga andava sem parar.", "O coelho correu e parou para dormir.", "A tartaruga chegou primeiro."], q: "Por que o coelho perdeu a corrida?", o: ["😴 Ele dormiu", "🦵 Ele se machucou", "🗺️ Ele se perdeu", "🥕 Ele foi comer"], d: 1 },
+        { f: ["Sofia colocou luvas, gorro e casaco.", "Mesmo assim, ela tremia.", "Papai fez um chocolate quente."], q: "Como estava o tempo?", o: ["🥶 Frio", "🥵 Quente", "🌧️ Com chuva", "🌈 Com arco-íris"], d: 0 },
+        { f: ["O bombeiro ouviu um miado no alto.", "Ele subiu a escada até o galho.", "O bichinho desceu no colo dele."], q: "Quem o bombeiro salvou?", o: ["🐱 Um gato", "🐶 Um cachorro", "🐦 Um passarinho", "🐒 Um macaco"], d: 0 },
+      ],
+    };
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet one">
+        <div class="story" id="story"></div>
+        <p class="prompt-text center-text" id="question"></p>
+        <div class="options" id="options"></div>
+        <div class="hint-row center">
+          ${Speech.ok ? `<button type="button" class="btn ghost" id="listen">${ICON.speaker} Ouvir</button>` : ""}
+          ${hintBtnHTML()}${hintHTML()}
+        </div>
+        <p class="kb-note">Leia a historinha e toque na resposta, ou aperte o número dela.</p>
+        ${resultHTML()}
+      </div>`;
+      $("options").addEventListener("click", (e) => { const b = e.target.closest(".opt"); if (b && !b.disabled) choose(+b.dataset.i); });
+      if ($("listen")) $("listen").onclick = listen;
+      $("hint-btn").onclick = () => { st.hint = true; showHint("", "Leia de novo a frase colorida."); render(); };
+      $("next-btn").onclick = next;
+      next();
+    }
+    const listen = () => Speech.say(`${st.s.f.join(" ")} ${st.s.q}`);
+
+    function next() {
+      const s = drawFrom("leia", STORIES[levelOf("leia")]);
+      const opts = s.o.map((t) => { const at = t.indexOf(" "); return { pic: t.slice(0, at), text: t.slice(at + 1) }; });
+      Speech.stop();
+      st = { s, right: opts[0], opts: shuffle(opts), wrong: new Set(), over: false, hint: false };
+      hideResult(); resetHint();
+      $("question").textContent = s.q;
+      render();
+    }
+
+    function choose(i) {
+      if (st.over || !st.opts[i] || st.wrong.has(i)) return;
+      if (st.opts[i] === st.right) {
+        st.over = true;
+        SFX.good();
+        render();
+        addStar("leia");
+        showResult(true, pick(CHEERS), `${st.s.q} ${st.right.text}!`);
+        return;
+      }
+      st.wrong.add(i);
+      SFX.bad();
+      bump($("options"));
+      st.over = st.wrong.size >= 2;
+      render();
+      if (st.over) showResult(false, "Quase!", `${st.s.q} ${st.right.text}.`);
+    }
+
+    function render() {
+      $("story").innerHTML = st.s.f.map((t, i) => `<p class="${st.hint && i === st.s.d ? "clue" : ""}">${t}</p>`).join("");
+      $("options").innerHTML = st.opts.map((o, i) =>
+        `<button type="button" class="opt pic-opt ${st.wrong.has(i) ? "bad" : st.over && o === st.right ? "good" : ""}" data-i="${i}" ${st.over || st.wrong.has(i) ? "disabled" : ""}><span class="num" aria-hidden="true">${i + 1}</span><span class="opt-pic" aria-hidden="true">${o.pic}</span>${o.text}</button>`).join("");
+    }
+
+    function key(e) {
+      if (/^[1-9]$/.test(e.key)) { choose(+e.key - 1); return true; }
+      if (e.key === " " && Speech.ok && e.target.tagName !== "BUTTON") { listen(); return true; }
+      return false;
+    }
+    return { mount, next, key, over: () => !!st && st.over, leave: () => Speech.stop() };
+  })();
+
+  /* ===================== Jogo 14: Que horas são? ===================== */
+  const hora = (() => {
+    let st = null, turn = 0;
+    const STEP = { facil: 60, medio: 30, dificil: 5 }; // de quantos em quantos minutos o relógio anda
+    const NUMS = ["", "uma", "duas", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez", "onze", "doze"];
+    // a hora é guardada em minutos, de 0 (12:00) a 719 (11:59)
+    const wrap = (t) => ((t % 720) + 720) % 720;
+    const hourOf = (t) => Math.floor(t / 60) || 12;
+    const digital = (t) => `${hourOf(t)}:${String(t % 60).padStart(2, "0")}`;
+    const spoken = (t) => `${NUMS[hourOf(t)]} ${hourOf(t) === 1 ? "hora" : "horas"}${t % 60 === 0 ? "" : t % 60 === 30 ? " e meia" : ` e ${t % 60} minutos`}`;
+    const step = () => STEP[levelOf("hora")];
+
+    function clockHTML(t, minutes) {
+      const at = (deg, r) => [100 + Math.sin(deg * Math.PI / 180) * r, 100 - Math.cos(deg * Math.PI / 180) * r].map((n) => n.toFixed(1));
+      const hand = (deg, r, cls) => { const [x, y] = at(deg, r); return `<line class="${cls}" x1="100" y1="100" x2="${x}" y2="${y}"/>`; };
+      const ticks = Array.from({ length: 60 }, (_, i) => { const [a, b] = at(i * 6, 93), [c, d] = at(i * 6, i % 5 ? 90 : 87); return `<line class="tick" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`; }).join("");
+      const nums = Array.from({ length: 12 }, (_, i) => { const [x, y] = at((i + 1) * 30, 73); return `<text x="${x}" y="${y}">${i + 1}</text>`; }).join("");
+      // com a dica, os minutos aparecem em volta
+      const mins = minutes ? Array.from({ length: 12 }, (_, i) => { const [x, y] = at(i * 30, 109); return `<text class="min" x="${x}" y="${y}">${i * 5}</text>`; }).join("") : "";
+      return `<svg class="clock" viewBox="-18 -18 236 236" aria-hidden="true"><circle class="face" cx="100" cy="100" r="96"/>${ticks}${nums}${mins}${hand(t / 2, 38, "hour")}${hand((t % 60) * 6, 59, "minute")}<circle class="pin" cx="100" cy="100" r="6"/></svg>`;
+    }
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet one">
+        <p class="prompt-text center-text" id="ask-time"></p>
+        <div class="clock-box" id="clock" role="img"></div>
+        <p class="msg" id="msg" aria-live="polite"></p>
+        <div class="options" id="options"></div>
+        <div class="clock-set" id="set">
+          <div class="set-row"><span>Hora</span><button type="button" class="btn" data-add="-60" aria-label="Voltar uma hora">−</button><button type="button" class="btn" data-add="60" aria-label="Avançar uma hora">+</button></div>
+          <div class="set-row" id="set-min"><span>Minutos</span><button type="button" class="btn" data-min="-1" aria-label="Voltar os minutos">−</button><button type="button" class="btn" data-min="1" aria-label="Avançar os minutos">+</button></div>
+          <button type="button" class="btn" id="done">Pronto</button>
+        </div>
+        <div class="hint-row center">
+          ${Speech.ok ? `<button type="button" class="btn ghost" id="listen">${ICON.speaker} Ouvir</button>` : ""}
+          ${hintBtnHTML()}${hintHTML()}
+        </div>
+        <p class="kb-note" id="note"></p>
+        ${resultHTML()}
+      </div>`;
+      $("options").addEventListener("click", (e) => { const b = e.target.closest(".opt"); if (b && !b.disabled) choose(+b.dataset.i); });
+      $("set").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.add) turnHour(+b.dataset.add / 60);
+        else if (b.dataset.min) turnMinutes(+b.dataset.min);
+        else check();
+      });
+      if ($("listen")) $("listen").onclick = listen;
+      $("hint-btn").onclick = () => {
+        st.hint = true;
+        showHint("", "O ponteiro pequeno mostra a hora. O grande mostra os minutos" + (step() === 60 ? ": no 12 é hora certinha." : step() === 30 ? ": no 6 é meia hora." : ": cada número vale 5."));
+        render();
+      };
+      $("next-btn").onclick = next;
+      next();
+    }
+    // no jogo de ler, falar a hora entregaria a resposta
+    const listen = () => Speech.say(st.set ? `Mostre no relógio: ${spoken(st.time)}.` : "Que horas são?");
+
+    function options(t) {
+      const lvl = levelOf("hora"), opts = [t];
+      const m = t % 60, swapped = wrap((Math.round(m / 5) || 12) * 60 + (hourOf(t) % 12) * 5);
+      const tries = lvl === "facil" ? shuffle([t + 60, t - 60, t + 120, t + 180, t + 360])
+        : lvl === "medio" ? shuffle([t + 60, t - 60, t + 30, t - 30])
+        : [swapped, ...shuffle([t + 60, t - 60, t + 5, t - 5, t + 10, t + 30])]; // trocar os ponteiros é o erro mais comum
+      for (const x of tries.map(wrap)) if (opts.length < (lvl === "facil" ? 3 : 4) && !opts.includes(x)) opts.push(x);
+      return shuffle(opts);
+    }
+
+    function next() {
+      const s = step(), last = st && st.time;
+      let time;
+      do time = rand(0, 720 / s - 1) * s; while (time === last);
+      const set = turn++ % 2 === 1; // uma vez lê o relógio, na outra acerta os ponteiros
+      let now = 0;
+      if (set && time === 0) now = 180;
+      Speech.stop();
+      st = { set, time, now, opts: set ? [] : options(time), wrong: new Set(), over: false, hint: false };
+      hideResult(); resetHint();
+      $("ask-time").innerHTML = set ? `Mostre no relógio: <span class="time">${digital(time)}</span>` : "Que horas são?";
+      $("msg").textContent = "";
+      $("options").hidden = set;
+      $("set").hidden = !set;
+      $("set-min").hidden = s === 60;
+      $("note").innerHTML = set ? "Gire os ponteiros e toque em Pronto.<br>No teclado: setas e <kbd>Enter</kbd>." : "Toque na hora certa ou aperte o número dela.";
+      render();
+    }
+
+    function turnHour(n) {
+      if (st.over || !st.set) return;
+      st.now = wrap(st.now + n * 60);
+      $("msg").textContent = "";
+      render();
+    }
+    // o ponteiro dos minutos dá a volta e leva a hora junto, como num relógio de verdade
+    function turnMinutes(n) {
+      if (st.over || !st.set || step() === 60) return;
+      st.now = wrap(st.now + n * step());
+      $("msg").textContent = "";
+      render();
+    }
+
+    function win() {
+      st.over = true;
+      SFX.good();
+      render();
+      addStar("hora");
+      showResult(true, pick(CHEERS), `${digital(st.time)} é ${spoken(st.time)}.`);
+    }
+
+    function check() {
+      if (st.over || !st.set) return;
+      if (st.now === st.time) return win();
+      SFX.bad();
+      bump($("clock"));
+      const hourOk = hourOf(st.now) === hourOf(st.time), minOk = st.now % 60 === st.time % 60;
+      $("msg").textContent = hourOk ? "A hora está certa. Agora arrume os minutos!" : minOk && step() !== 60 ? "Os minutos estão certos. Agora arrume a hora!" : "Ainda não. Tente de novo!";
+    }
+
+    function choose(i) {
+      if (st.over || st.set || st.opts[i] === undefined || st.wrong.has(i)) return;
+      if (st.opts[i] === st.time) return win();
+      st.wrong.add(i);
+      SFX.bad();
+      bump($("clock"));
+      st.over = st.wrong.size >= 2;
+      render();
+      if (st.over) showResult(false, "Quase!", `O relógio mostra ${digital(st.time)}: ${spoken(st.time)}.`);
+    }
+
+    function render() {
+      const t = st.set ? st.now : st.time;
+      $("clock").innerHTML = clockHTML(t, st.hint && step() !== 60);
+      // quem usa leitor de tela precisa saber onde estão os ponteiros
+      $("clock").setAttribute("aria-label", `Relógio: ponteiro pequeno ${t % 60 ? "depois do" : "no"} ${hourOf(t)}, ponteiro grande no ${(t % 60) / 5 || 12}`);
+      $("options").innerHTML = st.opts.map((o, i) =>
+        `<button type="button" class="opt ${st.wrong.has(i) ? "bad" : st.over && o === st.time ? "good" : ""}" data-i="${i}" ${st.over || st.wrong.has(i) ? "disabled" : ""}><span class="num" aria-hidden="true">${i + 1}</span>${digital(o)}</button>`).join("");
+      $("done").disabled = st.over;
+    }
+
+    function key(e) {
+      if (!st.set) {
+        if (/^[1-9]$/.test(e.key)) { choose(+e.key - 1); return true; }
+        return false;
+      }
+      if (e.key === "ArrowUp") turnHour(1);
+      else if (e.key === "ArrowDown") turnHour(-1);
+      else if (e.key === "ArrowRight") step() === 60 ? turnHour(1) : turnMinutes(1);
+      else if (e.key === "ArrowLeft") step() === 60 ? turnHour(-1) : turnMinutes(-1);
+      else if (e.key === "Enter" && !(e.target.closest && e.target.closest("#top, .hint-row"))) check();
+      else return false;
+      return true;
+    }
+    return { mount, next, key, over: () => !!st && st.over, leave: () => Speech.stop() };
+  })();
+
+  /* ===================== Jogo 15: Qual é o certo? ===================== */
+  const certo = (() => {
+    let st = null;
+    // [palavra certa, jeitos errados, figura, regra]. Um jeito errado nunca pode ser outra palavra de verdade (ex.: CARO e CARRO).
+    const WORDS = {
+      facil: [
+        ["CHUVA", "XUVA", "🌧️", "CHUVA se escreve com CH."], ["CASA", "CAZA", "🏠", "Um S sozinho entre duas vogais tem som de Z."],
+        ["PEIXE", "PEICHE", "🐟", "Depois de EI, quase sempre usamos X."], ["GELO", "JELO", "🧊", "GELO se escreve com G. Com E e I, o G tem som de J."],
+        ["CHAVE", "XAVE", "🗝️", "CHAVE se escreve com CH."], ["SAPO", "ÇAPO", "🐸", "Nenhuma palavra começa com Ç."],
+        ["QUEIJO", "QEIJO", "🧀", "Depois do Q sempre vem o U."], ["POMBA", "PONBA", "🕊️", "Antes de P e B usamos M."],
+        ["GIRAFA", "JIRAFA", "🦒", "GIRAFA se escreve com G. Com E e I, o G tem som de J."], ["CACHORRO", "CAXORRO", "🐶", "CACHORRO se escreve com CH."],
+        ["ABACAXI", "ABACACHI", "🍍", "ABACAXI se escreve com X."], ["LÂMPADA", "LÂNPADA", "💡", "Antes de P e B usamos M."],
+        ["TOMATE", "TUMATE", "🍅", "Falamos quase U, mas escrevemos O."], ["CORUJA", "CURUJA", "🦉", "Falamos quase U, mas escrevemos O."],
+        ["XÍCARA", "CHÍCARA", "☕", "XÍCARA se escreve com X."], ["TREM", "TREN", "🚂", "No fim da palavra TREM usamos M."],
+      ],
+      medio: [
+        ["CENOURA", "SENOURA CENORA", "🥕", "CENOURA começa com C e tem OU no meio."], ["TESOURA", "TEZOURA TISOURA", "✂️", "Um S sozinho entre duas vogais tem som de Z."],
+        ["RAPOSA", "RAPOZA RRAPOSA", "🦊", "Nenhuma palavra começa com RR, e o S entre vogais tem som de Z."], ["CHOCOLATE", "XOCOLATE CHOCOLATI", "🍫", "Falamos quase I no fim, mas escrevemos E."],
+        ["ABELHA", "ABELIA ABEIA", "🐝", "O som do meio se escreve com LH."], ["GALINHA", "GALINIA GALIÑA", "🐔", "O som do fim se escreve com NH."],
+        ["PALHAÇO", "PALHASSO PALIAÇO", "🤡", "PALHAÇO tem LH e Ç."], ["PÁSSARO", "PÁÇARO PÁSARO", "🐦", "Entre vogais, usamos SS para o som forte do S."],
+        ["CORAÇÃO", "CORASSÃO CORACÃO", "❤️", "CORAÇÃO tem Ç antes do ÃO."], ["FOGUETE", "FOGETE FUGUETE", "🚀", "Com E e I, usamos GU para o som de gue e gui."],
+        ["FORMIGA", "FURMIGA FORMIGUA", "🐜", "FORMIGA tem O no começo e GA no fim."], ["BRUXA", "BRUCHA BRUSHA", "🧙‍♀️", "BRUXA se escreve com X."],
+        ["CEREJA", "SEREJA CEREGA", "🍒", "CEREJA começa com C e tem J."], ["RELÓGIO", "RELÓJIO RELÓGIU", "⏰", "RELÓGIO tem G e termina com O."],
+        ["VASSOURA", "VAÇOURA VASOURA", "🧹", "Entre vogais, usamos SS para o som forte do S."], ["GIRASSOL", "GIRASOL JIRASSOL", "🌻", "GIRASSOL tem SS: junta GIRA com SOL."],
+      ],
+      dificil: [
+        ["EXPLOSÃO", "ESPLOSÃO EXPLOZÃO", "💥", "EXPLOSÃO começa com EX e tem um S só."], ["HELICÓPTERO", "ELICÓPTERO HELICÓPITERO", "🚁", "Começa com H, e o P fica juntinho do T."],
+        ["BICICLETA", "BICICRETA BISICLETA", "🚲", "BICICLETA tem CI e depois CLE."], ["TÁXI", "TÁCSI TÁQUISSI", "🚕", "Em TÁXI, o X tem som de CS."],
+        ["PISCINA", "PICINA PISSINA", "🏊", "PISCINA se escreve com SC."], ["DINOSSAURO", "DINOSAURO DINOÇAURO", "🦕", "Entre vogais, usamos SS para o som forte do S."],
+        ["PRINCESA", "PRINCEZA PRINSESA", "👸", "PRINCESA tem C e depois S."], ["CARANGUEJO", "CARANGEJO CARANGUEIJO", "🦀", "Tem GUE, e não tem I antes do J."],
+        ["PROFESSORA", "PROFEÇORA PROFESORA", "👩‍🏫", "PROFESSORA tem um F e dois S."], ["ASTRONAUTA", "ASTRONALTA ASTRUNAUTA", "👨‍🚀", "ASTRONAUTA tem AU, com U."],
+        ["SANDUÍCHE", "SANDUÍXE SANDUÍCHI", "🥪", "SANDUÍCHE tem CH e termina com E."], ["PINCEL", "PINSEL PINCÉU", "🖌️", "PINCEL tem C e termina com L."],
+        ["FANTASMA", "FANTAZMA FAMTASMA", "👻", "FANTASMA tem N antes do T e S antes do M."], ["AMBULÂNCIA", "ANBULÂNCIA AMBULÂNSIA", "🚑", "Antes de P e B usamos M."],
+        ["CHAPÉU", "CHAPÉL XAPÉU", "🎩", "CHAPÉU tem CH e termina com U."], ["EXTRATERRESTRE", "ESTRATERRESTRE EXTRATERESTRE", "👽", "Junta EXTRA com TERRESTRE."],
+      ],
+    };
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet one">
+        <div class="prompt">
+          <span class="big-pic" id="pic" aria-hidden="true"></span>
+          <p class="prompt-text">Qual é o jeito certo de escrever?</p>
+          ${Speech.ok ? `<button type="button" class="btn ghost" id="listen">${ICON.speaker} Ouvir</button>` : ""}
+        </div>
+        <div class="options spell" id="options"></div>
+        <div class="hint-row center">${hintBtnHTML()}${hintHTML()}</div>
+        <p class="kb-note">Toque na palavra certa ou aperte o número dela.</p>
+        ${resultHTML()}
+      </div>`;
+      $("options").addEventListener("click", (e) => { const b = e.target.closest(".opt"); if (b && !b.disabled) choose(+b.dataset.i); });
+      if ($("listen")) $("listen").onclick = () => Speech.say(st.right);
+      $("hint-btn").onclick = hint;
+      $("next-btn").onclick = next;
+      next();
+    }
+
+    function next() {
+      const [right, wrong, pic, rule] = drawFrom("certo", WORDS[levelOf("certo")]);
+      Speech.stop();
+      st = { right, rule, opts: shuffle([right, ...wrong.split(" ")]), wrong: new Set(), over: false };
+      hideResult(); resetHint();
+      $("pic").textContent = pic;
+      render();
+    }
+
+    // com três jeitos, a dica tira um errado; com dois, mostra a regra
+    function hint() {
+      const bad = st.opts.map((_, i) => i).filter((i) => st.opts[i] !== st.right && !st.wrong.has(i));
+      if (bad.length > 1) {
+        st.out = pick(bad);
+        showHint("", "Tirei um jeito errado. Olhe bem os que sobraram!");
+        render();
+      } else showHint("", st.rule);
+    }
+
+    function choose(i) {
+      if (st.over || !st.opts[i] || st.wrong.has(i) || i === st.out) return;
+      if (st.opts[i] === st.right) {
+        st.over = true;
+        SFX.good();
+        render();
+        addStar("certo");
+        showResult(true, pick(CHEERS), `${st.right}. ${st.rule}`);
+        return;
+      }
+      st.wrong.add(i);
+      SFX.bad();
+      bump($("options"));
+      // acaba quando só sobra a palavra certa
+      st.over = st.opts.every((o, k) => o === st.right || st.wrong.has(k) || k === st.out);
+      render();
+      if (st.over) showResult(false, "Quase!", `O certo é ${st.right}. ${st.rule}`);
+    }
+
+    function render() {
+      $("options").innerHTML = st.opts.map((o, i) => {
+        const off = st.wrong.has(i) || i === st.out;
+        return `<button type="button" class="opt ${off ? "bad" : st.over && o === st.right ? "good" : ""}" data-i="${i}" ${st.over || off ? "disabled" : ""}><span class="num" aria-hidden="true">${i + 1}</span>${o}</button>`;
+      }).join("");
+    }
+
+    function key(e) {
+      if (/^[1-9]$/.test(e.key)) { choose(+e.key - 1); return true; }
+      if (e.key === " " && Speech.ok && e.target.tagName !== "BUTTON") { Speech.say(st.right); return true; }
+      return false;
+    }
+    return { mount, next, key, over: () => !!st && st.over, leave: () => Speech.stop() };
+  })();
+
+  /* ===================== Jogo 16: Trenzinho do alfabeto ===================== */
+  const trem = (() => {
+    let st = null;
+    const ABC = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+    const byAbc = (a, b) => (base(a.w) < base(b.w) ? -1 : 1);
+
+    // Fácil: 4 letras seguidas; Médio: 5 letras espalhadas; Difícil: 5 palavras, duas com a mesma primeira letra
+    function cargo() {
+      const lvl = levelOf("trem");
+      if (lvl === "facil") { const i = rand(0, ABC.length - 4); return ABC.slice(i, i + 4).map((w) => ({ w, pic: "" })); }
+      if (lvl === "medio") return shuffle(ABC).slice(0, 5).map((w) => ({ w, pic: "" })).sort(byAbc);
+      const seen = new Set();
+      const words = shuffle(Object.values(BANK).flat()).map((e) => ({ w: wordOf(e), pic: e[2] }))
+        .filter((x) => x.w.length <= 8 && !x.w.includes("-") && !seen.has(x.w) && seen.add(x.w));
+      const initial = (x) => base(x.w)[0];
+      const first = words.find((a) => words.some((b) => initial(a) === initial(b) && base(a.w)[1] !== base(b.w)[1]));
+      const out = [first, words.find((b) => initial(first) === initial(b) && base(first.w)[1] !== base(b.w)[1])];
+      for (const x of words) if (out.length < 5 && !out.some((y) => initial(y) === initial(x))) out.push(x);
+      return out.sort(byAbc);
+    }
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet one">
+        <p class="prompt-text center-text" id="ask-abc"></p>
+        <div class="train" id="train" aria-live="polite"></div>
+        <p class="msg" id="msg" aria-live="polite"></p>
+        <div class="tiles" id="tiles"></div>
+        <div class="numline" id="abc" role="img" aria-label="Alfabeto, de A a Z">${ABC.map((L) => `<span class="cell" data-l="${L}">${L}</span>`).join("")}</div>
+        <div class="hint-row center">${hintBtnHTML()}${hintHTML()}</div>
+        <p class="kb-note">Toque em quem vem primeiro no alfabeto ou aperte o número.</p>
+        ${resultHTML()}
+      </div>`;
+      $("tiles").addEventListener("click", (e) => { const t = e.target.closest(".tile"); if (t && !t.disabled) tryTile(+t.dataset.i); });
+      $("hint-btn").onclick = () => {
+        st.hint = true;
+        showHint("", levelOf("trem") === "dificil" ? "Olhe a primeira letra. Se for igual, compare a segunda." : "Procure no alfabeto qual letra aparece primeiro.");
+        render();
+      };
+      $("next-btn").onclick = next;
+      next();
+    }
+
+    function next() {
+      const cars = cargo();
+      let order = shuffle(cars);
+      while (order.every((x, i) => x === cars[i])) order = shuffle(cars);
+      st = { cars, tiles: order.map((x) => ({ ...x, used: false })), pos: 0, mistakes: 0, over: false, hint: false };
+      hideResult(); resetHint();
+      $("ask-abc").textContent = `Coloque as ${levelOf("trem") === "dificil" ? "palavras" : "letras"} nos vagões, na ordem do alfabeto.`;
+      $("msg").textContent = "";
+      render();
+    }
+
+    function tryTile(i) {
+      const t = st.tiles[i];
+      if (st.over || !t || t.used) return;
+      const want = st.cars[st.pos].w;
+      if (t.w !== want) {
+        st.mistakes++;
+        SFX.bad();
+        const el = document.querySelector(`.tile[data-i="${i}"]`);
+        bump(el); el.classList.add("nope"); setTimeout(() => el.classList.remove("nope"), 500);
+        $("msg").textContent = `Alguém vem antes de ${t.w}. Procure!`;
+        return;
+      }
+      t.used = true;
+      st.pos++;
+      st.over = st.pos === st.cars.length;
+      $("msg").textContent = "";
+      SFX.good();
+      render(st.pos - 1);
+      if (!st.over) return;
+      addStar("trem");
+      showResult(true, pick(CHEERS), `O trem partiu: ${st.cars.map((c) => c.w).join(", ")}.` + (st.mistakes === 0 ? " Sem nenhum erro!" : ""));
+    }
+
+    function render(just) {
+      const words = levelOf("trem") === "dificil";
+      $("train").innerHTML = `<span class="engine" aria-hidden="true">🚂</span>` + st.cars.map((c, i) =>
+        `<span class="wagon${words ? " wide" : ""}${i < st.pos ? " full" : i === st.pos ? " cur" : ""}${i === just ? " pop" : ""}">${i < st.pos ? c.w : ""}</span>`).join("");
+      const glow = st.hint && !st.over ? st.cars[st.pos].w : null;
+      $("tiles").innerHTML = st.tiles.map((t, i) =>
+        `<button type="button" class="tile text${t.used ? " used" : ""}${t.w === glow ? " glow" : ""}" data-i="${i}" ${t.used || st.over ? "disabled" : ""}><span class="num" aria-hidden="true">${i + 1}</span>${t.pic ? `<span aria-hidden="true">${t.pic}</span> ` : ""}${t.w}</button>`).join("");
+      // o alfabeto ajuda sempre no Fácil; nos outros níveis, só com a dica
+      $("abc").hidden = !(st.hint || levelOf("trem") === "facil");
+      const left = new Set(st.tiles.filter((t) => !t.used).map((t) => base(t.w)[0]));
+      $("abc").querySelectorAll(".cell").forEach((c) => c.classList.toggle("start", left.has(c.dataset.l)));
+    }
+
+    function key(e) {
+      if (/^[1-9]$/.test(e.key)) { tryTile(+e.key - 1); return true; }
+      if (e.key.length !== 1 || !isLetter(e.key)) return false;
+      // pela letra, só quando não há duas palavras que começam com ela
+      const hits = st.tiles.map((t, i) => i).filter((i) => !st.tiles[i].used && base(st.tiles[i].w)[0] === base(e.key));
+      if (hits.length === 1) tryTile(hits[0]);
+      else if (!st.over) bump($("tiles"));
+      return true;
+    }
+    return { mount, next, key, over: () => !!st && st.over };
+  })();
+
+  /* ===================== Jogo 17: Conte as sílabas ===================== */
+  const palmas = (() => {
+    let st = null;
+    const MAX = 8; // mais palmas que a maior palavra do banco
+    const clapSound = () => beep([[1200, .04, "square"], [700, .05, "square"]]);
+    const parts = (e) => e[0].split(/[·-]/); // o hífen também separa as sílabas
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet one">
+        <div class="prompt">
+          <span class="big-pic" id="pic" aria-hidden="true"></span>
+          <div><p class="eyebrow">Uma palma para cada sílaba</p><p class="prompt-text clap-word" id="word"></p></div>
+          ${Speech.ok ? `<button type="button" class="btn ghost" id="listen">${ICON.speaker} Ouvir</button>` : ""}
+        </div>
+        <div class="syls" id="claps" role="img"></div>
+        <p class="msg" id="msg" aria-live="polite"></p>
+        <div class="clap-row">
+          <button type="button" class="clap" id="clap" aria-label="Bater uma palma">👏</button>
+          <div class="clap-side">
+            <button type="button" class="btn" id="done">Pronto</button>
+            <button type="button" class="btn ghost" id="undo">${ICON.redo} De novo</button>
+          </div>
+        </div>
+        <div class="hint-row center">${hintBtnHTML()}${hintHTML()}</div>
+        <p class="kb-note">Fale a palavra devagar e toque nas mãos.<br>No teclado: <kbd>Espaço</kbd> bate palma e <kbd>Enter</kbd> confirma.</p>
+        ${resultHTML()}
+      </div>`;
+      $("clap").onclick = clap;
+      $("done").onclick = check;
+      $("undo").onclick = () => { st.n = 0; $("msg").textContent = ""; render(); };
+      if ($("listen")) $("listen").onclick = () => Speech.say(wordOf(st.entry));
+      $("hint-btn").onclick = () => {
+        showHint("", st.syls.length === 1 ? "Essa palavra sai toda de uma vez só!" : `Começa assim: ${st.syls[0]}... Agora continue!`);
+        Speech.say(wordOf(st.entry), 0.5);
+      };
+      $("next-btn").onclick = next;
+      next();
+    }
+
+    function next() {
+      const entry = drawWord("palmas");
+      Speech.stop();
+      st = { entry, syls: parts(entry), n: 0, mistakes: 0, over: false };
+      hideResult(); resetHint();
+      $("pic").textContent = entry[2];
+      $("word").textContent = wordOf(entry);
+      $("msg").textContent = "";
+      render();
+      $("clap").focus({ preventScroll: true }); // o espaço já bate palma, sem precisar tocar antes
+    }
+
+    function clap() {
+      if (st.over || st.n >= MAX) return;
+      st.n++;
+      clapSound();
+      $("msg").textContent = "";
+      render();
+      bump($("clap"), "clapping");
+    }
+
+    function check() {
+      if (st.over) return;
+      if (!st.n) { $("msg").textContent = "Bata palmas primeiro!"; bump($("clap")); return; }
+      const total = st.syls.length, split = `${st.syls.join("-")}: ${total} ${total === 1 ? "sílaba" : "sílabas"}`;
+      if (st.n === total) {
+        st.over = true;
+        SFX.good();
+        render();
+        addStar("palmas");
+        showResult(true, pick(CHEERS), `${split}.`);
+        return;
+      }
+      SFX.bad();
+      bump($("claps"));
+      if (++st.mistakes >= 2) {
+        st.over = true;
+        render();
+        showResult(false, "Quase!", `${split}.`);
+        return;
+      }
+      $("msg").textContent = st.n > total ? "Foram palmas demais. Tente de novo!" : "Faltaram palmas. Tente de novo!";
+      st.n = 0;
+      render();
+    }
+
+    function render() {
+      $("claps").setAttribute("aria-label", `${st.n} ${st.n === 1 ? "palma" : "palmas"}`);
+      $("claps").innerHTML = st.over
+        ? st.syls.map((s) => `<span class="syl good">${s}</span>`).join("")
+        : st.n ? Array.from({ length: st.n }, (_, i) => `<span class="clap-dot" aria-hidden="true">${i + 1}</span>`).join("") : '<span class="empty">Nenhuma palma ainda.</span>';
+      $("done").disabled = $("undo").disabled = $("clap").disabled = st.over;
+    }
+
+    function key(e) {
+      const onButton = e.target.closest && e.target.closest("button");
+      if (e.key === " " && !onButton) { if (!e.repeat) clap(); return true; }
+      if (e.key === "Backspace") { if (!st.over && st.n) { st.n--; render(); } return true; }
+      if (e.key === "Enter" && (!onButton || onButton.id === "clap")) { check(); return true; }
+      return false;
+    }
+    return { mount, next, key, over: () => !!st && st.over, leave: () => Speech.stop() };
+  })();
+
+  /* ===================== Jogo 18: Aventura das Palavras (RPG, em rpg.js) ===================== */
   const rpg = window.criarRPG && window.criarRPG({
     levelOf, wordOf, sylOf, base, rand, pick, shuffle, bump, store, drawWord, addStar, syllableOptions: silaba.options,
     letterSpots: letra.spots, letterOptions: letra.options,
@@ -2846,48 +3586,79 @@
   });
 
   /* ===================== Menu e navegação ===================== */
+  // os assuntos da tela inicial, na ordem em que aparecem; cada jogo diz o seu em GAMES (tema)
+  const TEMAS = {
+    aventura: { icon: "🗺️", name: "Aventura", color: "--c-rpg", desc: "Vença monstros com as palavras." },
+    portugues: { icon: "✏️", name: "Português", color: "--c-silaba", desc: "Letras, sílabas, palavras e histórias." },
+    matematica: { icon: "🔢", name: "Matemática", color: "--c-contas", desc: "Contas, dinheiro e horas." },
+    logica: { icon: "🧩", name: "Lógica", color: "--c-memoria", desc: "Para pensar, lembrar e procurar." },
+  };
   const GAMES = {
-    ...(rpg && { rpg: { name: "Aventura das Palavras", impl: rpg, color: "--c-rpg",
-      desc: "Um RPG: salve a floresta e o fundo do mar acertando letras, sílabas e palavras.",
+    ...(rpg && { rpg: { name: "Aventura das Palavras", impl: rpg, tema: "aventura", color: "--c-rpg",
+      desc: "Um RPG: salve a floresta, o mar e o castelo acertando letras, sílabas e palavras.",
       art: '<span class="mini-rpg">✏️🌲👑</span>' } }),
-    forca: { name: "Forca", impl: forca, color: "--c-forca",
+    forca: { name: "Forca", impl: forca, tema: "portugues", color: "--c-forca",
       desc: "Descubra a palavra antes de estourar todos os balões.",
       art: "G _ T _" },
-    monte: { name: "Monte a palavra", impl: monte, color: "--c-monte",
+    monte: { name: "Monte a palavra", impl: monte, tema: "portugues", color: "--c-monte",
       desc: "Veja a figura e coloque as letras na ordem certa.",
       art: '<span class="mini-tiles"><span>G</span><span>A</span><span>T</span><span>O</span></span>' },
-    silaba: { name: "Complete a sílaba", impl: silaba, color: "--c-silaba",
+    silaba: { name: "Complete a sílaba", impl: silaba, tema: "portugues", color: "--c-silaba",
       desc: "Descubra qual pedacinho está faltando na palavra.",
       art: "CA-?-LO" },
-    ditado: { name: "Ditado falado", impl: ditado, color: "--c-ditado",
+    ditado: { name: "Ditado falado", impl: ditado, tema: "portugues", color: "--c-ditado",
       desc: "Escute a palavra e escreva do jeito que ouviu.",
       art: `${ICON.speaker}ga·to` },
-    contas: { name: "Contas divertidas", impl: contas, color: "--c-contas",
+    contas: { name: "Contas divertidas", impl: contas, tema: "matematica", color: "--c-contas",
       desc: "Somar e tirar com figuras. Até 10, até 20 e até 100.",
       art: "3 + 4 = ?" },
-    cruzadas: { name: "Palavras cruzadas", impl: cruzadas, color: "--c-cruzadas",
+    cruzadas: { name: "Palavras cruzadas", impl: cruzadas, tema: "logica", color: "--c-cruzadas",
       desc: "Leia as dicas e escreva as palavras que se cruzam na grade.",
       art: `<span class="mini-cw">${[..."···B" + "GATO" + "···L" + "···A"].map((ch) => `<span>${ch === "·" ? "" : ch}</span>`).join("")}</span>` },
-    memoria: { name: "Jogo da memória", impl: memoria, color: "--c-memoria",
+    memoria: { name: "Jogo da memória", impl: memoria, tema: "logica", color: "--c-memoria",
       desc: "Vire as cartas e encontre os pares. Figura com figura ou figura com palavra.",
       art: '<span class="mini-mem"><span>🐱</span><span class="down"></span><span style="font-size:.7rem">GATO</span></span>' },
-    caca: { name: "Caça-palavras", impl: caca, color: "--c-caca",
+    caca: { name: "Caça-palavras", impl: caca, tema: "logica", color: "--c-caca",
       desc: "Ache as palavras escondidas no meio das letras.",
       art: `<span class="mini-ws">${["BKQRZ", "GATOL", "MUEPS"].map((row, r) => [...row].map((ch, c) =>
         `<span class="${r === 1 && c < 4 ? `hit${c === 0 ? " a" : c === 3 ? " z" : ""}` : ""}">${ch}</span>`).join("")).join("")}</span>` },
-    letra: { name: "Qual é a letra?", impl: letra, color: "--c-letra",
+    letra: { name: "Qual é a letra?", impl: letra, tema: "portugues", color: "--c-letra",
       desc: "Veja a figura e descubra a letra que está faltando.",
       art: '<span class="mini-tiles"><span>?</span><span>A</span><span>T</span><span>O</span></span>' },
-    frase: { name: "Monte a frase", impl: frase, color: "--c-frase",
+    frase: { name: "Monte a frase", impl: frase, tema: "portugues", color: "--c-frase",
       desc: "Coloque as palavras em ordem para formar uma frase.",
       art: '<span style="font-size:1.7rem;letter-spacing:0">O gato bebe…</span>' },
-    rima: { name: "Rima com quê?", impl: rima, color: "--c-rima",
+    rima: { name: "Rima com quê?", impl: rima, tema: "portugues", color: "--c-rima",
       desc: "Ache a palavra que termina com o mesmo som.",
       art: "🐱 + 🦆" },
-    mercado: { name: "Mercadinho", impl: mercado, color: "--c-mercado",
+    mercado: { name: "Mercadinho", impl: mercado, tema: "matematica", color: "--c-mercado",
       desc: "Faça compras e pague com moedas e notas de real.",
       art: "🍎 R$ 2" },
+    leia: { name: "Leia e descubra", impl: leia, tema: "portugues", color: "--c-leia",
+      desc: "Leia uma historinha e responda à pergunta.",
+      art: "📖 🔍" },
+    hora: { name: "Que horas são?", impl: hora, tema: "matematica", color: "--c-hora",
+      desc: "Leia o relógio de ponteiros e acerte as horas.",
+      art: "🕒 3:00" },
+    certo: { name: "Qual é o certo?", impl: certo, tema: "portugues", color: "--c-certo",
+      desc: "Escolha o jeito certo de escrever a palavra.",
+      art: '<span style="font-size:1.8rem">CH ou X?</span>' },
+    trem: { name: "Trenzinho do alfabeto", impl: trem, tema: "portugues", color: "--c-trem",
+      desc: "Coloque letras e palavras na ordem do alfabeto.",
+      art: '<span style="font-size:2rem">🚂 A B C</span>' },
+    palmas: { name: "Conte as sílabas", impl: palmas, tema: "portugues", color: "--c-palmas",
+      desc: "Fale a palavra e bata uma palma para cada sílaba.",
+      art: '<span style="font-size:1.9rem">👏 GA 👏 TO</span>' },
   };
+  // telas que têm cabeçalho de jogo, mas não têm nível nem acertos
+  const EXTRAS = { album: { name: "Álbum de figurinhas", impl: album, color: "--accent" } };
+  for (const [tema, t] of Object.entries(TEMAS)) {
+    EXTRAS[tema] = { name: t.name, color: t.color, impl: { mount: (root) => renderTheme(root, tema), next: () => {}, key: () => false, over: () => false } };
+  }
+  const gamesOf = (tema) => Object.keys(GAMES).filter((id) => GAMES[id].tema === tema);
+  // para onde o botão de voltar leva: do jogo para o assunto dele (se tiver mais de um jogo) e do assunto para o início
+  const parentOf = (id) => (GAMES[id] && gamesOf(GAMES[id].tema).length > 1 ? GAMES[id].tema : null);
+  const screenOf = (id) => (Object.hasOwn(GAMES, id) ? GAMES[id] : Object.hasOwn(EXTRAS, id) ? EXTRAS[id] : null);
 
   const nAcertos = (n) => `${n} ${n === 1 ? "acerto" : "acertos"}`;
   const starsHTML = (n, full) => `<button type="button" class="stars" id="stars" ${n ? "" : "disabled"}
@@ -2896,9 +3667,9 @@
   // dentro de um jogo zera só aquele jogo; no menu zera todos
   function askReset(id) {
     const g = GAMES[id], n = g ? S.stars[id] || 0 : totalStars();
-    const text = g
+    const text = (g
       ? `O jogo ${g.name} tem ${nAcertos(n)} e vai voltar para 0.`
-      : `Todos os jogos juntos têm ${nAcertos(n)} e vão voltar para 0.`;
+      : `Todos os jogos juntos têm ${nAcertos(n)} e vão voltar para 0.`) + " As figurinhas do álbum continuam.";
     askConfirm("Zerar os acertos?", text, "Sim, zerar", () => {
       if (g) delete S.stars[id]; else S.stars = {};
       store.set("stars", S.stars);
@@ -2918,20 +3689,20 @@
   }
 
   function renderHeader() {
-    const id = S.current, g = GAMES[id];
+    const id = S.current, g = screenOf(id), plain = !GAMES[id];
     const total = totalStars();
     $("top").className = g ? "game" : "";
     $("top").style.cssText = g ? `--c: var(${g.color}); --c-ink: var(${g.color}-ink)` : "";
     $("top").innerHTML = g
       ? `<div class="brand">
-          <button type="button" class="icon-btn" id="back" aria-label="Voltar para os jogos" title="Voltar para os jogos">${ICON.back}</button>
+          <button type="button" class="icon-btn" id="back" aria-label="Voltar" title="Voltar">${ICON.back}</button>
           <h1>${g.name}</h1>
-          ${starsHTML(S.stars[id] || 0, false)}
+          ${plain ? "" : starsHTML(S.stars[id] || 0, false)}
         </div>
         <div class="controls">
-          <div class="levels" role="group" aria-label="Nível">
+          ${plain ? "" : `<div class="levels" role="group" aria-label="Nível">
             ${LEVELS.map(([k, n]) => `<button type="button" id="lvl-${k}" data-level="${k}" aria-pressed="${levelOf(id) === k}">${n}</button>`).join("")}
-          </div>
+          </div>`}
           <button type="button" class="icon-btn" id="music" aria-label="${S.music ? "Música ligada" : "Música desligada"}" title="Ligar ou desligar a música">${S.music ? ICON.music : ICON.musicOff}</button>
           <button type="button" class="icon-btn" id="sound" aria-label="${S.sound ? "Som ligado" : "Som desligado"}" title="Ligar ou desligar o som">${S.sound ? ICON.speaker : ICON.mute}</button>
         </div>`
@@ -2943,7 +3714,7 @@
           <button type="button" class="icon-btn" id="music" aria-label="${S.music ? "Música ligada" : "Música desligada"}" title="Ligar ou desligar a música">${S.music ? ICON.music : ICON.musicOff}</button>
           <button type="button" class="icon-btn" id="sound" aria-label="${S.sound ? "Som ligado" : "Som desligado"}" title="Ligar ou desligar o som">${S.sound ? ICON.speaker : ICON.mute}</button>
         </div>`;
-    $("stars").onclick = () => askReset(id);
+    if ($("stars")) $("stars").onclick = () => askReset(id);
     $("sound").onclick = () => { S.sound = !S.sound; store.set("sound", S.sound); renderHeader(); };
     $("music").onclick = () => {
       S.music = !S.music;
@@ -2952,7 +3723,7 @@
       renderHeader();
     };
     if (g) {
-      $("back").onclick = () => go(null);
+      $("back").onclick = goBack;
       $("top").querySelectorAll(".levels button").forEach((b) => (b.onclick = () => {
         S.levels[id] = b.dataset.level;
         store.set("levels", S.levels);
@@ -2962,48 +3733,74 @@
     }
   }
 
+  const cardHTML = (id, c, art, desc, foot) => `
+    <button type="button" class="card" id="card-${id}" data-go="${id}" style="--c: var(${c.color}); --c-ink: var(${c.color}-ink)">
+      <span class="card-art" aria-hidden="true">${art}</span>
+      <h2>${c.name}</h2>
+      <p>${desc}</p>
+      <span class="card-stars">${foot}</span>
+    </button>`;
+  const bindCards = (root) => root.querySelectorAll("[data-go]").forEach((c) => (c.onclick = () => go(c.dataset.go)));
+
+  // tela inicial: os assuntos
   function renderMenu(root) {
-    root.innerHTML = `<p class="intro">Escolha um jogo. Todos têm os níveis Fácil, Médio e Difícil.</p>
-      <div class="cards">${Object.entries(GAMES).map(([id, g]) => `
-        <button type="button" class="card" id="card-${id}" data-game="${id}" style="--c: var(${g.color}); --c-ink: var(${g.color}-ink)">
-          <span class="card-art" aria-hidden="true">${g.art}</span>
-          <h2>${g.name}</h2>
-          <p>${g.desc}</p>
-          <span class="card-stars"><b>★</b> ${S.stars[id] || 0} ${(S.stars[id] || 0) === 1 ? "acerto" : "acertos"} · ${LEVEL_NAME[levelOf(id)]}</span>
-        </button>`).join("")}
+    root.innerHTML = `<p class="intro">O que vamos jogar hoje?</p>
+      <button type="button" class="album-btn" data-go="album"><span aria-hidden="true">📒</span><span><b>Álbum de figurinhas</b>${album.count()} figurinhas</span>${
+        album.news() ? `<span class="tag">${album.news()} ${album.news() === 1 ? "nova" : "novas"}!</span>` : ""}</button>
+      <div class="cards subjects">${Object.entries(TEMAS).map(([tema, t]) => {
+        const ids = gamesOf(tema), n = ids.reduce((sum, id) => sum + (S.stars[id] || 0), 0);
+        // assunto com um jogo só abre o jogo direto
+        return ids.length ? cardHTML(ids.length > 1 ? tema : ids[0], t, t.icon, t.desc, `${ids.length} ${ids.length === 1 ? "jogo" : "jogos"} · <b>★</b> ${n}`) : "";
+      }).join("")}
       </div>`;
-    root.querySelectorAll(".card").forEach((c) => (c.onclick = () => go(c.dataset.game)));
+    bindCards(root);
+  }
+
+  // os jogos de um assunto
+  function renderTheme(root, tema) {
+    root.innerHTML = `<div class="cards">${gamesOf(tema).map((id) =>
+      cardHTML(id, GAMES[id], GAMES[id].art, GAMES[id].desc, `<b>★</b> ${nAcertos(S.stars[id] || 0)} · ${LEVEL_NAME[levelOf(id)]}`)).join("")}</div>`;
+    bindCards(root);
   }
 
   function show(id) {
     if ($("ask").open) $("ask").close();
-    const prev = GAMES[S.current];
+    const prev = screenOf(S.current);
     if (prev && prev.impl.leave) prev.impl.leave();
-    S.current = GAMES[id] ? id : null;
+    S.current = screenOf(id) ? id : null;
     renderHeader();
     const root = $("screen");
-    if (S.current) GAMES[S.current].impl.mount(root);
+    if (S.current) screenOf(S.current).impl.mount(root);
     else renderMenu(root);
     window.scrollTo({ top: 0 });
   }
 
+  const urlOf = (id) => (id ? "#" + id : location.pathname + location.search);
+  // cada tela aberta entra no histórico, para o botão de voltar do celular funcionar
   function go(id) {
     show(id);
-    try { history.replaceState(null, "", id ? "#" + id : location.pathname + location.search); } catch {}
+    try { history.pushState({ inside: true }, "", urlOf(id)); } catch {}
+  }
+  function goBack() {
+    const inside = history.state && history.state.inside, up = parentOf(S.current);
+    show(up);
+    // quem entrou direto pelo endereço do jogo não tem tela anterior para voltar
+    if (inside) history.back();
+    else try { history.replaceState(null, "", urlOf(up)); } catch {}
   }
 
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if ($("ask").open) return; // com a pergunta aberta, as teclas não vão para o jogo
-    const g = GAMES[S.current];
+    const g = screenOf(S.current);
     if (g && e.target.id === "stars" && (e.key === "Enter" || e.key === " ")) return;
     if (!g) return;
-    if (e.key === "Escape") { go(null); return; }
+    if (e.key === "Escape") { goBack(); return; }
     if (e.key === "Enter" && g.impl.over()) { e.preventDefault(); g.impl.next(); return; }
     if (e.target.closest && e.target.closest(".levels") && (e.key === "Enter" || e.key === " ")) return;
     if (g.impl.key(e)) e.preventDefault();
   });
-  window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if ((GAMES[id] ? id : null) !== S.current) show(id); });
+  window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if ((screenOf(id) ? id : null) !== S.current) show(id); });
 
   function start(saved) {
     Speech.init();
