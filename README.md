@@ -17,6 +17,16 @@ python3 -m http.server 8000
 # abra http://localhost:8000
 ```
 
+## Testes
+
+Os testes jogam todos os jogos, nos três níveis. Rodam sozinhos no GitHub a cada mudança. No computador (precisa do Node 22 ou mais novo):
+
+```sh
+cd testes
+npm install
+npm test
+```
+
 ## Publicar na Vercel
 
 O site é estático e não precisa de build.
@@ -35,3 +45,4 @@ O site é estático e não precisa de build.
 | `icons/` | Ícones do app (os `.svg` são a fonte; os `.png` são gerados a partir deles) |
 | `vercel.json` | Cabeçalhos de cache e segurança na Vercel |
 | `CLAUDE.md` | Guia do código e das convenções do projeto |
+| `testes/` | Testes automáticos (não vão para o site) |

@@ -30,4 +30,10 @@ Jogos educativos em português (pt-BR) para crianças em alfabetização. Fica e
 - Ícones: edite `icons/icon.svg` / `icons/icon-maskable.svg` e gere os PNGs com `magick -background none -density 300 icons/icon.svg -resize 512x512 icons/icon-512.png` (e o mesmo para 192, maskable 512 e apple-touch 180).
 
 ## Testes
-Não há suíte de testes no repositório. Para conferir a lógica sem navegador, carregue o `index.html` no jsdom (Node) e simule cliques e teclas.
+Ficam em `testes/` (Node + jsdom) e não fazem parte do site (`.vercelignore`). Para rodar: `cd testes && npm install && npm test`. O GitHub também roda em cada pull request e em cada push na `main` (`.github/workflows/testes.yml`).
+
+- `todo-jogo.js`: o que vale para todo jogo de `GAMES`, nos três níveis (abrir, toques e teclas à toa, ganhar no toque e no teclado, perder, estrela, próxima rodada). Jogo novo entra sozinho.
+- `jogadores.js`: ensina os testes a jogar. **Todo jogo novo precisa de uma entrada aqui** (o começo do arquivo explica); sem ela, o teste do jogo falha e avisa.
+- `site.test.js`: menu, voltar, álbum, progresso da Aventura, regras das listas de palavras, cores nos 3 blocos e arquivos do `sw.js`.
+- `caderninho.js`: abre o `index.html` com relógio, som e voz de mentira. O sorteio é sempre o mesmo; `SEMENTE=123 npm test` muda.
+- O jsdom não desenha a tela: tamanho, cores e se cabe no celular ainda precisam ser conferidos no navegador.
