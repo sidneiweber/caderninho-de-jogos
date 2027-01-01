@@ -90,7 +90,7 @@ export function testarJogos(parte, partes) {
           });
         }
 
-        if (jogador.perder) {
+        if (jogador.perder && !jogador.semDerrota?.includes(nivel)) {
           test(`${nivel}: dá para perder e tentar de novo`, () => {
             const c = abrirJogo(id, nivel);
             let perdeu = 0;

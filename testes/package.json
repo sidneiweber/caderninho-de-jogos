@@ -1,6 +1,7 @@
 {
   "name": "testes-do-caderninho",
   "private": true,
+  "type": "module",
   "description": "Testes automáticos do Caderninho de Jogos (o site não usa nada daqui)",
   "scripts": {
     "test": "node --test"
