@@ -206,14 +206,10 @@
   /* Menu */
   .intro { margin: 0; color: var(--ink-soft); font-size: 1.1rem; }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
-  .themes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-  .themes button {
-    border: 0; border-radius: 999px; min-height: 46px; padding: 11px 16px 10px; cursor: pointer; white-space: nowrap;
-    background: var(--paper); color: var(--ink); box-shadow: var(--shadow); font: 600 1.05rem/1 var(--f-display);
-  }
-  .themes button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: var(--puff); }
-  .theme { margin-bottom: 28px; }
-  .theme > h2 { margin: 0 0 12px; font: 700 1.5rem/1.2 var(--f-display); }
+  /* tela inicial: um cartão para cada assunto, dois por linha no celular */
+  .cards.subjects { grid-template-columns: repeat(auto-fit, minmax(min(200px, 44%), 1fr)); gap: 14px; }
+  .subjects .card-art { font-size: 3.6rem; letter-spacing: 0; }
+  @media (max-width: 760px) { .subjects .card h2 { font-size: 1.2rem; } .subjects .card p { font-size: .9rem; } }
   .card {
     --c: var(--accent); --c-ink: var(--accent-ink);
     text-align: left; font: inherit; color: var(--ink); cursor: pointer;
@@ -235,7 +231,7 @@
   .card-art .mini-tiles span:nth-child(2) { transform: rotate(-8deg) translateY(-4px); }
   .card-art .mini-tiles span:nth-child(4) { transform: rotate(6deg); }
   .card-art svg { width: 42px; height: 42px; vertical-align: -6px; margin-right: 8px; }
-  .card h3 { font: 700 1.45rem/1.1 var(--f-display); margin: 0; padding-inline: 6px; }
+  .card h2 { font: 700 1.45rem/1.1 var(--f-display); margin: 0; padding-inline: 6px; }
   .card p { margin: 0; color: var(--ink-soft); font-size: .98rem; padding-inline: 6px; }
   .card .card-stars { font: 600 .95rem/1 var(--f-display); color: var(--ink-soft); padding: 6px 6px 0; font-variant-numeric: tabular-nums; }
   .card .card-stars b { color: var(--star); font-size: 1.1rem; }
@@ -3590,8 +3586,13 @@
   });
 
   /* ===================== Menu e navegação ===================== */
-  // os temas do menu, na ordem em que aparecem; cada jogo diz o seu em GAMES
-  const TEMAS = { aventura: ["🗺️", "Aventura"], portugues: ["✏️", "Português"], matematica: ["🔢", "Matemática"], logica: ["🧩", "Lógica"] };
+  // os assuntos da tela inicial, na ordem em que aparecem; cada jogo diz o seu em GAMES (tema)
+  const TEMAS = {
+    aventura: { icon: "🗺️", name: "Aventura", color: "--c-rpg", desc: "Vença monstros com as palavras." },
+    portugues: { icon: "✏️", name: "Português", color: "--c-silaba", desc: "Letras, sílabas, palavras e histórias." },
+    matematica: { icon: "🔢", name: "Matemática", color: "--c-contas", desc: "Contas, dinheiro e horas." },
+    logica: { icon: "🧩", name: "Lógica", color: "--c-memoria", desc: "Para pensar, lembrar e procurar." },
+  };
   const GAMES = {
     ...(rpg && { rpg: { name: "Aventura das Palavras", impl: rpg, tema: "aventura", color: "--c-rpg",
       desc: "Um RPG: salve a floresta, o mar e o castelo acertando letras, sílabas e palavras.",
@@ -3651,6 +3652,12 @@
   };
   // telas que têm cabeçalho de jogo, mas não têm nível nem acertos
   const EXTRAS = { album: { name: "Álbum de figurinhas", impl: album, color: "--accent" } };
+  for (const [tema, t] of Object.entries(TEMAS)) {
+    EXTRAS[tema] = { name: t.name, color: t.color, impl: { mount: (root) => renderTheme(root, tema), next: () => {}, key: () => false, over: () => false } };
+  }
+  const gamesOf = (tema) => Object.keys(GAMES).filter((id) => GAMES[id].tema === tema);
+  // para onde o botão de voltar leva: do jogo para o assunto dele (se tiver mais de um jogo) e do assunto para o início
+  const parentOf = (id) => (GAMES[id] && gamesOf(GAMES[id].tema).length > 1 ? GAMES[id].tema : null);
   const screenOf = (id) => (Object.hasOwn(GAMES, id) ? GAMES[id] : Object.hasOwn(EXTRAS, id) ? EXTRAS[id] : null);
 
   const nAcertos = (n) => `${n} ${n === 1 ? "acerto" : "acertos"}`;
@@ -3688,7 +3695,7 @@
     $("top").style.cssText = g ? `--c: var(${g.color}); --c-ink: var(${g.color}-ink)` : "";
     $("top").innerHTML = g
       ? `<div class="brand">
-          <button type="button" class="icon-btn" id="back" aria-label="Voltar para os jogos" title="Voltar para os jogos">${ICON.back}</button>
+          <button type="button" class="icon-btn" id="back" aria-label="Voltar" title="Voltar">${ICON.back}</button>
           <h1>${g.name}</h1>
           ${plain ? "" : starsHTML(S.stars[id] || 0, false)}
         </div>
@@ -3716,7 +3723,7 @@
       renderHeader();
     };
     if (g) {
-      $("back").onclick = () => go(null);
+      $("back").onclick = goBack;
       $("top").querySelectorAll(".levels button").forEach((b) => (b.onclick = () => {
         S.levels[id] = b.dataset.level;
         store.set("levels", S.levels);
@@ -3726,35 +3733,34 @@
     }
   }
 
+  const cardHTML = (id, c, art, desc, foot) => `
+    <button type="button" class="card" id="card-${id}" data-go="${id}" style="--c: var(${c.color}); --c-ink: var(${c.color}-ink)">
+      <span class="card-art" aria-hidden="true">${art}</span>
+      <h2>${c.name}</h2>
+      <p>${desc}</p>
+      <span class="card-stars">${foot}</span>
+    </button>`;
+  const bindCards = (root) => root.querySelectorAll("[data-go]").forEach((c) => (c.onclick = () => go(c.dataset.go)));
+
+  // tela inicial: os assuntos
   function renderMenu(root) {
-    root.innerHTML = `<p class="intro">Escolha um jogo. Todos têm os níveis Fácil, Médio e Difícil.</p>
-      <button type="button" class="album-btn" id="album-btn"><span aria-hidden="true">📒</span><span><b>Álbum de figurinhas</b>${album.count()} figurinhas</span>${
+    root.innerHTML = `<p class="intro">O que vamos jogar hoje?</p>
+      <button type="button" class="album-btn" data-go="album"><span aria-hidden="true">📒</span><span><b>Álbum de figurinhas</b>${album.count()} figurinhas</span>${
         album.news() ? `<span class="tag">${album.news()} ${album.news() === 1 ? "nova" : "novas"}!</span>` : ""}</button>
-      <div class="themes" role="group" aria-label="Temas">
-        ${[["todos", "⭐", "Todos"], ...Object.entries(TEMAS).map(([k, [icon, name]]) => [k, icon, name])].map(([k, icon, name]) =>
-          `<button type="button" data-tema="${k}"><span aria-hidden="true">${icon}</span> ${name}</button>`).join("")}
-      </div>
-      ${Object.entries(TEMAS).map(([tema, [icon, name]]) => `<section class="theme" data-theme-of="${tema}">
-        <h2><span aria-hidden="true">${icon}</span> ${name}</h2>
-        <div class="cards">${Object.entries(GAMES).filter(([, g]) => g.tema === tema).map(([id, g]) => `
-          <button type="button" class="card" id="card-${id}" data-game="${id}" style="--c: var(${g.color}); --c-ink: var(${g.color}-ink)">
-            <span class="card-art" aria-hidden="true">${g.art}</span>
-            <h3>${g.name}</h3>
-            <p>${g.desc}</p>
-            <span class="card-stars"><b>★</b> ${S.stars[id] || 0} ${(S.stars[id] || 0) === 1 ? "acerto" : "acertos"} · ${LEVEL_NAME[levelOf(id)]}</span>
-          </button>`).join("")}
-        </div>
-      </section>`).join("")}`;
-    // mostra só o tema escolhido, e lembra dele quando a criança volta ao menu
-    const filter = (tema) => {
-      root.querySelectorAll("[data-tema]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.tema === tema));
-      root.querySelectorAll(".theme").forEach((el) => (el.hidden = tema !== "todos" && el.dataset.themeOf !== tema));
-    };
-    const saved = store.get("tema", "todos");
-    filter(Object.hasOwn(TEMAS, saved) ? saved : "todos");
-    root.querySelectorAll("[data-tema]").forEach((b) => (b.onclick = () => { store.set("tema", b.dataset.tema); filter(b.dataset.tema); }));
-    $("album-btn").onclick = () => go("album");
-    root.querySelectorAll(".card").forEach((c) => (c.onclick = () => go(c.dataset.game)));
+      <div class="cards subjects">${Object.entries(TEMAS).map(([tema, t]) => {
+        const ids = gamesOf(tema), n = ids.reduce((sum, id) => sum + (S.stars[id] || 0), 0);
+        // assunto com um jogo só abre o jogo direto
+        return ids.length ? cardHTML(ids.length > 1 ? tema : ids[0], t, t.icon, t.desc, `${ids.length} ${ids.length === 1 ? "jogo" : "jogos"} · <b>★</b> ${n}`) : "";
+      }).join("")}
+      </div>`;
+    bindCards(root);
+  }
+
+  // os jogos de um assunto
+  function renderTheme(root, tema) {
+    root.innerHTML = `<div class="cards">${gamesOf(tema).map((id) =>
+      cardHTML(id, GAMES[id], GAMES[id].art, GAMES[id].desc, `<b>★</b> ${nAcertos(S.stars[id] || 0)} · ${LEVEL_NAME[levelOf(id)]}`)).join("")}</div>`;
+    bindCards(root);
   }
 
   function show(id) {
@@ -3769,9 +3775,18 @@
     window.scrollTo({ top: 0 });
   }
 
+  const urlOf = (id) => (id ? "#" + id : location.pathname + location.search);
+  // cada tela aberta entra no histórico, para o botão de voltar do celular funcionar
   function go(id) {
     show(id);
-    try { history.replaceState(null, "", id ? "#" + id : location.pathname + location.search); } catch {}
+    try { history.pushState({ inside: true }, "", urlOf(id)); } catch {}
+  }
+  function goBack() {
+    const inside = history.state && history.state.inside, up = parentOf(S.current);
+    show(up);
+    // quem entrou direto pelo endereço do jogo não tem tela anterior para voltar
+    if (inside) history.back();
+    else try { history.replaceState(null, "", urlOf(up)); } catch {}
   }
 
   document.addEventListener("keydown", (e) => {
@@ -3780,7 +3795,7 @@
     const g = screenOf(S.current);
     if (g && e.target.id === "stars" && (e.key === "Enter" || e.key === " ")) return;
     if (!g) return;
-    if (e.key === "Escape") { go(null); return; }
+    if (e.key === "Escape") { goBack(); return; }
     if (e.key === "Enter" && g.impl.over()) { e.preventDefault(); g.impl.next(); return; }
     if (e.target.closest && e.target.closest(".levels") && (e.key === "Enter" || e.key === " ")) return;
     if (g.impl.key(e)) e.preventDefault();
