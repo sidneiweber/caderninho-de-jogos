@@ -66,6 +66,12 @@
     --c-falta: #4C7720; --c-falta-ink: #FFFDF7;
     --c-formas: #B8447A; --c-formas-ink: #FFFDF7;
     --c-vezes: #85641A; --c-vezes-ink: #FFFDF7;
+    --c-casinha: #3F7F3A; --c-casinha-ink: #FFFDF7;
+    --c-padrao: #A04FC0; --c-padrao-ink: #FFFDF7;
+    --c-vagoes: #A65A2E; --c-vagoes-ink: #FFFDF7;
+    --c-espelho: #2678B0; --c-espelho-ink: #FFFDF7;
+    --c-luzes: #3D4A8F; --c-luzes-ink: #FFFDF7;
+    --c-sudoku: #0F7F74; --c-sudoku-ink: #FFFDF7;
     --shadow: 0 0 0 2px var(--edge);
     --puff: inset 0 -6px 0 rgba(0,0,0,.14);   /* volume de massinha */
 
@@ -92,6 +98,9 @@
       --c-numero: #F0A08E; --c-numero-ink: #1E2A4A; --c-maior: #C0A5F2; --c-maior-ink: #1E2A4A;
       --c-falta: #A9CF7C; --c-falta-ink: #1E2A4A; --c-formas: #F09DC0; --c-formas-ink: #1E2A4A;
       --c-vezes: #DDBF72; --c-vezes-ink: #1E2A4A;
+      --c-casinha: #9BD394; --c-casinha-ink: #1E2A4A; --c-padrao: #D9A6EE; --c-padrao-ink: #1E2A4A;
+      --c-vagoes: #E8AE88; --c-vagoes-ink: #1E2A4A; --c-espelho: #86C6F0; --c-espelho-ink: #1E2A4A;
+      --c-luzes: #A3B0EE; --c-luzes-ink: #1E2A4A; --c-sudoku: #6AD3C6; --c-sudoku-ink: #1E2A4A;
       --shadow: 0 0 0 2px var(--edge);
       color-scheme: dark;
     }
@@ -115,6 +124,9 @@
     --c-numero: #F0A08E; --c-numero-ink: #1E2A4A; --c-maior: #C0A5F2; --c-maior-ink: #1E2A4A;
     --c-falta: #A9CF7C; --c-falta-ink: #1E2A4A; --c-formas: #F09DC0; --c-formas-ink: #1E2A4A;
     --c-vezes: #DDBF72; --c-vezes-ink: #1E2A4A;
+    --c-casinha: #9BD394; --c-casinha-ink: #1E2A4A; --c-padrao: #D9A6EE; --c-padrao-ink: #1E2A4A;
+    --c-vagoes: #E8AE88; --c-vagoes-ink: #1E2A4A; --c-espelho: #86C6F0; --c-espelho-ink: #1E2A4A;
+    --c-luzes: #A3B0EE; --c-luzes-ink: #1E2A4A; --c-sudoku: #6AD3C6; --c-sudoku-ink: #1E2A4A;
     --shadow: 0 0 0 2px var(--edge);
     color-scheme: dark;
   }
@@ -247,6 +259,15 @@
   .card .card-stars { font: 600 .95rem/1 var(--f-display); color: var(--ink-soft); padding: 6px 6px 0; font-variant-numeric: tabular-nums; }
   .card .card-stars b { color: var(--star); font-size: 1.1rem; }
 
+  .card-art .mini-mirror { display: grid; grid-template-columns: repeat(8, 16px); gap: 3px; }
+  .card-art .mini-mirror i { height: 16px; border-radius: 4px; background: rgba(255,255,255,.18); }
+  .card-art .mini-mirror .a { background: #FFFDF7; }
+  .card-art .mini-mirror .b { background: none; box-shadow: inset 0 0 0 2px #FFFDF7; }
+  .card-art .mini-lights { display: grid; grid-template-columns: repeat(4, 30px); gap: 8px; }
+  .card-art .mini-lights i { height: 30px; border-radius: 8px; background: #141C33; }
+  .card-art .mini-lights i.on { background: var(--star); }
+  .card-art .mini-sudoku { display: grid; grid-template-columns: repeat(4, 36px); gap: 4px; }
+  .card-art .mini-sudoku span { height: 36px; display: grid; place-items: center; border-radius: 8px; font-size: 1.4rem; letter-spacing: 0; background: #FFFDF7; }
   .card-art .mini-shapes { display: flex; gap: 12px; }
   .card-art .mini-shapes svg { margin: 0; fill: currentColor; }
 
@@ -747,6 +768,97 @@
   .dots div { display: flex; gap: 5px; }
   .dots i { width: 16px; height: 16px; border-radius: 50%; background: var(--c-vezes); }
   .dots div:nth-child(5n) { margin-bottom: 6px; }
+
+  .msg.tip { color: var(--ink); }
+  .tile.pic { font-size: 2rem; padding: 0 10px; }
+
+  /* Leve o bichinho até a casa */
+  .garden {
+    position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); width: min(100%, 320px); margin-inline: auto;
+    border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 4px var(--c-casinha); container-type: inline-size;
+  }
+  .plot, .pet { aspect-ratio: 1; display: grid; place-items: center; font-size: calc(100cqw / var(--n) * .62); line-height: 1; }
+  .plot { background: color-mix(in srgb, var(--c-casinha) 22%, var(--paper)); }
+  .plot.alt { background: color-mix(in srgb, var(--c-casinha) 32%, var(--paper)); }
+  .plot.trail { font-size: calc(100cqw / var(--n) * .34); }
+  .pet { position: absolute; top: 0; left: 0; width: calc(100% / var(--n)); transition: transform .35s ease-in-out; }
+  .pet span { font-size: calc(100cqw / var(--n) * .66); }
+  .steps { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; min-height: 60px; padding: 8px; border: 3px dashed var(--key-edge); border-radius: 16px; background: var(--paper); }
+  .step { width: 40px; height: 40px; padding: 8px; border: 0; border-radius: 12px; cursor: pointer; background: var(--c-casinha); color: var(--c-casinha-ink); box-shadow: inset 0 -4px 0 rgba(0,0,0,.14); }
+  .step svg, .pad svg { display: block; width: 100%; height: 100%; stroke-width: 3; }
+  .step.now { background: var(--star); color: #1E2A4A; }
+  .step.sel { outline: 4px solid var(--accent); outline-offset: 1px; }
+  .pad-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 24px; }
+  .pad { display: grid; grid-template-columns: repeat(3, 54px); gap: 8px; }
+  .pad .key { height: 54px; padding: 12px; }
+  .pad .ArrowUp { grid-column: 2; }
+  .pad .ArrowLeft { grid-column: 1; }
+  .pad-side { display: flex; flex-direction: column; gap: 10px; }
+  .pad-side .btn { justify-content: center; padding-inline: 18px; }
+  @media (max-width: 760px) { .garden { width: min(100%, 290px); } .pad { grid-template-columns: repeat(3, 44px); gap: 6px; } .pad .key { height: 50px; padding: 10px; } .pad-row { flex-wrap: nowrap; gap: 12px; } .pad-side .btn { min-height: 48px; font-size: 1.1rem; padding: 12px 10px; } }
+
+  /* Complete o padrão */
+  .pattern { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 66px)); justify-content: center; gap: clamp(3px, 1vw, 8px); width: 100%; container-type: inline-size; }
+  .pattern span {
+    aspect-ratio: 1; display: grid; place-items: center; border-radius: 22%; background: var(--paper); box-shadow: inset 0 0 0 2px var(--key-edge);
+    font-size: min(40px, calc(100cqw / var(--n) * .6)); line-height: 1;
+  }
+  .pattern svg { width: 72%; height: 72%; }
+  .pattern .blank { border: 3px dashed var(--accent); box-shadow: none; color: var(--accent); font-family: var(--f-display); font-weight: 700; }
+  .opt.fig { min-width: 92px; padding: 16px 14px 18px; }
+  .opt.fig.bad { opacity: .45; }
+  .fig-pic { display: grid; place-items: center; height: 56px; font-size: 3rem; line-height: 1; }
+  .fig-pic svg { width: 54px; height: 54px; }
+
+  /* Trem da memória */
+  .cargo .wagon { width: 62px; height: 62px; padding: 0; font-size: 2.2rem; color: var(--ink); cursor: pointer; }
+  .cargo .wagon[disabled] { cursor: default; }
+  .cargo .wagon.full { background: color-mix(in srgb, var(--c-vagoes) 45%, var(--paper)); box-shadow: inset 0 0 0 4px var(--c-vagoes); }
+  .cargo .wagon.ok { background: var(--good-bg); box-shadow: inset 0 0 0 4px var(--good); }
+  @media (max-width: 760px) { .cargo { column-gap: 6px; } .cargo .engine { font-size: 3rem; } .cargo .wagon { width: 54px; height: 54px; min-width: 0; font-size: 2rem; } }
+  .look-bar { height: 12px; width: min(100%, 320px); margin-inline: auto; border-radius: 6px; overflow: hidden; background: var(--key-off); }
+  .look-bar i { display: block; height: 100%; background: var(--c-vagoes); transform-origin: left; animation: lookbar linear forwards; }
+  @keyframes lookbar { to { transform: scaleX(0); } }
+
+  /* Espelho */
+  .mirror { display: flex; justify-content: center; gap: 6px; }
+  .mirror.down { flex-direction: column; align-items: center; }
+  .px-half { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 3px; flex: 1 1 0; max-width: calc(var(--cols) * 52px); }
+  .mirror.down .px-half { flex: none; width: min(100%, calc(var(--cols) * 46px)); }
+  .mirror-line { flex: none; align-self: stretch; width: 8px; border-radius: 4px; background: var(--c-espelho); }
+  .mirror.down .mirror-line { width: min(100%, calc(var(--cols) * 46px)); height: 8px; align-self: center; }
+  .px { --px: var(--paper); aspect-ratio: 1; padding: 0; border: 0; border-radius: 18%; background: var(--px); box-shadow: inset 0 0 0 2px rgba(110, 125, 160, .35); }
+  button.px { cursor: pointer; touch-action: manipulation; }
+  button.px:not([style*="--px"]) { background: color-mix(in srgb, var(--c-espelho) 14%, var(--paper)); }
+  .px.wrong { box-shadow: inset 0 0 0 3px var(--ink); animation: shake .4s; background-image: linear-gradient(45deg, transparent 44%, var(--ink) 44% 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, var(--ink) 44% 56%, transparent 56%); }
+  .px.glow { box-shadow: inset 0 0 0 5px var(--accent); }
+  .ink-btn { position: relative; width: 58px; height: 52px; border: 0; border-radius: 16px; cursor: pointer; background: var(--px); box-shadow: var(--puff); }
+  .ink-btn .num { position: absolute; top: -8px; left: -8px; width: 22px; height: 22px; border-radius: 50%; font: 700 .75rem/22px var(--f-display); text-align: center; background: var(--ink); color: var(--paper); }
+  .ink-btn[aria-pressed="true"] { outline: 4px solid var(--ink); outline-offset: 3px; }
+  #inks { gap: 18px; }
+
+  /* Apague as luzes: o prédio é escuro nos dois temas */
+  .tower {
+    display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 10px; width: min(100%, calc(var(--n) * 84px)); margin-inline: auto; padding: 14px;
+    border-radius: 22px 22px 8px 8px; background: #2B3563; box-shadow: 0 0 0 3px #4A568C;
+  }
+  .window { aspect-ratio: 1; padding: 0; border: 0; border-radius: 12px; cursor: pointer; background: #141C33; box-shadow: inset 0 0 0 3px #4A568C; font-size: 1.7rem; line-height: 1; touch-action: manipulation; transition: background .15s; }
+  .window.on { background: #FFC53D; box-shadow: inset 0 0 0 3px #FFE39A, 0 0 14px rgba(255, 197, 61, .6); }
+  .window.glow { outline: 5px solid #FF8F5A; outline-offset: 1px; }
+
+  /* Sudoku de figuras */
+  .sudoku {
+    display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); width: min(100%, calc(var(--n) * 72px)); margin-inline: auto;
+    border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 4px var(--c-sudoku); container-type: inline-size;
+  }
+  .sq { aspect-ratio: 1; padding: 0; border: 0; border-top: 1px solid var(--key-edge); border-left: 1px solid var(--key-edge); cursor: pointer; background: var(--paper); font-size: calc(100cqw / var(--n) * .6); line-height: 1; color: var(--ink); }
+  .sq.top { border-top: 4px solid var(--c-sudoku); }
+  .sq.left { border-left: 4px solid var(--c-sudoku); }
+  .sq.given { background: var(--key-off); cursor: default; }
+  .sq.near { background: color-mix(in srgb, var(--c-sudoku) 14%, var(--paper)); }
+  .sq.near.given { background: color-mix(in srgb, var(--c-sudoku) 20%, var(--key-off)); }
+  .sq.sel { box-shadow: inset 0 0 0 4px var(--accent); }
+  .sq.clash { background: var(--bad-bg); box-shadow: inset 0 0 0 4px var(--bad); }
 
   /* Álbum de figurinhas */
   .album-btn {
@@ -3790,12 +3902,13 @@
   //   ask = pergunta; show = desenho ou conta; label = o desenho em palavras (leitor de tela);
   //   opts = [{ v, html, label?, key? }]; right = o v da resposta certa; cls = classe das opções;
   //   hint = dica; more = desenho da dica; done = frase do fim
-  function escolha(id, gen) {
+  // paper = tipo da folha (quadriculada na Matemática)
+  function escolha(id, gen, paper = "squares") {
     let st = null;
     const signature = (q) => [q.ask, q.show, q.right].join("|");
 
     function mount(root) {
-      root.innerHTML = `<div class="sheet one squares">
+      root.innerHTML = `<div class="sheet one ${paper}">
         <p class="prompt-text center-text" id="ask-math"></p>
         <div class="math-show" id="show"></div>
         <div class="options" id="options"></div>
@@ -4042,7 +4155,718 @@
     };
   });
 
-  /* ===================== Jogo 23: Aventura das Palavras (RPG, em rpg.js) ===================== */
+  /* ===================== Jogos 23 a 28: Lógica ===================== */
+  // figuras com nome, usadas nos jogos de lógica (animais, frutas e coisas)
+  const FIGS = [
+    "🐶 cachorro|🐱 gato|🐰 coelho|🐸 sapo|🐷 porco|🐮 vaca|🐵 macaco|🐻 urso|🦁 leão|🐔 galinha",
+    "🍎 maçã|🍌 banana|🍇 uva|🍓 morango|🍉 melancia|🍍 abacaxi|🍊 laranja|🍐 pera|🍒 cereja|🥕 cenoura",
+    "⚽ bola|🎈 balão|🚗 carro|⭐ estrela|🌙 lua|🌸 flor|🔑 chave|🎁 presente|👑 coroa|🔔 sino",
+  ].map((group) => group.split("|").map((t) => { const at = t.indexOf(" "); return { pic: t.slice(0, at), name: t.slice(at + 1) }; }));
+
+  // recado embaixo do jogo; tip = é uma dica, e não um erro
+  const tell = (text, tip = false) => { $("msg").textContent = text; $("msg").classList.toggle("tip", tip); };
+
+  const DIRS = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+  // as setas do teclado andam pelas casas de uma grade de botões; Enter e Espaço apertam a casa em foco, como em qualquer botão
+  function walkGrid(e, cells, cols) {
+    const d = DIRS[e.key];
+    if (!d) return false;
+    const at = cells.indexOf(document.activeElement);
+    const r = Math.floor(at / cols) + d[0], c = (at % cols) + d[1];
+    if (at < 0) cells[0].focus();
+    else if (r >= 0 && c >= 0 && c < cols && cells[r * cols + c]) cells[r * cols + c].focus();
+    return true;
+  }
+
+  /* ---------- Leve o bichinho até a casa ---------- */
+  const casinha = (() => {
+    // steps = de quantos a quantos passos tem o menor caminho; food = precisa pegar a comida antes
+    const CFG = {
+      facil: { n: 4, trees: 3, steps: [3, 5] },
+      medio: { n: 5, trees: 7, steps: [5, 9] },
+      dificil: { n: 6, trees: 10, steps: [9, 14], food: true },
+    };
+    const MAX = 24; // setas que cabem no caminho
+    const PETS = [["🐶", "o cachorro", "🦴", "o osso"], ["🐰", "o coelho", "🥕", "a cenoura"], ["🐱", "o gato", "🐟", "o peixe"],
+      ["🐵", "o macaco", "🍌", "a banana"], ["🐭", "o rato", "🧀", "o queijo"], ["🐻", "o urso", "🍯", "o mel"]];
+    const ARROWS = {
+      ArrowUp: ["para cima", svg('<path d="M12 20V4M5 11l7-7 7 7"/>')], ArrowLeft: ["para a esquerda", svg('<path d="M20 12H4M11 5l-7 7 7 7"/>')],
+      ArrowDown: ["para baixo", svg('<path d="M12 4v16M5 13l7 7 7-7"/>')], ArrowRight: ["para a direita", svg('<path d="M4 12h16M13 5l7 7-7 7"/>')],
+    };
+    let st = null, timer = null;
+
+    // casa vizinha na direção da seta, ou -1 se sair do gramado
+    function walk(at, dir, n) {
+      const r = Math.floor(at / n) + DIRS[dir][0], c = (at % n) + DIRS[dir][1];
+      return r < 0 || c < 0 || r >= n || c >= n ? -1 : r * n + c;
+    }
+    // menor caminho entre duas casas (lista de casas, sem a primeira), ou null
+    function route(n, trees, from, to) {
+      const prev = new Map([[from, null]]), queue = [from];
+      for (const at of queue) {
+        if (at === to) { const out = []; for (let x = to; x !== from; x = prev.get(x)) out.unshift(x); return out; }
+        for (const dir of Object.keys(DIRS)) {
+          const x = walk(at, dir, n);
+          if (x >= 0 && !trees.has(x) && !prev.has(x)) { prev.set(x, at); queue.push(x); }
+        }
+      }
+      return null;
+    }
+    function garden(cfg) {
+      for (;;) {
+        const spots = shuffle([...Array(cfg.n * cfg.n).keys()]);
+        const start = spots.pop(), home = spots.pop(), food = cfg.food ? spots.pop() : -1, trees = new Set(spots.slice(0, cfg.trees));
+        const a = cfg.food ? route(cfg.n, trees, start, food) : [], b = route(cfg.n, trees, cfg.food ? food : start, home);
+        if (!a || !b) continue;
+        const path = [...a, ...b];
+        if (path.length >= cfg.steps[0] && path.length <= cfg.steps[1]) return { start, home, food, trees, path };
+      }
+    }
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet one">
+        <p class="prompt-text center-text" id="goal"></p>
+        <div class="garden" id="garden"></div>
+        <div class="steps" id="steps" role="group" aria-label="Caminho"></div>
+        <p class="msg" id="msg" aria-live="polite"></p>
+        <div class="pad-row">
+          <div class="pad">${Object.entries(ARROWS).map(([k, [name, icon]]) => `<button type="button" class="key ${k}" data-dir="${k}" aria-label="Seta ${name}">${icon}</button>`).join("")}</div>
+          <div class="pad-side">
+            <button type="button" class="btn big" id="run">Vai!</button>
+            <button type="button" class="btn ghost" id="erase">Apagar</button>
+          </div>
+        </div>
+        <div class="hint-row center">${hintBtnHTML()}${hintHTML()}</div>
+        <p class="kb-note">Para trocar uma seta do caminho, toque nela e depois na seta nova. No teclado, use as setas e <kbd>Enter</kbd>.</p>
+        ${resultHTML()}
+      </div>`;
+      root.querySelectorAll("[data-dir]").forEach((b) => (b.onclick = () => add(b.dataset.dir)));
+      $("steps").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-step]");
+        if (!b || st.busy || st.over) return;
+        st.sel = st.sel === +b.dataset.step ? -1 : +b.dataset.step;
+        render();
+      });
+      $("run").onclick = run;
+      $("erase").onclick = erase;
+      $("hint-btn").onclick = () => {
+        st.hint = true;
+        showHint("👣", `Siga as pegadas. Dá para chegar com ${st.path.length} setas.`);
+        drawGarden();
+      };
+      $("next-btn").onclick = next;
+      next();
+    }
+
+    function next() {
+      clearTimeout(timer);
+      const cfg = CFG[levelOf("casinha")], pet = pick(PETS);
+      st = { ...garden(cfg), n: cfg.n, pet, prog: [], sel: -1, now: -1, at: 0, has: false, busy: false, over: false, hint: false };
+      st.at = st.start;
+      hideResult(); resetHint();
+      $("goal").textContent = cfg.food ? `Pegue ${pet[3]} e leve ${pet[1]} até a casa.` : `Leve ${pet[1]} até a casa.`;
+      tell("");
+      drawGarden();
+      render();
+    }
+
+    function add(dir) {
+      if (st.busy || st.over) return;
+      if (st.sel >= 0) { st.prog[st.sel] = dir; st.sel = -1; }
+      else if (st.prog.length < MAX) st.prog.push(dir);
+      else { bump($("steps")); return; }
+      tell("");
+      render();
+    }
+    function erase() {
+      if (st.busy || st.over || !st.prog.length) return;
+      st.prog.splice(st.sel >= 0 ? st.sel : st.prog.length - 1, 1);
+      st.sel = -1;
+      tell("");
+      render();
+    }
+
+    function run() {
+      if (st.busy || st.over) return;
+      if (!st.prog.length) { tell("Ponha as setas do caminho primeiro."); bump($("steps")); return; }
+      st.busy = true; st.sel = -1;
+      tell("");
+      step(0);
+    }
+    function step(i) {
+      st.now = i;
+      if (i === st.prog.length) return stopped();
+      const to = walk(st.at, st.prog[i], st.n);
+      if (to < 0 || st.trees.has(to)) return back(to < 0 ? "Opa, ali acaba o gramado! Troque a seta marcada." : "Opa, tem uma árvore ali! Troque a seta marcada.", i);
+      st.at = to;
+      if (to === st.food && !st.has) { st.has = true; SFX.good(); drawGarden(); }
+      render();
+      if (to === st.home && (st.has || st.food < 0)) return finish();
+      timer = setTimeout(() => step(i + 1), 450);
+    }
+    function stopped() {
+      back(st.food < 0 || st.has ? "O caminho parou antes da casa. Ponha mais setas." : `Falta pegar ${st.pet[3]} antes de ir para casa.`, -1);
+    }
+    // não deu certo: o bichinho volta para o começo e o caminho fica, para a criança consertar
+    function back(text, bad) {
+      tell(text);
+      SFX.bad();
+      render();
+      bump($("pet-pic"));
+      timer = setTimeout(() => {
+        st.at = st.start; st.has = false; st.busy = false; st.now = -1; st.sel = bad;
+        drawGarden();
+        render();
+      }, 900);
+    }
+    function finish() {
+      st.over = true; st.busy = false;
+      render();
+      addStar("casinha");
+      const n = st.now + 1;
+      showResult(true, pick(CHEERS), `O bichinho chegou em casa com ${n} setas.` + (n === st.path.length ? " É o menor caminho!" : ""));
+    }
+
+    function drawGarden() {
+      const what = (i) => i === st.home ? ["🏠", "casa"] : i === st.food && !st.has ? [st.pet[2], "comida"] : st.trees.has(i) ? ["🌳", "árvore"]
+        : st.hint && st.path.includes(i) ? ["👣", "pegadas"] : ["", i === st.start ? "começo" : "grama"];
+      $("garden").style.setProperty("--n", st.n);
+      $("garden").innerHTML = Array.from({ length: st.n * st.n }, (_, i) => {
+        const [pic, name] = what(i);
+        return `<span class="plot${(Math.floor(i / st.n) + i % st.n) % 2 ? " alt" : ""}${name === "pegadas" ? " trail" : ""}" role="img" aria-label="${name}">${pic}</span>`;
+      }).join("") + `<span class="pet" id="pet" aria-hidden="true"><span id="pet-pic">${st.pet[0]}</span></span>`;
+      placePet();
+    }
+    const placePet = () => { $("pet").style.transform = `translate(${(st.at % st.n) * 100}%, ${Math.floor(st.at / st.n) * 100}%)`; };
+
+    function render() {
+      placePet();
+      $("steps").innerHTML = st.prog.map((d, i) =>
+        `<button type="button" class="step${i === st.sel ? " sel" : ""}${i === st.now ? " now" : ""}" data-step="${i}" aria-label="Seta ${i + 1}: ${ARROWS[d][0]}" aria-pressed="${i === st.sel}">${ARROWS[d][1]}</button>`).join("")
+        || '<span class="empty">O caminho aparece aqui.</span>';
+      $("run").disabled = $("erase").disabled = st.busy || st.over;
+    }
+
+    function key(e) {
+      if (DIRS[e.key]) add(e.key);
+      else if (e.key === "Backspace" || e.key === "Delete") erase();
+      else if (e.key === "Enter") run();
+      else return false;
+      return true;
+    }
+    return { mount, next, key, over: () => !!st && st.over, leave: () => clearTimeout(timer) };
+  })();
+
+  /* ---------- Complete o padrão ---------- */
+  const padrao = (() => {
+    const SHAPES = { "círculo": '<circle cx="50" cy="50" r="42"/>', "triângulo": '<path d="M50 8 94 88H6z"/>', "quadrado": '<path d="M12 12h76v76H12z"/>' };
+    const COLORS = { vermelho: "--bad", amarelo: "--star", azul: "--c-contas" };
+    const TURNS = ["para cima", "para cima e para a direita", "para a direita", "para baixo e para a direita", "para baixo", "para baixo e para a esquerda", "para a esquerda", "para cima e para a esquerda"];
+    const FORMS = { facil: ["AB", "AAB", "ABB", "ABC"], medio: ["ABC", "AABB", "ABAC", "AABC", "ABBC", "ABCC"] };
+
+    const shape = (s, c) => ({ name: `${s} ${c}`, html: `<svg viewBox="0 0 100 100" aria-hidden="true" style="fill: var(${COLORS[c]})">${SHAPES[s]}</svg>` });
+    const arrow = (k) => ({ name: TURNS[k], html: `<svg viewBox="0 0 100 100" aria-hidden="true" style="fill: var(--c-padrao); transform: rotate(${k * 45}deg)"><path d="M50 6 88 48H66v46H34V48H12z"/></svg>` });
+    const fig = (f) => ({ name: f.name, html: f.pic });
+
+    // quem olha só o que está na fila chega numa resposta só? Testa todo pedacinho que poderia se repetir.
+    function clear(list, at) {
+      for (let p = 1; p <= list.length / 2; p++) {
+        const seen = list.map((v, i) => i === at ? null : v), block = Array(p).fill(null);
+        const fits = seen.every((v, i) => { if (v === null) return true; if (block[i % p] === null) block[i % p] = v; return block[i % p] === v; });
+        if (fits && block[at % p] !== list[at]) return false;
+      }
+      return true;
+    }
+    const question = (items, at, wrong, rest) => ({
+      ask: at === items.length - 1 ? "O que vem depois?" : "O que está faltando?",
+      show: `<div class="pattern" style="--n: ${items.length}">${items.map((x, i) => `<span${i === at ? ' class="blank">?' : `>${x.html}`}</span>`).join("")}</div>`,
+      label: "Fila: " + items.map((x, i) => (i === at ? "?" : x.name)).join(", "),
+      cls: "fig", right: items[at].name,
+      opts: shuffle([items[at], ...wrong]).map((x) => ({ v: x.name, html: `<span class="fig-pic" aria-hidden="true">${x.html}</span>`, label: x.name })),
+      ...rest,
+    });
+
+    return escolha("padrao", (lvl) => {
+      if (lvl !== "dificil") {
+        const easy = lvl === "facil", form = pick(FORMS[lvl]), p = form.length;
+        const figs = shuffle(easy ? FIGS.flat() : pick(FIGS)).slice(0, 5).map(fig);
+        const block = [...form].map((L) => figs["ABC".indexOf(L)]);
+        const size = Math.min(8, p === 2 ? 6 : p * 2 + rand(1, 2)), items = Array.from({ length: size }, (_, i) => block[i % p]);
+        let at = size - 1;
+        if (!easy) do at = rand(2, size - 1); while (!clear(items.map((x) => x.name), at));
+        // as erradas são primeiro as que estão na fila
+        const others = [...new Set([...shuffle(block), ...figs])].filter((x) => x !== items[at]);
+        return question(items, at, others.slice(0, easy ? 2 : 3), {
+          hint: "Fale o nome das figuras em voz alta, uma por uma. Este pedacinho se repete:",
+          more: `<div class="pattern" style="--n: ${p}">${block.map((x) => `<span>${x.html}</span>`).join("")}</div>`,
+          done: `O pedacinho que se repete é: ${block.map((x) => x.name).join(", ")}.`,
+        });
+      }
+      if (Math.random() < .4) { // seta que gira sempre o mesmo tanto
+        const turn = pick([1, 2, -1, -2]), from = rand(0, 7), at = rand(3, 5);
+        const items = Array.from({ length: 6 }, (_, i) => arrow((from + turn * i + 16) % 8));
+        const k = TURNS.indexOf(items[at].name), gap = Math.abs(turn);
+        return question(items, at, [gap, 8 - gap, 4].map((d) => arrow((k + d) % 8)), {
+          hint: "Veja quanto a seta gira de uma casa para a outra. Ela gira sempre o mesmo tanto.",
+          done: `A seta gira sempre ${gap === 1 ? "um pouquinho" : "um quarto de volta"} para a ${turn > 0 ? "direita" : "esquerda"}.`,
+        });
+      }
+      // a forma repete de um jeito e a cor repete de outro
+      const [ns, nc] = pick([[2, 3], [3, 2]]), at = rand(3, 6);
+      const ss = shuffle(Object.keys(SHAPES)).slice(0, ns), cs = shuffle(Object.keys(COLORS)).slice(0, nc);
+      const items = Array.from({ length: 7 }, (_, i) => shape(ss[i % ns], cs[i % nc]));
+      const s = ss[at % ns], c = cs[at % nc], s2 = pick(ss.filter((x) => x !== s)), c2 = pick(cs.filter((x) => x !== c));
+      return question(items, at, [shape(s, c2), shape(s2, c), shape(s2, c2)], {
+        hint: "Olhe uma coisa de cada vez: primeiro só a forma, depois só a cor.",
+        done: `As formas repetem assim: ${ss.join(", ")}. E as cores assim: ${cs.join(", ")}.`,
+      });
+    }, "");
+  })();
+
+  /* ---------- Trem da memória ---------- */
+  const vagoes = (() => {
+    // look = segundos para olhar; no Difícil as figuras são do mesmo tipo e podem se repetir
+    const CFG = { facil: { cars: 3, pieces: 5, look: 5 }, medio: { cars: 4, pieces: 7, look: 6 }, dificil: { cars: 6, pieces: 8, look: 9 } };
+    const TRIES = 2;
+    let st = null, timer = null;
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet one">
+        <p class="prompt-text center-text" id="goal" aria-live="polite"></p>
+        <div class="train cargo" id="train"></div>
+        <div class="look-bar" id="look-bar" aria-hidden="true"><i></i></div>
+        <p class="msg" id="msg" aria-live="polite"></p>
+        <div class="tiles" id="tiles"></div>
+        <div class="hint-row center">
+          <button type="button" class="btn big" id="done"></button>
+          <button type="button" class="btn ghost" id="hint-btn">${ICON.bulb} Espiar</button>
+        </div>
+        <p class="kb-note">Toque numa figura ou aperte o número dela. Para tirar uma figura do trem, toque no vagão.</p>
+        ${resultHTML()}
+      </div>`;
+      $("tiles").addEventListener("click", (e) => { const b = e.target.closest(".tile"); if (b) load(+b.dataset.i); });
+      $("train").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) unload(+b.dataset.w); });
+      $("done").onclick = done;
+      $("hint-btn").onclick = () => { if (st.phase !== "build" || st.peeked) return; st.peeked = true; look("peek", 3); };
+      $("next-btn").onclick = next;
+      next();
+    }
+
+    function next() {
+      clearTimeout(timer);
+      const lvl = levelOf("vagoes"), cfg = CFG[lvl], hard = lvl === "dificil";
+      const pieces = shuffle(hard ? pick(FIGS) : FIGS.flat()).slice(0, cfg.pieces);
+      let cars = shuffle(pieces).slice(0, cfg.cars);
+      if (hard) cars = shuffle([...cars.slice(0, -1), cars[0]]); // uma figura aparece duas vezes
+      st = { cars, pieces, cargo: Array(cfg.cars).fill(null), right: new Set(), tries: 0, phase: "", peeked: false, over: false };
+      hideResult();
+      tell("");
+      look("look", cfg.look);
+    }
+
+    // mostra o trem por alguns segundos e depois esconde a carga
+    function look(phase, seconds) {
+      st.phase = phase;
+      $("look-bar").innerHTML = `<i style="animation-duration: ${seconds}s"></i>`;
+      render();
+      timer = setTimeout(build, seconds * 1000);
+    }
+    function build() { clearTimeout(timer); st.phase = "build"; render(); }
+
+    function load(i) {
+      if (st.phase !== "build" || !st.pieces[i]) return;
+      const at = st.cargo.indexOf(null);
+      if (at < 0) { bump($("train")); return; }
+      st.cargo[at] = st.pieces[i];
+      tell("");
+      render(at);
+    }
+    function unload(i) {
+      if (st.phase !== "build" || !st.cargo[i] || st.right.has(i)) return;
+      st.cargo[i] = null;
+      render();
+    }
+
+    function done() {
+      if (st.phase !== "build") { if (!st.over) build(); return; }
+      if (st.cargo.includes(null)) { tell("Ainda tem vagão vazio."); bump($("train")); return; }
+      st.tries++;
+      st.cargo.forEach((x, i) => { if (x === st.cars[i]) st.right.add(i); });
+      const n = st.right.size, win = n === st.cars.length, names = st.cars.map((x) => x.name).join(", ");
+      if (win || st.tries >= TRIES) {
+        st.over = true; st.phase = "end";
+        render();
+        if (win) { addStar("vagoes"); showResult(true, pick(CHEERS), `O trem ficou igual: ${names}.`); }
+        else showResult(false, "Quase!", `O trem era assim: ${names}.`);
+        return;
+      }
+      st.cargo = st.cargo.map((x, i) => (st.right.has(i) ? x : null));
+      SFX.bad();
+      tell(n === 0 ? "Ainda não é esse trem. Tente mais uma vez!" : `${n === 1 ? "1 vagão está certo" : `${n} vagões estão certos`}. Arrume os outros!`);
+      render();
+    }
+
+    function render(just) {
+      const show = st.phase !== "build", looking = show && !st.over, full = !st.cargo.includes(null);
+      const cur = show ? -1 : st.cargo.indexOf(null);
+      $("goal").textContent = looking ? "Olhe bem o trem!" : "Monte o trem igualzinho.";
+      $("train").innerHTML = `<span class="engine" aria-hidden="true">🚂</span>` + st.cars.map((c, i) => {
+        const x = show ? c : st.cargo[i], ok = !show && st.right.has(i);
+        return `<button type="button" class="wagon${x ? " full" : ""}${ok ? " ok" : ""}${i === cur ? " cur" : ""}${i === just ? " pop" : ""}" data-w="${i}" aria-label="Vagão ${i + 1}: ${x ? x.name + (ok ? ", certo" : "") : "vazio"}" ${!x || show || ok ? "disabled" : ""}>${x ? x.pic : ""}</button>`;
+      }).join("");
+      $("look-bar").style.visibility = looking ? "" : "hidden";
+      $("tiles").hidden = looking;
+      $("tiles").innerHTML = st.pieces.map((p, i) =>
+        `<button type="button" class="tile text pic" data-i="${i}" aria-label="${p.name}" ${st.over ? "disabled" : ""}><span class="num" aria-hidden="true">${i + 1}</span>${p.pic}</button>`).join("");
+      $("done").textContent = looking ? "Já decorei!" : "Pronto!";
+      $("done").disabled = st.over || (!show && !full);
+      $("hint-btn").hidden = looking;
+      $("hint-btn").disabled = st.peeked || st.over;
+    }
+
+    function key(e) {
+      if (/^[1-9]$/.test(e.key)) load(+e.key - 1);
+      else if (e.key === "Enter") done();
+      else if (e.key === "Backspace") unload(st.cargo.findLastIndex((x, i) => x && !st.right.has(i)));
+      else return false;
+      return true;
+    }
+    return { mount, next, key, over: () => !!st && st.over, leave: () => clearTimeout(timer) };
+  })();
+
+  /* ---------- Espelho ---------- */
+  const espelho = (() => {
+    // Metade do desenho: cada letra é uma cor de INKS e o ponto é vazio.
+    // Fácil e Médio: o espelho fica do lado direito. Difícil: o desenho se reflete na água, embaixo.
+    const INKS = { r: ["vermelho", "--bad"], y: ["amarelo", "--star"], b: ["azul", "--c-contas"], g: ["verde", "--good"], p: ["roxo", "--c-memoria"], m: ["marrom", "--c-cruzadas"] };
+    const ART = {
+      facil: [
+        ["Coração", ".r. rrr rrr .rr ..r"], ["Casa", "..b .bb bbb .bb .b."], ["Borboleta", "p.. pp. ppp pp. p.."], ["Árvore", "..g .gg ggg ..g ..g"],
+        ["Robô", "bbb b.b bbb b.. bbb"], ["Coroa", "y.. y.y yyy yyy yyy"], ["Foguete", "..r .rr .rr rrr r.."], ["Cogumelo", ".rr rrr rrr ..r .rr"], ["Gato", "m.. mm. mmm m.m mmm"],
+      ],
+      medio: [
+        ["Borboleta", "pp.. pyp. pppy pppy pyp. pp.."], ["Joaninha", "..mm .rrr rmrr rrrr rmrr .rrr"], ["Casa", "...r ..rr .rrr rrrr .yyy .yy."],
+        ["Tulipa", ".r.r .rrr .rrr ..rr gg.g .ggg"], ["Sapo", ".gg. gyyg gggg gyyy gggg .gg."], ["Coruja", "m... mmmm myym mmmy mmmm .mm."],
+        ["Abacaxi", "g..g .ggg ..yy .yyy .yyy ..yy"], ["Coroa", "...r r..y yy.y yyyy yryr yyyy"],
+      ],
+      dificil: [
+        ["Barco", "...y.... ...rr... ...rrr.. ...m.... mmmmmmm."], ["Casa", "......y. ..rr.... .rrrr... .bbbb... .b.bb..."], ["Pato", "....yy.. ....yyr. y...yy.. yyyyyy.g .yyyy..g"],
+        ["Macieira", ".gggg... ggrgg... .ggrg... ..m..... ..m...r."], ["Castelo", "..p..... ..p....p bbbb..bb bybbbbyb bbbbb.bb"], ["Caminhão", "rrrrr... rrrrrbb. rrrrrb.b rrrrrbbb .m....m."],
+        ["Girafa", "....yyy. ....m... ....y... .ymyy... gy..y.gg"], ["Cacto", "...g..yy .g.g..yy .ggg.g.. ...ggg.. mm.g..mm"],
+      ],
+    };
+    let st = null;
+    const cells = () => [...$("mirror").querySelectorAll("button")];
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet one">
+        <p class="prompt-text center-text" id="goal"></p>
+        <div class="mirror" id="mirror"></div>
+        <div class="tiles" id="inks"></div>
+        <p class="msg" id="msg" aria-live="polite"></p>
+        <div class="hint-row center"><button type="button" class="btn ghost" id="hint-btn">${ICON.bulb} Dica</button></div>
+        <p class="kb-note">Toque para pintar e toque de novo para apagar. No teclado, ande com as setas e pinte com <kbd>Enter</kbd>.</p>
+        ${resultHTML()}
+      </div>`;
+      $("mirror").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) paint(+b.dataset.i); });
+      $("inks").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) choose(+b.dataset.k); });
+      $("hint-btn").onclick = hint;
+      $("next-btn").onclick = next;
+      next();
+    }
+
+    function next() {
+      const lvl = levelOf("espelho"), [name, art] = drawFrom("espelho", ART[lvl]);
+      const src = art.split(" "), down = lvl === "dificil", cols = src[0].length;
+      const goal = (down ? src.slice().reverse() : src.map((row) => [...row].reverse().join(""))).join("");
+      st = { name, src: src.join(""), goal, down, cols, inks: [...new Set(art.replace(/[ .]/g, ""))], ink: 0, now: Array(goal.length).fill("."), over: false };
+      hideResult();
+      $("goal").textContent = down ? "Pinte o reflexo do desenho na água." : "Pinte o outro lado, como num espelho.";
+      tell("");
+      const box = (ch, i, tag) => `<${tag} class="px" ${tag === "button" ? `type="button" data-i="${i}"` : ""} ${ch === "." ? "" : `style="--px: var(${INKS[ch][1]})"`}></${tag}>`;
+      $("mirror").className = "mirror" + (down ? " down" : "");
+      $("mirror").style.setProperty("--cols", cols);
+      $("mirror").innerHTML = `<div class="px-half" role="img" aria-label="Desenho para copiar">${[...st.src].map((ch, i) => box(ch, i, "span")).join("")}</div>
+        <div class="mirror-line" aria-hidden="true"></div>
+        <div class="px-half" role="group" aria-label="Sua parte">${st.now.map((ch, i) => box(ch, i, "button")).join("")}</div>`;
+      render();
+    }
+
+    function choose(k) { if (!st.over && st.inks[k]) { st.ink = k; render(); } }
+    function paint(i) {
+      if (st.over) return;
+      const ink = st.inks[st.ink];
+      st.now[i] = st.now[i] === ink ? "." : ink;
+      tell("");
+      st.over = st.now.join("") === st.goal;
+      render();
+      if (!st.over) return;
+      addStar("espelho");
+      showResult(true, pick(CHEERS), `O desenho ficou pronto: ${st.name}!`);
+    }
+    // primeiro mostra o que está errado; se não há erro, mostra uma casa que falta pintar
+    function hint() {
+      if (st.over) return;
+      const bad = st.now.map((ch, i) => i).filter((i) => st.now[i] !== "." && st.now[i] !== st.goal[i]);
+      const list = cells();
+      list.forEach((b) => b.classList.remove("wrong", "glow"));
+      if (bad.length) { bad.forEach((i) => list[i].classList.add("wrong")); tell("Os quadradinhos marcados não estão certos."); return; }
+      const i = [...st.goal].findIndex((ch, k) => ch !== st.now[k]);
+      list[i].classList.add("glow");
+      tell(`Aqui falta ${INKS[st.goal[i]][0]}. Conte as casas a partir ${st.down ? "da água" : "do espelho"}.`, true);
+    }
+
+    function render() {
+      cells().forEach((b, i) => {
+        const ch = st.now[i];
+        b.classList.remove("wrong", "glow");
+        if (ch === ".") b.style.removeProperty("--px"); else b.style.setProperty("--px", `var(${INKS[ch][1]})`);
+        b.setAttribute("aria-label", `Linha ${Math.floor(i / st.cols) + 1}, coluna ${(i % st.cols) + 1}: ${ch === "." ? "vazio" : INKS[ch][0]}`);
+        b.disabled = st.over;
+      });
+      $("inks").hidden = st.inks.length < 2;
+      $("inks").innerHTML = st.inks.map((ch, k) =>
+        `<button type="button" class="ink-btn" data-k="${k}" aria-label="Cor ${INKS[ch][0]}" aria-pressed="${k === st.ink}" style="--px: var(${INKS[ch][1]})"><span class="num" aria-hidden="true">${k + 1}</span></button>`).join("");
+    }
+
+    function key(e) {
+      if (/^[1-9]$/.test(e.key)) { choose(+e.key - 1); return true; }
+      return walkGrid(e, cells(), st.cols);
+    }
+    return { mount, next, key, over: () => !!st && st.over };
+  })();
+
+  /* ---------- Apague as luzes ---------- */
+  const luzes = (() => {
+    // taps = quantos toques embaralham as luzes (e bastam para apagar tudo)
+    const CFG = { facil: { n: 3, taps: [2, 3] }, medio: { n: 4, taps: [3, 5] }, dificil: { n: 5, taps: [6, 8] } };
+    let st = null;
+    const cells = () => [...$("tower").querySelectorAll("button")];
+
+    function flip(on, i, n) {
+      const r = Math.floor(i / n), c = i % n;
+      for (const [dr, dc] of [[0, 0], ...Object.values(DIRS)]) {
+        const y = r + dr, x = c + dc;
+        if (y >= 0 && x >= 0 && y < n && x < n) on[y * n + x] = !on[y * n + x];
+      }
+    }
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet one">
+        <div class="mem-info">
+          <p class="prompt-text">Hora de dormir! Apague todas as luzes do prédio.</p>
+          <span class="tries-label" id="taps" aria-live="polite"></span>
+        </div>
+        <div class="tower" id="tower" role="group" aria-label="Janelas do prédio"></div>
+        <div class="hint-row center">
+          <button type="button" class="btn ghost" id="again">${ICON.redo} Recomeçar</button>
+          <button type="button" class="btn ghost" id="hint-btn">${ICON.bulb} Dica</button>
+        </div>
+        <p class="kb-note">Cada janela muda também as vizinhas: em cima, embaixo e dos lados. No teclado, use as setas e <kbd>Enter</kbd>.</p>
+        ${resultHTML()}
+      </div>`;
+      $("tower").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) tap(+b.dataset.i); });
+      $("again").onclick = () => { if (st.over) return; st.on = st.first.slice(); st.left = new Set(st.plan); st.taps = 0; st.glow = -1; render(); };
+      $("hint-btn").onclick = () => { if (st.over) return; st.glow = [...st.left][0]; render(); };
+      $("next-btn").onclick = next;
+      next();
+    }
+
+    function next() {
+      const { n, taps } = CFG[levelOf("luzes")];
+      let plan, first;
+      // começa com tudo apagado e toca em algumas janelas: assim sempre tem jeito de apagar
+      do {
+        plan = shuffle([...Array(n * n).keys()]).slice(0, rand(...taps));
+        first = Array(n * n).fill(false);
+        plan.forEach((i) => flip(first, i, n));
+      } while (first.filter(Boolean).length < 3);
+      // left = janelas que ainda faltam tocar para apagar tudo, a partir de como está agora
+      st = { n, plan, first, on: first.slice(), left: new Set(plan), taps: 0, glow: -1, over: false };
+      hideResult();
+      $("tower").style.setProperty("--n", n);
+      $("tower").innerHTML = first.map((_, i) => `<button type="button" class="window" data-i="${i}"></button>`).join("");
+      render();
+    }
+
+    function tap(i) {
+      if (st.over) return;
+      flip(st.on, i, st.n);
+      if (!st.left.delete(i)) st.left.add(i);
+      st.taps++; st.glow = -1;
+      st.over = !st.on.includes(true);
+      beep([[st.on[i] ? 620 : 420, .08]]);
+      render();
+      if (!st.over) return;
+      addStar("luzes");
+      showResult(true, pick(CHEERS), `Todos podem dormir. Você usou ${st.taps} ${st.taps === 1 ? "toque" : "toques"}.`);
+    }
+
+    function render() {
+      cells().forEach((b, i) => {
+        b.classList.toggle("on", st.on[i]);
+        b.classList.toggle("glow", st.glow === i);
+        b.textContent = st.over ? "💤" : "";
+        b.setAttribute("aria-label", `Janela ${i + 1}, ${st.on[i] ? "acesa" : "apagada"}${st.glow === i ? ". Toque aqui" : ""}`);
+        b.disabled = st.over;
+      });
+      const lit = st.on.filter(Boolean).length;
+      $("taps").textContent = `${lit} ${lit === 1 ? "luz acesa" : "luzes acesas"} · ${st.taps} ${st.taps === 1 ? "toque" : "toques"}`;
+    }
+
+    return { mount, next, key: (e) => walkGrid(e, cells(), st.n), over: () => !!st && st.over };
+  })();
+
+  /* ---------- Sudoku de figuras ---------- */
+  const sudoku = (() => {
+    // h × w = tamanho de cada quadro; holes = casas vazias
+    const CFG = { facil: { h: 2, w: 2, holes: 5 }, medio: { h: 2, w: 2, holes: 9 }, dificil: { h: 2, w: 3, holes: 18 } };
+    let st = null;
+    const cells = () => [...$("board").querySelectorAll("button")];
+    const PLACE = ["nesta linha", "nesta coluna", "neste quadro"];
+
+    // linha, coluna e quadro de uma casa, cada um como lista de casas
+    function areas(i, { h, w }) {
+      const n = h * w, r = Math.floor(i / n), c = i % n, all = [...Array(n * n).keys()];
+      const box = (k) => Math.floor(Math.floor(k / n) / h) * h + Math.floor((k % n) / w);
+      return [all.filter((k) => Math.floor(k / n) === r), all.filter((k) => k % n === c), all.filter((k) => box(k) === box(i))];
+    }
+    const allowed = (b, i) => [...Array(st.n).keys()].filter((v) => !st.areas[i].some((a) => a.some((k) => k !== i && b[k] === v)));
+    // próxima casa que dá para descobrir pensando: só uma figura cabe nela (ou, no Difícil, a figura só cabe ali)
+    function deduce(b, hard) {
+      const empty = b.map((v, i) => i).filter((i) => b[i] === null), can = new Map(empty.map((i) => [i, allowed(b, i)]));
+      for (const i of empty) if (can.get(i).length === 1) return { i, v: can.get(i)[0], why: -1 };
+      if (hard) for (const i of empty) for (const v of can.get(i)) {
+        const why = st.areas[i].findIndex((a) => a.every((k) => k === i || !can.has(k) || !can.get(k).includes(v)));
+        if (why >= 0) return { i, v, why };
+      }
+      return null;
+    }
+    function solvable(board, hard) {
+      const b = board.slice();
+      for (let s; (s = deduce(b, hard));) b[s.i] = s.v;
+      return !b.includes(null);
+    }
+    // quadro completo: um desenho pronto com linhas, colunas e figuras embaralhadas sem quebrar a regra
+    function complete({ h, w }) {
+      const n = h * w, seq = (k) => [...Array(k).keys()];
+      const rows = shuffle(seq(n / h)).flatMap((g) => shuffle(seq(h)).map((k) => g * h + k));
+      const cols = shuffle(seq(n / w)).flatMap((g) => shuffle(seq(w)).map((k) => g * w + k)), figs = shuffle(seq(n));
+      return rows.flatMap((r) => cols.map((c) => figs[(w * (r % h) + Math.floor(r / h) + c) % n]));
+    }
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet one">
+        <p class="prompt-text center-text" id="goal"></p>
+        <div class="sudoku" id="board" role="group" aria-label="Quadro do sudoku"></div>
+        <p class="msg" id="msg" aria-live="polite"></p>
+        <div class="tiles" id="tiles"></div>
+        <div class="hint-row center">
+          <button type="button" class="btn ghost" id="erase">Apagar</button>
+          <button type="button" class="btn ghost" id="hint-btn">${ICON.bulb} Dica</button>
+        </div>
+        <p class="kb-note">Toque numa casa vazia e depois na figura. No teclado, use as setas e os números.</p>
+        ${resultHTML()}
+      </div>`;
+      $("board").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) select(+b.dataset.i); });
+      $("tiles").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) put(+b.dataset.v); });
+      $("erase").onclick = () => put(null);
+      $("hint-btn").onclick = hint;
+      $("next-btn").onclick = next;
+      next();
+    }
+
+    function next() {
+      const lvl = levelOf("sudoku"), cfg = CFG[lvl], n = cfg.h * cfg.w, hard = lvl === "dificil";
+      st = { ...cfg, n, hard, figs: shuffle(pick(FIGS)).slice(0, n), areas: Array.from({ length: n * n }, (_, i) => areas(i, cfg)), sel: 0, clash: [], over: false };
+      // tira figuras enquanto ainda dá para resolver sem chutar; por isso a resposta é uma só
+      let board, holes;
+      do {
+        st.goal = complete(cfg);
+        board = st.goal.slice(); holes = 0;
+        for (const i of shuffle([...board.keys()])) {
+          if (holes === cfg.holes) break;
+          board[i] = null;
+          if (solvable(board, hard)) holes++; else board[i] = st.goal[i];
+        }
+      } while (holes < cfg.holes);
+      st.given = board.map((v) => v !== null);
+      st.board = board;
+      st.sel = board.indexOf(null);
+      hideResult();
+      $("goal").textContent = `Cada linha, cada coluna e cada quadro tem as ${n} figuras, sem repetir.`;
+      tell("");
+      $("board").style.setProperty("--n", n);
+      $("board").innerHTML = board.map((_, i) => {
+        const r = Math.floor(i / n), c = i % n;
+        return `<button type="button" class="sq${r % cfg.h === 0 && r ? " top" : ""}${c % cfg.w === 0 && c ? " left" : ""}${st.given[i] ? " given" : ""}" data-i="${i}"></button>`;
+      }).join("");
+      $("tiles").innerHTML = st.figs.map((f, v) => `<button type="button" class="tile text pic" data-v="${v}" aria-label="${f.name}"><span class="num" aria-hidden="true">${v + 1}</span>${f.pic}</button>`).join("");
+      render();
+    }
+
+    function select(i) { if (st.over) return; st.sel = i; st.clash = []; tell(""); render(); }
+
+    // v = figura, ou null para apagar
+    function put(v) {
+      const i = st.sel;
+      if (st.over) return;
+      if (st.given[i]) { tell("Esta figura já veio pronta. Escolha uma casa vazia."); bump(cells()[i]); return; }
+      const why = v === null ? -1 : st.areas[i].findIndex((a) => a.some((k) => k !== i && st.board[k] === v));
+      if (why >= 0) {
+        st.clash = st.areas[i][why].filter((k) => k !== i && st.board[k] === v);
+        tell(`Já tem ${st.figs[v].name} ${PLACE[why]}.`);
+        SFX.bad();
+        render();
+        bump(cells()[i]);
+        return;
+      }
+      st.board[i] = v; st.clash = [];
+      tell("");
+      st.over = !st.board.includes(null); // sem repetir em lugar nenhum e cheio: só existe um jeito
+      render();
+      if (!st.over) { if (v !== null) beep([[660, .1]]); return; }
+      addStar("sudoku");
+      showResult(true, pick(CHEERS), "Você completou o quadro sem repetir nenhuma figura.");
+    }
+
+    function hint() {
+      if (st.over) return;
+      const wrong = st.board.findIndex((v, i) => v !== null && v !== st.goal[i]);
+      if (wrong >= 0) { select(wrong); tell("Esta figura não é daqui. Apague e pense de novo."); return; }
+      const s = deduce(st.board, true);
+      select(s.i);
+      tell(s.why < 0 ? "Olhe a linha, a coluna e o quadro: só uma figura cabe aqui." : `${PLACE[s.why].replace("n", "N")}, ${st.figs[s.v].name} só cabe aqui.`, true);
+    }
+
+    function render() {
+      cells().forEach((b, i) => {
+        const v = st.board[i];
+        b.textContent = v === null ? "" : st.figs[v].pic;
+        b.classList.toggle("sel", i === st.sel && !st.over);
+        b.classList.toggle("near", i !== st.sel && !st.over && st.areas[st.sel].some((a) => a.includes(i)));
+        b.classList.toggle("clash", st.clash.includes(i));
+        b.setAttribute("aria-label", `Linha ${Math.floor(i / st.n) + 1}, coluna ${(i % st.n) + 1}: ${v === null ? "vazia" : st.figs[v].name}`);
+        b.disabled = st.over;
+      });
+      $("tiles").querySelectorAll("button").forEach((b) => (b.disabled = st.over));
+    }
+
+    function key(e) {
+      if (/^[1-9]$/.test(e.key)) { if (+e.key <= st.n) put(+e.key - 1); return true; }
+      if (e.key === "Backspace" || e.key === "Delete") { put(null); return true; }
+      if (!DIRS[e.key]) return false;
+      // sem foco no quadro, começa a andar da casa marcada
+      const list = cells();
+      if (!list.includes(document.activeElement)) list[st.sel].focus();
+      walkGrid(e, list, st.n);
+      select(list.indexOf(document.activeElement));
+      return true;
+    }
+    return { mount, next, key, over: () => !!st && st.over };
+  })();
+
+  /* ===================== Jogo 29: Aventura das Palavras (RPG, em rpg.js) ===================== */
   const rpg = window.criarRPG && window.criarRPG({
     levelOf, wordOf, sylOf, base, rand, pick, shuffle, bump, store, drawWord, addStar, syllableOptions: silaba.options,
     letterSpots: letra.spots, letterOptions: letra.options,
@@ -4129,6 +4953,24 @@
     vezes: { name: "Grupos iguais", impl: vezes, tema: "matematica", color: "--c-vezes",
       desc: "Some grupos iguais e aprenda a tabuada.",
       art: "3 × 2 = ?" },
+    casinha: { name: "Leve o bichinho até a casa", impl: casinha, tema: "logica", color: "--c-casinha",
+      desc: "Monte o caminho com setas e veja o bichinho andar.",
+      art: '<span style="letter-spacing:0">🐰 ➜ 🏠</span>' },
+    padrao: { name: "Complete o padrão", impl: padrao, tema: "logica", color: "--c-padrao",
+      desc: "Descubra qual figura vem depois na fila.",
+      art: '<span style="font-size:1.9rem;letter-spacing:0">🍎🍌🍎🍌 ?</span>' },
+    vagoes: { name: "Trem da memória", impl: vagoes, tema: "logica", color: "--c-vagoes",
+      desc: "Olhe bem o trem e depois monte um igualzinho.",
+      art: '<span style="font-size:2rem;letter-spacing:0">🚂 🐸 🎁 ?</span>' },
+    espelho: { name: "Espelho", impl: espelho, tema: "logica", color: "--c-espelho",
+      desc: "Pinte o outro lado do desenho, como num espelho.",
+      art: `<span class="mini-mirror">${[..."01000010" + "11100111" + "01100110" + "00100100"].map((v, i) => `<i class="${v === "1" ? (i % 8 < 4 ? "a" : "b") : ""}"></i>`).join("")}</span>` },
+    luzes: { name: "Apague as luzes", impl: luzes, tema: "logica", color: "--c-luzes",
+      desc: "Cada janela muda as vizinhas. Consegue apagar todas?",
+      art: `<span class="mini-lights">${[..."01011101"].map((v) => `<i class="${v === "1" ? "on" : ""}"></i>`).join("")}</span>` },
+    sudoku: { name: "Sudoku de figuras", impl: sudoku, tema: "logica", color: "--c-sudoku",
+      desc: "Complete o quadro sem repetir figura na linha nem na coluna.",
+      art: `<span class="mini-sudoku">${["🐶", "🐱", "🐸", "", "🐸", "", "🐶", "🐱"].map((v) => `<span>${v}</span>`).join("")}</span>` },
   };
   // telas que têm cabeçalho de jogo, mas não têm nível nem acertos
   const EXTRAS = { album: { name: "Álbum de figurinhas", impl: album, color: "--accent" } };

@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { abrir, abrirJogo, ler, palavraDe, NIVEIS, RAIZ } from "./caderninho.js";
-import { JOGADORES } from "./jogadores.js";
+import { JOGADORES, respostaDoSudoku } from "./jogadores.js";
 import { IDS } from "./todo-jogo.js";
 
 const ganhar = (c) => { JOGADORES[c.id].vencer(c); assert.ok(c.ganhou()); };
@@ -138,6 +138,57 @@ describe("Aventura das Palavras", () => {
   });
 });
 
+describe("Lógica", () => {
+  test("o bichinho avisa quando bate, e a seta marcada pode ser trocada", () => {
+    const c = abrirJogo("casinha");
+    for (let n = 0; n < 4; n++) c.tocar('[data-dir="ArrowUp"]'); // quatro para cima sempre batem ou saem do gramado
+    c.tocar("#run");
+    c.esperar(10000);
+    if (c.acabou()) return;
+    assert.match(c.$("#msg").textContent, /Troque a seta marcada/);
+    assert.equal(c.$$(".step.sel").length, 1);
+    c.tocar('[data-dir="ArrowDown"]');
+    assert.equal(c.$$(".step").length, 4);
+    assert.equal(c.$$('[aria-label$="para baixo"].step').length, 1);
+  });
+
+  test("sair do jogo com o bichinho andando ou o trem na tela não quebra nada", () => {
+    for (const id of ["casinha", "vagoes"]) {
+      const c = abrirJogo(id);
+      if (id === "casinha") { c.tocar('[data-dir="ArrowUp"]'); c.tocar("#run"); }
+      c.tocar("#back");
+      c.esperar(20000);
+      assert.equal(c.S.current, "logica");
+    }
+  });
+
+  test("o sudoku não aceita figura repetida e diz por quê", () => {
+    const c = abrirJogo("sudoku");
+    const casas = c.$$("#board button"), linha = (i) => casas.slice(i - (i % 4), i - (i % 4) + 4);
+    const vazia = casas.findIndex((b, i) => !b.textContent && linha(i).some((x) => x.textContent));
+    const vizinha = linha(vazia).find((b) => b.textContent).textContent;
+    c.tocar(casas[vazia]);
+    c.tocar(c.$$("#tiles .tile").find((b) => b.textContent.endsWith(vizinha)));
+    assert.equal(casas[vazia].textContent, "");
+    assert.match(c.$("#msg").textContent, /^Já tem .+ nesta linha\.$/);
+  });
+
+  test("a dica do sudoku e a do espelho levam até o fim", () => {
+    const s = abrirJogo("sudoku", "dificil");
+    const resposta = respostaDoSudoku(s);
+    for (let n = 0; n < 40 && !s.acabou(); n++) {
+      s.tocar("#hint-btn");
+      const marcada = s.$(".sq.sel");
+      assert.equal(marcada.textContent, "", "A dica devia marcar uma casa vazia.");
+      s.tocar(s.$$("#tiles .tile")[resposta[marcada.dataset.i]]);
+    }
+    assert.ok(s.ganhou());
+    const e = abrirJogo("espelho");
+    for (let n = 0; n < 40 && !e.acabou(); n++) { e.tocar("#hint-btn"); e.tocar(".px.glow"); }
+    assert.ok(e.ganhou());
+  });
+});
+
 describe("Palavras", () => {
   const { BANK } = abrir();
   for (const nivel of NIVEIS) {
@@ -166,6 +217,11 @@ describe("Palavras", () => {
       for (const { f, q, o, d } of abrirJogo("leia", nivel).lista) {
         assert.ok(f[d], `A dica (d) aponta para uma frase que não existe: ${q}`);
         assert.equal(new Set(o).size, o.length, `Resposta repetida: ${q}`);
+      }
+      for (const [nome, desenho] of abrirJogo("espelho", nivel).lista) {
+        const linhas = desenho.split(" ");
+        assert.equal(new Set(linhas.map((l) => l.length)).size, 1, `${nome} tem linhas de tamanhos diferentes.`);
+        assert.match(desenho, /^[rybgpm. ]+$/, `${nome} tem uma cor que não existe.`);
       }
       for (const [certa, erradas, , regra] of abrirJogo("certo", nivel).lista) {
         const todas = [certa, ...erradas.split(" ")];
