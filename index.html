@@ -61,6 +61,11 @@
     --c-certo: #B84A17;   --c-certo-ink: #FFFDF7;
     --c-trem: #56668A;    --c-trem-ink: #FFFDF7;
     --c-palmas: #D98BD0;  --c-palmas-ink: #1E2A4A;
+    --c-numero: #B94A34; --c-numero-ink: #FFFDF7;
+    --c-maior: #7A55C0; --c-maior-ink: #FFFDF7;
+    --c-falta: #4C7720; --c-falta-ink: #FFFDF7;
+    --c-formas: #B8447A; --c-formas-ink: #FFFDF7;
+    --c-vezes: #85641A; --c-vezes-ink: #FFFDF7;
     --shadow: 0 0 0 2px var(--edge);
     --puff: inset 0 -6px 0 rgba(0,0,0,.14);   /* volume de massinha */
 
@@ -84,6 +89,9 @@
       --c-leia: #EE94B0; --c-leia-ink: #1E2A4A; --c-hora: #6CC5E6; --c-hora-ink: #1E2A4A;
       --c-certo: #F2A277; --c-certo-ink: #1E2A4A; --c-trem: #AAB8D6; --c-trem-ink: #1E2A4A;
       --c-palmas: #EDB3E6; --c-palmas-ink: #1E2A4A;
+      --c-numero: #F0A08E; --c-numero-ink: #1E2A4A; --c-maior: #C0A5F2; --c-maior-ink: #1E2A4A;
+      --c-falta: #A9CF7C; --c-falta-ink: #1E2A4A; --c-formas: #F09DC0; --c-formas-ink: #1E2A4A;
+      --c-vezes: #DDBF72; --c-vezes-ink: #1E2A4A;
       --shadow: 0 0 0 2px var(--edge);
       color-scheme: dark;
     }
@@ -104,6 +112,9 @@
     --c-leia: #EE94B0; --c-leia-ink: #1E2A4A; --c-hora: #6CC5E6; --c-hora-ink: #1E2A4A;
     --c-certo: #F2A277; --c-certo-ink: #1E2A4A; --c-trem: #AAB8D6; --c-trem-ink: #1E2A4A;
     --c-palmas: #EDB3E6; --c-palmas-ink: #1E2A4A;
+    --c-numero: #F0A08E; --c-numero-ink: #1E2A4A; --c-maior: #C0A5F2; --c-maior-ink: #1E2A4A;
+    --c-falta: #A9CF7C; --c-falta-ink: #1E2A4A; --c-formas: #F09DC0; --c-formas-ink: #1E2A4A;
+    --c-vezes: #DDBF72; --c-vezes-ink: #1E2A4A;
     --shadow: 0 0 0 2px var(--edge);
     color-scheme: dark;
   }
@@ -235,6 +246,9 @@
   .card p { margin: 0; color: var(--ink-soft); font-size: .98rem; padding-inline: 6px; }
   .card .card-stars { font: 600 .95rem/1 var(--f-display); color: var(--ink-soft); padding: 6px 6px 0; font-variant-numeric: tabular-nums; }
   .card .card-stars b { color: var(--star); font-size: 1.1rem; }
+
+  .card-art .mini-shapes { display: flex; gap: 12px; }
+  .card-art .mini-shapes svg { margin: 0; fill: currentColor; }
 
   /* Forca: 6 balões, cada erro estoura um */
   .stage { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 12px; }
@@ -678,6 +692,61 @@
   .clap.clapping { animation: clapping .18s ease-out; }
   .clap[disabled] { opacity: .5; cursor: default; }
   @keyframes clapping { 50% { transform: scale(.9); } }
+
+  /* Monte o número */
+  .num-target { margin: 0; font: 700 clamp(3rem, 14vw, 4.6rem)/1.1 var(--f-body); font-variant-numeric: tabular-nums; }
+  .num-target.words { font-size: clamp(1.5rem, 7vw, 2.4rem); line-height: 1.25; text-wrap: balance; }
+  .places { display: flex; justify-content: center; gap: 8px; }
+  .place { flex: 1 1 0; min-width: 0; max-width: 200px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .place > b { font: 600 clamp(.9rem, 3.6vw, 1.1rem)/1 var(--f-display); }
+  /* altura fixa: os botões não mudam de lugar enquanto a criança toca */
+  .blocks {
+    position: relative; width: 100%; height: 132px; padding: 8px 2px; border-radius: 16px; background: var(--paper); border: 3px dashed var(--key-edge);
+    display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 4px;
+  }
+  .blocks i { flex: none; border-radius: 3px; background-color: var(--c-numero); box-shadow: inset 0 0 0 1px rgba(0,0,0,.22); }
+  .blocks .b1 { width: 22px; height: 22px; border-radius: 5px; }
+  /* barra com 10 pedacinhos e placa com 10 por 10 */
+  .blocks .b10 { width: 9px; height: 50px; background-image: repeating-linear-gradient(transparent 0 4px, rgba(0,0,0,.3) 4px 5px); }
+  .blocks .b100 { width: clamp(22px, 5vw, 32px); aspect-ratio: 1; background-image: repeating-linear-gradient(transparent 0 2.2px, rgba(0,0,0,.25) 2.2px 3.2px), repeating-linear-gradient(90deg, transparent 0 2.2px, rgba(0,0,0,.25) 2.2px 3.2px); }
+  .blocks[data-n]::after {
+    content: attr(data-n); position: absolute; top: -12px; right: -4px; min-width: 28px; height: 28px; border-radius: 14px; text-align: center;
+    font: 700 1rem/28px var(--f-display); background: var(--ink); color: var(--paper);
+  }
+  .place:only-child .blocks { width: 158px; justify-content: flex-start; padding-inline: 12px; }
+  .place-btns { display: flex; flex-wrap: wrap-reverse; justify-content: center; gap: 8px; width: 100%; }
+  .place-btns .btn { flex: 1 1 60px; max-width: 90px; padding-inline: 0; justify-content: center; font-size: 1.8rem; }
+
+  /* Matemática de escolher: maior, falta, formas e vezes */
+  .math-show { display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 0; }
+  .math-show .shape { width: 150px; height: 150px; }
+  .opt.pile { min-width: 190px; min-height: 104px; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 14px 18px; }
+  .opt.pile.bad { text-decoration: none; opacity: .55; }
+  .opt.signs { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 82px; min-width: 0; padding-inline: 6px; font-size: 2.4rem; }
+  .opt.signs small { font: 600 .8rem/1 var(--f-display); }
+  .equation.compare { font-size: clamp(1.7rem, 8.4vw, 3.4rem); gap: 6px 12px; flex-wrap: nowrap; white-space: nowrap; }
+  .equation.times { font-size: clamp(2.4rem, 11vw, 4.6rem); gap: 6px clamp(8px, 3vw, 18px); flex-wrap: nowrap; }
+  .equation.sum { font-size: clamp(1.8rem, 8vw, 2.6rem); }
+  .seq { display: flex; justify-content: center; gap: clamp(4px, 1.4vw, 12px); }
+  .seq span {
+    min-width: clamp(46px, 13vw, 78px); height: clamp(54px, 14vw, 76px); display: grid; place-items: center; border-radius: 14px;
+    background: var(--c-falta); color: var(--c-falta-ink); box-shadow: var(--puff); font: 700 clamp(1.35rem, 6vw, 2.2rem)/1 var(--f-body); font-variant-numeric: tabular-nums;
+  }
+  .seq .blank { background: var(--paper); color: var(--accent); border: 3px dashed var(--accent); box-shadow: none; }
+  .shape { width: 84px; height: 84px; display: block; }
+  .shape .fill { fill: var(--c-formas); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+  .shape .light { fill: color-mix(in srgb, var(--c-formas) 62%, #FFFDF7); }
+  .shape .dark { fill: color-mix(in srgb, var(--c-formas) 76%, #1E2A4A); }
+  .shape .edge { fill: none; stroke: var(--ink); stroke-width: 3; }
+  .shape .dash { stroke-dasharray: 5 6; }
+  .opt.draw { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 120px; padding: 14px 12px 16px; }
+  .opt.named { width: 126px; justify-content: center; font-size: 1.05rem; line-height: 1.15; }
+  .opt.draw.bad .shape { opacity: .35; }
+  .opt.name { font-size: 1.35rem; }
+  .dots { display: grid; gap: 5px; justify-content: center; }
+  .dots div { display: flex; gap: 5px; }
+  .dots i { width: 16px; height: 16px; border-radius: 50%; background: var(--c-vezes); }
+  .dots div:nth-child(5n) { margin-bottom: 6px; }
 
   /* Álbum de figurinhas */
   .album-btn {
@@ -1719,10 +1788,12 @@
     return { mount, next, key, voiceCheck, over: () => !!st && st.over, leave: () => Speech.stop() };
   })();
 
+  // figuras para contar, usadas nos jogos de matemática
+  const PICS = ["🍎", "🍓", "⭐", "🐟", "🎈", "🍪", "🐞", "🌸", "🧁", "🐥"];
+
   /* ===================== Jogo 5: Contas divertidas ===================== */
   const contas = (() => {
     let st = null;
-    const PICS = ["🍎", "🍓", "⭐", "🐟", "🎈", "🍪", "🐞", "🌸", "🧁", "🐥"];
 
     function gen(lvl) {
       const sub = Math.random() < (lvl === "facil" ? .35 : .5);
@@ -3577,7 +3648,401 @@
     return { mount, next, key, over: () => !!st && st.over, leave: () => Speech.stop() };
   })();
 
-  /* ===================== Jogo 18: Aventura das Palavras (RPG, em rpg.js) ===================== */
+  /* ===================== Jogo 18: Monte o número ===================== */
+  const numero = (() => {
+    let st = null, turn = 0;
+    const MAX = { facil: 12, medio: 99, dificil: 999 }; // no Fácil dá para passar um pouco do 10 e perceber que sobrou
+    const PLACES = [
+      { add: 1, name: "Unidades", one: "cubinho", many: "cubinhos", key: "U" },
+      { add: 10, name: "Dezenas", one: "barra", many: "barras", key: "D" },
+      { add: 100, name: "Centenas", one: "placa", many: "placas", key: "C" },
+    ];
+    const ONES = "zero um dois três quatro cinco seis sete oito nove dez onze doze treze quatorze quinze dezesseis dezessete dezoito dezenove".split(" ");
+    const TENS = "_ _ vinte trinta quarenta cinquenta sessenta setenta oitenta noventa".split(" ");
+    const HUNDREDS = "_ cento duzentos trezentos quatrocentos quinhentos seiscentos setecentos oitocentos novecentos".split(" ");
+    const places = () => PLACES.slice(0, { facil: 1, medio: 2, dificil: 3 }[levelOf("numero")]);
+    const digit = (n, p) => (levelOf("numero") === "facil" ? n : Math.floor(n / p.add) % 10);
+
+    // o número por extenso, até 999
+    function inWords(n) {
+      if (n === 100) return "cem";
+      if (n < 20) return ONES[n];
+      const [big, rest] = n < 100 ? [TENS[Math.floor(n / 10)], n % 10] : [HUNDREDS[Math.floor(n / 100)], n % 100];
+      return rest ? `${big} e ${inWords(rest)}` : big;
+    }
+
+    function draw() {
+      const lvl = levelOf("numero");
+      if (lvl === "facil") return rand(1, 10);
+      let n;
+      // soma dos algarismos até 14, para não precisar de toques demais
+      do n = lvl === "medio" ? rand(11, 99) : rand(100, 999); while ([...String(n)].reduce((a, d) => a + +d, 0) > 14);
+      return n;
+    }
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet one squares">
+        <div class="center-text"><p class="eyebrow">Monte o número</p><p class="num-target" id="target"></p></div>
+        <div class="places" id="places"></div>
+        <p class="msg" id="msg" aria-live="polite"></p>
+        <div class="hint-row center"><button type="button" class="btn" id="done">Pronto</button></div>
+        <div class="hint-row center">
+          ${Speech.ok ? `<button type="button" class="btn ghost" id="listen">${ICON.speaker} Ouvir</button>` : ""}
+          ${hintBtnHTML()}${hintHTML()}
+        </div>
+        <p class="kb-note" id="note"></p>
+        ${resultHTML()}
+      </div>`;
+      $("places").addEventListener("click", (e) => { const b = e.target.closest("[data-add]"); if (b) put(+b.dataset.add); });
+      $("done").onclick = check;
+      if ($("listen")) $("listen").onclick = () => Speech.say(inWords(st.n));
+      $("hint-btn").onclick = () => { st.hint = true; showHint("", hintText()); render(); };
+      $("next-btn").onclick = next;
+      next();
+    }
+
+    function next() {
+      const last = st && st.n;
+      let n;
+      do n = draw(); while (n === last);
+      Speech.stop();
+      st = { n, now: 0, puts: [], words: turn++ % 2 === 1, over: false, hint: false }; // uma vez em algarismos, na outra por extenso
+      hideResult(); resetHint();
+      $("target").textContent = st.words ? inWords(n).toUpperCase() : n;
+      $("target").classList.toggle("words", st.words);
+      $("msg").textContent = "";
+      const ps = places();
+      $("places").innerHTML = ps.slice().reverse().map((p) => `<div class="place">
+          <b>${ps.length === 1 ? "Cubinhos" : p.name}</b>
+          <div class="blocks" id="blocks-${p.add}" role="img"></div>
+          <div class="place-btns">
+            <button type="button" class="btn ghost" data-add="${-p.add}" aria-label="Tirar 1 ${p.one}">−</button>
+            <button type="button" class="btn" data-add="${p.add}" aria-label="Pôr 1 ${p.one}">+</button>
+          </div>
+        </div>`).join("");
+      $("note").innerHTML = `No teclado: ${ps.map((p) => `<kbd>${p.key}</kbd> põe 1 ${p.one}`).join(", ")}.<br><kbd>⌫</kbd> desfaz e <kbd>Enter</kbd> confirma.`;
+      render();
+    }
+
+    function hintText() {
+      if (levelOf("numero") === "facil") return "Conte em voz alta, um número para cada cubinho. Cada fileira tem 5.";
+      const parts = places().slice().reverse().map((p) => { const d = digit(st.n, p); return `${d} ${d === 1 ? p.name.toLowerCase().slice(0, -1) : p.name.toLowerCase()}`; });
+      return `${st.n} tem ${parts.slice(0, -1).join(", ")} e ${parts[parts.length - 1]}.`;
+    }
+
+    const canPut = (add) => st.now + add >= 0 && st.now + add <= MAX[levelOf("numero")];
+    // 10 cubinhos viram 1 barra e 10 barras viram 1 placa, como no material dourado
+    function put(add, undo) {
+      if (st.over) return;
+      if (!canPut(add)) { bump($("places")); return; }
+      const i = PLACES.findIndex((p) => p.add === Math.abs(add)), p = PLACES[i], up = PLACES[i + 1];
+      const d = digit(st.now, p);
+      $("msg").textContent = levelOf("numero") === "facil" ? ""
+        : add > 0 && d === 9 ? `10 ${p.many} viraram 1 ${up.one}!`
+        : add < 0 && d === 0 ? `1 ${up.one} virou 10 ${p.many}, e você tirou 1.` : "";
+      st.now += add;
+      if (!undo) st.puts.push(add);
+      render();
+    }
+
+    function check() {
+      if (st.over) return;
+      if (!st.now) { $("msg").textContent = "Toque no + para começar."; bump($("places")); return; }
+      if (st.now === st.n) {
+        st.over = true;
+        render();
+        addStar("numero");
+        showResult(true, pick(CHEERS), `${st.n} é ${inWords(st.n)}.`);
+        return;
+      }
+      SFX.bad();
+      bump($("places"));
+      const ps = places(), wrong = ps.slice().reverse().find((p) => digit(st.now, p) !== digit(st.n, p));
+      const more = digit(st.now, wrong) > digit(st.n, wrong);
+      $("msg").textContent = `${more ? "Tem" : "Faltam"} ${wrong.many}${more ? " demais" : ""}. Tente de novo!`;
+    }
+
+    function render() {
+      for (const p of places()) {
+        const d = digit(st.now, p), box = $("blocks-" + p.add);
+        box.innerHTML = `<i class="b${p.add}"></i>`.repeat(d);
+        box.setAttribute("aria-label", `${d} ${d === 1 ? p.one : p.many}`);
+        // com a dica, aparece quanto já tem em cada casa
+        if (st.hint) box.dataset.n = d;
+      }
+      $("places").querySelectorAll("[data-add]").forEach((b) => (b.disabled = st.over || !canPut(+b.dataset.add)));
+      $("done").disabled = st.over;
+    }
+
+    function key(e) {
+      const p = places().find((x) => x.key === e.key.toUpperCase());
+      if (p) put(p.add);
+      else if (e.key === "Backspace") { if (!st.over && st.puts.length) put(-st.puts.pop(), true); }
+      else if (e.key === "Enter" && !(e.target.closest && e.target.closest("#top, .hint-row"))) check();
+      else return false;
+      return true;
+    }
+    return { mount, next, key, over: () => !!st && st.over, leave: () => Speech.stop() };
+  })();
+
+  /* ===================== Jogos 19 a 22: Matemática de escolher a resposta ===================== */
+  // Os quatro jogos só mudam a pergunta. gen(nível) devolve:
+  //   ask = pergunta; show = desenho ou conta; label = o desenho em palavras (leitor de tela);
+  //   opts = [{ v, html, label?, key? }]; right = o v da resposta certa; cls = classe das opções;
+  //   hint = dica; more = desenho da dica; done = frase do fim
+  function escolha(id, gen) {
+    let st = null;
+    const signature = (q) => [q.ask, q.show, q.right].join("|");
+
+    function mount(root) {
+      root.innerHTML = `<div class="sheet one squares">
+        <p class="prompt-text center-text" id="ask-math"></p>
+        <div class="math-show" id="show"></div>
+        <div class="options" id="options"></div>
+        <div class="hint-row center">
+          ${Speech.ok ? `<button type="button" class="btn ghost" id="listen">${ICON.speaker} Ouvir</button>` : ""}
+          ${hintBtnHTML()}${hintHTML()}
+        </div>
+        <div class="hint-box" id="hint-box" hidden></div>
+        <p class="kb-note">Toque na resposta certa ou aperte o número dela.</p>
+        ${resultHTML()}
+      </div>`;
+      $("options").addEventListener("click", (e) => { const b = e.target.closest(".opt"); if (b && !b.disabled) choose(+b.dataset.i); });
+      if ($("listen")) $("listen").onclick = () => Speech.say(st.ask);
+      $("hint-btn").onclick = () => {
+        showHint("", st.hint);
+        if (st.more) { $("hint-box").innerHTML = st.more; $("hint-box").hidden = false; }
+      };
+      $("next-btn").onclick = next;
+      next();
+    }
+
+    function next() {
+      const last = st && signature(st);
+      let q;
+      do q = gen(levelOf(id)); while (signature(q) === last);
+      Speech.stop();
+      st = { ...q, wrong: new Set(), over: false };
+      hideResult(); resetHint();
+      $("hint-box").hidden = true;
+      $("ask-math").textContent = st.ask;
+      $("show").hidden = !st.show;
+      $("show").innerHTML = st.show || "";
+      if (st.label) { $("show").setAttribute("role", "img"); $("show").setAttribute("aria-label", st.label); }
+      else { $("show").removeAttribute("role"); $("show").removeAttribute("aria-label"); }
+      render();
+    }
+
+    function choose(i) {
+      if (st.over || !st.opts[i] || st.wrong.has(i)) return;
+      if (st.opts[i].v === st.right) {
+        st.over = true;
+        render();
+        addStar(id);
+        showResult(true, pick(CHEERS), st.done);
+        return;
+      }
+      st.wrong.add(i);
+      SFX.bad();
+      bump($("options"));
+      st.over = st.wrong.size >= 2;
+      render();
+      if (st.over) showResult(false, "Quase!", st.done);
+    }
+
+    function render() {
+      $("options").innerHTML = st.opts.map((o, i) => {
+        const cls = st.wrong.has(i) ? "bad" : st.over && o.v === st.right ? "good" : "";
+        return `<button type="button" class="opt ${st.cls || ""} ${cls}" data-i="${i}"${o.label ? ` aria-label="${o.label}"` : ""} ${st.over || st.wrong.has(i) ? "disabled" : ""}><span class="num" aria-hidden="true">${i + 1}</span>${o.html}</button>`;
+      }).join("");
+    }
+
+    function key(e) {
+      const i = /^[1-9]$/.test(e.key) ? +e.key - 1 : st.opts.findIndex((o) => o.key === e.key);
+      if (i < 0) return false;
+      choose(i);
+      return true;
+    }
+    return { mount, next, key, over: () => !!st && st.over, leave: () => Speech.stop() };
+  }
+
+  // figuras em fileiras de 5, que ajudam a contar
+  const fives = (n, pic) => Array.from({ length: Math.ceil(n / 5) }, (_, r) => `<span class="five">${`<span>${pic}</span>`.repeat(Math.min(5, n - r * 5))}</span>`).join("");
+  const numOpts = (list) => list.map((v) => ({ v, html: v }));
+  // a resposta certa e as erradas da lista, na ordem, sem repetir
+  const withWrong = (right, wrong, total) => shuffle([...new Set([right, ...wrong])].slice(0, total));
+
+  /* ---------- Quem é maior? ---------- */
+  const maior = escolha("maior", (lvl) => {
+    const big = Math.random() < .5;
+    if (lvl === "facil") {
+      const pic = pick(PICS), a = rand(1, 10);
+      let b;
+      do b = rand(1, 10); while (b === a);
+      const right = big ? Math.max(a, b) : Math.min(a, b), other = a + b - right;
+      return {
+        ask: big ? "Onde tem mais?" : "Onde tem menos?", right, cls: "pile",
+        opts: [a, b].map((v) => ({ v, html: fives(v, pic), label: `Grupo com ${v}` })),
+        hint: `Conte as figuras dos dois grupos. Um tem ${a} e o outro tem ${b}.`,
+        done: `${right} é ${big ? "mais" : "menos"} que ${other}.`,
+      };
+    }
+    if (lvl === "medio") {
+      const t = rand(1, 9);
+      let u;
+      do u = rand(1, 9); while (u === t);
+      const n = t * 10 + u, swapped = u * 10 + t; // trocar os algarismos é o erro mais comum
+      const near = shuffle([n + 1, n - 1, n + 10, n - 10, swapped + 1, swapped - 1]).find((x) => x > 10 && x < 100 && x !== n && x !== swapped);
+      const opts = shuffle([n, swapped, near]), right = big ? Math.max(...opts) : Math.min(...opts);
+      return {
+        ask: big ? "Qual é o maior número?" : "Qual é o menor número?", right, opts: numOpts(opts),
+        hint: "Compare primeiro as dezenas, que ficam na esquerda. Se forem iguais, compare as unidades.",
+        done: `Do menor para o maior: ${opts.slice().sort((x, y) => x - y).join(", ")}.`,
+      };
+    }
+    const a = rand(12, 99), r = Math.random();
+    const b = r < .25 ? a : r < .6 && a % 11 ? (a % 10) * 10 + Math.floor(a / 10) : Math.max(1, a + pick([-10, -2, -1, 1, 2, 10]));
+    const sum = (n) => { const x = rand(1, Math.min(9, n - 1)); return `${n - x} + ${x}`; };
+    // um dos lados pode ser uma conta; quando os dois valem o mesmo, sempre é
+    const side = b > 1 && (a === b || Math.random() < .6) ? rand(1, 2) : 0;
+    const left = side === 1 ? sum(a) : String(a), rightSide = side === 2 ? sum(b) : String(b);
+    const WORDS = { ">": "é maior que", "=": "é igual a", "<": "é menor que" }, right = a > b ? ">" : a < b ? "<" : "=";
+    return {
+      ask: "Qual sinal fica no meio?", right, cls: "signs",
+      show: `<div class="equation compare"><span>${left}</span><span class="answer empty">?</span><span>${rightSide}</span></div>`,
+      label: `${left}, sinal escondido, ${rightSide}`,
+      opts: [">", "=", "<"].map((v) => ({ v, key: v, html: `${v.replace("<", "&lt;").replace(">", "&gt;")}<small>${WORDS[v]}</small>`, label: WORDS[v] })),
+      hint: (side ? `Faça a conta primeiro: ${side === 1 ? `${left} = ${a}` : `${rightSide} = ${b}`}. ` : "") + "A parte aberta do sinal fica virada para o número maior.",
+      done: `${left} ${WORDS[right]} ${rightSide}.`,
+    };
+  });
+
+  /* ---------- Que número falta? ---------- */
+  const falta = escolha("falta", (lvl) => {
+    const step = lvl === "facil" ? 1 : lvl === "medio" ? pick([2, 5, 10, -1]) : pick([3, 4, 10, 50, 100, -2, -5, -10]);
+    const size = Math.abs(step);
+    let low; // o menor número da fila
+    if (lvl === "facil") low = rand(0, 16);
+    else if (lvl === "medio") low = step === -1 ? rand(0, 40) : rand(0, 5) * size;
+    else low = size >= 50 ? rand(0, 5) * size : size === 10 ? rand(1, 50) : rand(0, 30);
+    const seq = Array.from({ length: 5 }, (_, i) => low + i * size);
+    if (step < 0) seq.reverse();
+    const hide = rand(0, 4), right = seq[hide];
+    const wrong = shuffle([right - 1, right + 1, right + 2, right + 10, right - 10, low - size, low + 5 * size, low + 5 * size + 1])
+      .filter((x) => x >= 0 && !seq.includes(x));
+    return {
+      ask: "Que número está faltando?", right,
+      show: `<div class="seq">${seq.map((n, i) => `<span class="${i === hide ? "blank" : ""}">${i === hide ? "?" : n}</span>`).join("")}</div>`,
+      label: seq.map((n, i) => (i === hide ? "falta um número" : n)).join(", "),
+      opts: numOpts(withWrong(right, wrong, lvl === "facil" ? 3 : 4)),
+      hint: lvl === "facil" ? "Conte em voz alta, começando pelo primeiro número da fila."
+        : `Os números ${step > 0 ? "aumentam" : "diminuem"} de ${size} em ${size}.`,
+      done: `A fila é ${seq.join(", ")}.`,
+    };
+  });
+
+  /* ---------- Que forma é essa? ---------- */
+  const formas = (() => {
+    const poly = (pts) => `<polygon class="fill" points="${pts}"/>`;
+    const regular = (n) => poly(Array.from({ length: n }, (_, i) => { const a = (i * 2 * Math.PI) / n; return `${(50 + 44 * Math.sin(a)).toFixed(1)},${(50 - 44 * Math.cos(a)).toFixed(1)}`; }).join(" "));
+    const FLAT = {
+      circulo: { name: "círculo", art: '<circle class="fill" cx="50" cy="50" r="42"/>', tip: "O círculo é redondo e não tem pontas." },
+      triangulo: { name: "triângulo", sides: 3, art: poly("50,8 94,88 6,88"), turns: [0, 90, 180, 270], tip: "O triângulo tem 3 lados e 3 pontas." },
+      quadrado: { name: "quadrado", sides: 4, art: poly("12,12 88,12 88,88 12,88"), tip: "O quadrado tem 4 lados do mesmo tamanho." },
+      retangulo: { name: "retângulo", sides: 4, art: poly("4,26 96,26 96,74 4,74"), turns: [0, 90], tip: "O retângulo tem 4 lados: dois compridos e dois curtos." },
+      losango: { name: "losango", sides: 4, art: poly("50,4 84,50 50,96 16,50"), tip: "O losango parece uma pipa: 4 lados iguais, apoiado numa ponta." },
+      pentagono: { name: "pentágono", sides: 5, art: regular(5), tip: "O pentágono tem 5 lados." },
+      hexagono: { name: "hexágono", sides: 6, art: regular(6), tip: "O hexágono tem 6 lados, como o favo de mel." },
+    };
+    // things: objetos com essa forma, para o Difícil
+    const SOLID = {
+      cubo: { name: "cubo", art: '<path class="fill" d="M14 34 L62 34 L62 92 L14 92 Z"/><path class="fill light" d="M14 34 L36 12 L84 12 L62 34 Z"/><path class="fill dark" d="M62 34 L84 12 L84 70 L62 92 Z"/>',
+        tip: "O cubo tem 6 lados quadrados, todos iguais.", things: ["🎲 O dado", "🧊 O cubo de gelo"] },
+      bloco: { name: "bloco retangular", art: '<path class="fill" d="M4 46 L72 46 L72 84 L4 84 Z"/><path class="fill light" d="M4 46 L26 26 L94 26 L72 46 Z"/><path class="fill dark" d="M72 46 L94 26 L94 64 L72 84 Z"/>',
+        tip: "O bloco retangular parece uma caixa de sapatos.", things: ["🧱 O tijolo", "📕 O livro"] },
+      esfera: { name: "esfera", art: '<circle class="fill" cx="50" cy="50" r="42"/><path class="edge" d="M8 50 A42 14 0 0 0 92 50"/><path class="edge dash" d="M8 50 A42 14 0 0 1 92 50"/>',
+        tip: "A esfera é redonda por todos os lados e rola para qualquer lugar.", things: ["⚽ A bola", "🌍 O planeta Terra", "🍊 A laranja"] },
+      cilindro: { name: "cilindro", art: '<path class="fill" d="M18 20 L18 80 A32 12 0 0 0 82 80 L82 20 Z"/><ellipse class="fill light" cx="50" cy="20" rx="32" ry="12"/>',
+        tip: "O cilindro tem um círculo em cima e outro embaixo.", things: ["🥫 A lata", "🔋 A pilha", "🥁 O tambor"] },
+      cone: { name: "cone", art: '<path class="fill" d="M50 6 L86 80 A36 12 0 0 1 14 80 Z"/><path class="edge dash" d="M14 80 A36 12 0 0 1 86 80"/>',
+        tip: "O cone tem um círculo embaixo e uma ponta só.", things: ["🍦 A casquinha do sorvete", "🎉 O chapéu de festa"] },
+      piramide: { name: "pirâmide", art: '<path class="fill" d="M46 8 L60 92 L8 74 Z"/><path class="fill dark" d="M46 8 L94 66 L60 92 Z"/>',
+        tip: "A pirâmide tem lados de triângulo que se juntam numa ponta.", things: [] },
+    };
+    // todo quadrado também é retângulo e losango, e todo cubo é um bloco: os dois não podem aparecer juntos quando confundem
+    const ALSO = { quadrado: ["retangulo", "losango"], cubo: ["bloco"] };
+    const isAlso = (x, y) => (ALSO[x] || []).includes(y);
+    const one = (k) => (["esfera", "piramide"].includes(k) ? "a" : "o");
+
+    function art(s, label) {
+      const turn = s.turns ? pick(s.turns) : 0;
+      return `<svg class="shape" viewBox="-2 -2 104 104" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${turn ? `<g transform="rotate(${turn} 50 50)">${s.art}</g>` : s.art}</svg>`;
+    }
+    // drawn = a opção é um desenho (pergunta pelo nome); senão a opção é um nome (pergunta pelo desenho)
+    function others(set, k, drawn, total) {
+      return withWrong(k, shuffle(Object.keys(set)).filter((x) => !(drawn ? isAlso(x, k) : isAlso(k, x))), total);
+    }
+    // a explicação sem o nome, para a dica e o leitor de tela não entregarem a resposta
+    const nameless = (s) => s.tip.replace(/^(O|A) [^ ]+( retangular)? /, "Esta forma ");
+
+    return escolha("formas", (lvl) => {
+      const solid = lvl === "dificil", set = solid ? SOLID
+        : lvl === "facil" ? Object.fromEntries(Object.entries(FLAT).slice(0, 4)) : FLAT;
+      const k = pick(Object.keys(set)), s = set[k], total = lvl === "facil" ? 3 : 4;
+      const kind = lvl === "facil" ? "achar" : lvl === "medio" ? pick(["achar", "nome", "lados"]) : s.things.length ? pick(["coisa", "coisa", "nome"]) : "nome";
+
+      if (kind === "achar") return {
+        ask: `Toque no ${s.name}.`, right: k, cls: "draw",
+        opts: others(set, k, true, total).map((v) => ({ v, html: art(set[v]), label: nameless(set[v]) })),
+        hint: s.tip, done: s.tip,
+      };
+      if (kind === "lados" && s.sides) return {
+        ask: "Quantos lados tem esta forma?", right: s.sides, show: art(s), label: `Desenho: ${s.name}`,
+        opts: numOpts([3, 4, 5, 6]),
+        hint: "Passe o dedo em volta do desenho e conte cada linha reta.", done: s.tip,
+      };
+      if (kind === "coisa") {
+        const thing = pick(s.things), at = thing.indexOf(" "), what = thing.slice(at + 1);
+        return {
+          ask: `${what} se parece com qual forma?`, right: k, cls: "draw named",
+          show: `<span class="big-pic">${thing.slice(0, at)}</span>`, label: what,
+          opts: others(set, k, true, total).map((v) => ({ v, html: `${art(set[v])}<span>${set[v].name}</span>` })),
+          hint: s.tip, done: `${what} se parece com ${one(k)} ${s.name}.`,
+        };
+      }
+      return {
+        ask: "Como se chama esta forma?", right: k, cls: "name", show: art(s), label: nameless(s),
+        opts: others(set, k, false, total).map((v) => ({ v, html: set[v].name })),
+        hint: nameless(s), done: s.tip,
+      };
+    });
+  })();
+
+  /* ---------- Grupos iguais ---------- */
+  const vezes = escolha("vezes", (lvl) => {
+    // a grupos com b em cada um
+    const a = lvl === "facil" ? rand(2, 3) : lvl === "medio" ? rand(2, 5) : rand(3, 10);
+    const b = lvl === "facil" ? rand(1, 5) : lvl === "medio" ? pick([2, 3, 4, 5, 10]) : rand(3, 10);
+    const right = a * b, pic = pick(PICS), sum = Array(a).fill(b).join(" + ");
+    const wrong = [...shuffle([right + b, right - b, right + 1, right - 1]), a + b, right + 2].filter((x) => x > 0);
+    const dots = `<div class="dots" role="img" aria-label="${a} fileiras de ${b} bolinhas">${`<div>${"<i></i>".repeat(b)}</div>`.repeat(a)}</div>`;
+    const easy = lvl === "facil";
+    return {
+      ask: easy ? `São ${a} grupos de ${b}. Quantos são ao todo?` : `Quanto é ${a} vezes ${b}?`, right,
+      show: easy
+        ? `<div class="pics-row">${`<div class="group">${fives(b, pic)}</div>`.repeat(a)}</div><div class="equation sum">${sum} = ?</div>`
+        : `<div class="equation times"><span>${a}</span><span class="op">×</span><span>${b}</span><span class="op">=</span><span class="answer empty">?</span></div>`,
+      label: easy ? `${a} grupos com ${b} figuras em cada um` : `${a} vezes ${b}`,
+      opts: numOpts(withWrong(right, wrong, easy ? 3 : 4)),
+      hint: easy ? `Conte as figuras de todos os grupos. Ou some: ${sum}.`
+        : lvl === "medio" ? `São ${a} fileiras de ${b}: ${sum}.`
+        : `${a - 1} × ${b} = ${(a - 1) * b}. Agora some mais ${b}.`,
+      more: easy ? "" : dots,
+      done: easy ? `${sum} = ${right}. São ${a} vezes o ${b}.` : `${a} × ${b} = ${right}.`,
+    };
+  });
+
+  /* ===================== Jogo 23: Aventura das Palavras (RPG, em rpg.js) ===================== */
   const rpg = window.criarRPG && window.criarRPG({
     levelOf, wordOf, sylOf, base, rand, pick, shuffle, bump, store, drawWord, addStar, syllableOptions: silaba.options,
     letterSpots: letra.spots, letterOptions: letra.options,
@@ -3590,7 +4055,7 @@
   const TEMAS = {
     aventura: { icon: "🗺️", name: "Aventura", color: "--c-rpg", desc: "Vença monstros com as palavras." },
     portugues: { icon: "✏️", name: "Português", color: "--c-silaba", desc: "Letras, sílabas, palavras e histórias." },
-    matematica: { icon: "🔢", name: "Matemática", color: "--c-contas", desc: "Contas, dinheiro e horas." },
+    matematica: { icon: "🔢", name: "Matemática", color: "--c-contas", desc: "Números, contas, formas, dinheiro e horas." },
     logica: { icon: "🧩", name: "Lógica", color: "--c-memoria", desc: "Para pensar, lembrar e procurar." },
   };
   const GAMES = {
@@ -3649,6 +4114,21 @@
     palmas: { name: "Conte as sílabas", impl: palmas, tema: "portugues", color: "--c-palmas",
       desc: "Fale a palavra e bata uma palma para cada sílaba.",
       art: '<span style="font-size:1.9rem">👏 GA 👏 TO</span>' },
+    numero: { name: "Monte o número", impl: numero, tema: "matematica", color: "--c-numero",
+      desc: "Junte cubinhos, barras e placas até formar o número.",
+      art: '<span style="font-size:1.9rem">10 + 10 + 3</span>' },
+    maior: { name: "Quem é maior?", impl: maior, tema: "matematica", color: "--c-maior",
+      desc: "Compare grupos e números e descubra onde tem mais.",
+      art: "8 &gt; 5" },
+    falta: { name: "Que número falta?", impl: falta, tema: "matematica", color: "--c-falta",
+      desc: "Complete a fila: de 1 em 1, de 5 em 5 e até para trás.",
+      art: "2 4 ? 8" },
+    formas: { name: "Que forma é essa?", impl: formas, tema: "matematica", color: "--c-formas",
+      desc: "Conheça o círculo, o triângulo, o cubo e muitas outras.",
+      art: '<span class="mini-shapes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg><svg viewBox="0 0 24 24"><path d="M12 2 23 22H1z"/></svg><svg viewBox="0 0 24 24"><path d="M2 2h20v20H2z"/></svg></span>' },
+    vezes: { name: "Grupos iguais", impl: vezes, tema: "matematica", color: "--c-vezes",
+      desc: "Some grupos iguais e aprenda a tabuada.",
+      art: "3 × 2 = ?" },
   };
   // telas que têm cabeçalho de jogo, mas não têm nível nem acertos
   const EXTRAS = { album: { name: "Álbum de figurinhas", impl: album, color: "--accent" } };

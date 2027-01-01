@@ -1,6 +1,6 @@
 # Caderninho de Jogos
 
-Jogos educativos em português para crianças em fase de alfabetização: forca, monte a palavra, complete a sílaba, ditado falado, contas divertidas, palavras cruzadas, jogo da memória, caça-palavras, qual é a letra?, monte a frase, rima com quê?, mercadinho (compras com dinheiro de real), leia e descubra, que horas são?, qual é o certo?, trenzinho do alfabeto, conte as sílabas e Aventura das Palavras (um RPG com três mundos, batalhas e chefões). São 18 jogos, separados por assunto na tela inicial (Aventura, Português, Matemática e Lógica), e todos têm níveis Fácil, Médio e Difícil. As estrelas ganhas em qualquer jogo abrem figurinhas no álbum.
+Jogos educativos em português para crianças em fase de alfabetização: forca, monte a palavra, complete a sílaba, ditado falado, contas divertidas, palavras cruzadas, jogo da memória, caça-palavras, qual é a letra?, monte a frase, rima com quê?, mercadinho (compras com dinheiro de real), leia e descubra, que horas são?, qual é o certo?, trenzinho do alfabeto, conte as sílabas, monte o número, quem é maior?, que número falta?, que forma é essa?, grupos iguais (tabuada) e Aventura das Palavras (um RPG com três mundos, batalhas e chefões). São 23 jogos, separados por assunto na tela inicial (Aventura, Português, Matemática e Lógica), e todos têm níveis Fácil, Médio e Difícil. As estrelas ganhas em qualquer jogo abrem figurinhas no álbum.
 
 **No ar:** https://caderninho-de-jogos.vercel.app
 
@@ -28,7 +28,7 @@ O site é estático e não precisa de build.
 
 | Arquivo | O que é |
 | --- | --- |
-| `index.html` | O menu e 12 dos 13 jogos (HTML, CSS e JS num arquivo só) |
+| `index.html` | O menu e todos os jogos menos o RPG (HTML, CSS e JS num arquivo só) |
 | `rpg.js` | O RPG Aventura das Palavras, carregado pelo `index.html` |
 | `manifest.webmanifest` | Nome, cores e ícones do app instalável |
 | `sw.js` | Service worker, que faz o app funcionar offline |
