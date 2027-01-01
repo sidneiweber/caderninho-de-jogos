@@ -1,6 +1,6 @@
 # Caderninho de Jogos
 
-Jogos educativos em português para crianças em fase de alfabetização: forca, monte a palavra, complete a sílaba, ditado falado, contas divertidas, palavras cruzadas, jogo da memória e caça-palavras. Todos têm níveis Fácil, Médio e Difícil.
+Jogos educativos em português para crianças em fase de alfabetização: forca, monte a palavra, complete a sílaba, ditado falado, contas divertidas, palavras cruzadas, jogo da memória, caça-palavras, qual é a letra?, monte a frase, rima com quê?, mercadinho (compras com dinheiro de real) e Aventura das Palavras (um RPG com batalhas e chefão). São 13 jogos, e todos têm níveis Fácil, Médio e Difícil.
 
 **No ar:** https://caderninho-de-jogos.vercel.app
 
@@ -28,8 +28,10 @@ O site é estático e não precisa de build.
 
 | Arquivo | O que é |
 | --- | --- |
-| `index.html` | Todos os jogos (HTML, CSS e JS num arquivo só) |
+| `index.html` | O menu e 12 dos 13 jogos (HTML, CSS e JS num arquivo só) |
+| `rpg.js` | O RPG Aventura das Palavras, carregado pelo `index.html` |
 | `manifest.webmanifest` | Nome, cores e ícones do app instalável |
 | `sw.js` | Service worker, que faz o app funcionar offline |
-| `icons/` | Ícones do app (o `.svg` é a fonte; os `.png` são gerados a partir dele) |
+| `icons/` | Ícones do app (os `.svg` são a fonte; os `.png` são gerados a partir deles) |
 | `vercel.json` | Cabeçalhos de cache e segurança na Vercel |
+| `CLAUDE.md` | Guia do código e das convenções do projeto |
