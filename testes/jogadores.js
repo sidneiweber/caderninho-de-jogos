@@ -5,6 +5,7 @@
      meujogo: {
        vencer(c) { ... },    // joga até ganhar
        perder(c) { ... },    // joga até perder (tire se não dá para perder nesse jogo)
+       semDerrota: ["facil"], // só se em algum nível não dá para perder
        modos: ["toque"],     // só se não for o normal: ["toque", "teclado"]
        rodadas: 12,          // só se o jogo não sorteia com drawWord/drawFrom; senão ele joga a lista toda
      },
@@ -236,6 +237,7 @@ export const JOGADORES = {
 
   maior: {
     rodadas: 25,
+    semDerrota: ["facil"], // são só duas opções: depois de um erro, sobra a certa
     ...multiplaEscolha((c) => {
       if (c.nivel === "dificil") {
         const [a, b] = [...c.$("#show .compare").children].filter((x) => !x.classList.contains("answer")).map((x) => somar(x.textContent));
