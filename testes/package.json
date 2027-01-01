@@ -1,0 +1,11 @@
+{
+  "name": "testes-do-caderninho",
+  "private": true,
+  "description": "Testes automáticos do Caderninho de Jogos (o site não usa nada daqui)",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  }
+}
