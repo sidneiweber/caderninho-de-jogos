@@ -1,4 +1,4 @@
-/* Aventura das Palavras: o RPG do Caderninho. Mundo 1: a floresta. Mundo 2: o fundo do mar.
+/* Aventura das Palavras: o RPG do Caderninho. Mundo 1: a floresta. Mundo 2: o fundo do mar. Mundo 3: o castelo.
    Cada mundo tem três batalhas e um chefão. Cada acerto é um golpe de lápis no monstro.
    Recebe do index.html o "kit" com o banco de palavras, a voz, os sons etc.
    Os desenhos em pixel art são próprios e ficam aqui no código, sem imagens. */
@@ -13,7 +13,7 @@ window.criarRPG = (kit) => {
   const COLORS = {
     k: "#1E2A4A", w: "#FFFDF7", o: "#FF7A3D", y: "#FFC53D", s: "#F4BC8C", h: "#6B3F2A",
     b: "#3B82E0", g: "#4CC36F", G: "#2C8A4B", r: "#E8504A", p: "#8B5CD6", P: "#5E3BA6",
-    t: "#A8713F", T: "#77492A", c: "#F2E3C6", m: "#F497BD", M: "#C95B8E",
+    t: "#A8713F", T: "#77492A", c: "#F2E3C6", m: "#F497BD", M: "#C95B8E", a: "#C4CCDB", A: "#8E99B3",
   };
   const ART = {
     heroi: [
@@ -209,6 +209,94 @@ window.criarRPG = (kit) => {
       "....kpppkkppppkkpppk....",
       "....kkkk.kkkkkk.kkkk....",
     ],
+    fantasma: [
+      ".....kkkkkk.....",
+      "...kkwwwwwwkk...",
+      "..kwwwwwwwwwwk..",
+      ".kwwwwwwwwwwwwk.",
+      ".kwwkkwwwwkkwwk.",
+      ".kwwkkwwwwkkwwk.",
+      ".kwwkkwwwwkkwwk.",
+      "kwmmwwwwwwwwmmwk",
+      "kwwwwwwkkwwwwwwk",
+      "kwwwwwkrrkwwwwwk",
+      ".kwwwwwkkwwwwwk.",
+      ".kwwwwwwwwwwwwk.",
+      ".kwwwwwwwwwwwwk.",
+      ".kwwwkwwwwkwwwk.",
+      ".kwwk.kwwk.kwwk.",
+      "..kk...kk...kk..",
+    ],
+    armadura: [ // anda sozinha: não tem ninguém dentro
+      ".......rr.......",
+      "......rrrr......",
+      ".....kkkkkk.....",
+      "....kaaaaaak....",
+      "...kaawwaaaAk...",
+      "...kkkkkkkkkk...",
+      "...kkykkkkykk...",
+      "...kAkAkkAkAk...",
+      "..kkkAAAAAAkkk..",
+      ".kaakkkkkkkkaAk.",
+      ".kaakaawaaakaAk.",
+      ".kkkkaayyaakkkk.",
+      ".kaakaayyaAkaAk.",
+      "..kkkaaaaAAkkk..",
+      "....kaakkaAk....",
+      "...kkkkkkkkkk...",
+    ],
+    bruxa: [
+      ".......kkk......",
+      "......kPPpk.....",
+      ".....kPPpkk.....",
+      ".....kPPpk......",
+      "....kPPPppk.....",
+      "....kyyyyyk.....",
+      ".kkkkkkkkkkkkk..",
+      "kPPPPPPPPPPPPPk.",
+      ".kkkgggggggkkk..",
+      "..okgkgggkgko...",
+      "..okgggGgggko...",
+      ".ookggkkkggkoo..",
+      "..okkgggggkko...",
+      "...kPPpppPPk....",
+      "..kPPPpppPPPk...",
+      "..kkkkkkkkkkk...",
+    ],
+    dragao: [ // o chefão do castelo: Rei Dragão
+      "......y..y..y..y........",
+      "......yyyyyyyyyy........",
+      "......yrybbyryyy........",
+      ".....kkkkkkkkkkkk.......",
+      "k...kggggggggggggk...k..",
+      "kk.kggwwggggggwwggk.kk..",
+      "kok.kgwkkggggkkwgk.kok..",
+      "kookkgwkkggggkkwgkkook..",
+      "koookggggggggggggkoook..",
+      "kooookggkggggkggkooook..",
+      "koookggggggggggggkoook..",
+      "kookkgkkkkkkkkkkgkkook..",
+      "kok.kgkwkwkwkwkwgk.kok..",
+      "kk...kgkrrrrrrkgk...kk..",
+      "k...kgggkkkkkkgggk...k..",
+      "...kggGcccccccccGggk....",
+      "..kggkGcccccccccGkggk...",
+      "..kggkGccGGGGGccGkggk.k.",
+      "...kk.GcccccccccG.kk.kgk",
+      ".....kGccGGGGGccGkkkkggk",
+      ".....kggcccccccggggggGk.",
+      "....kggggkkkkkggggkkkk..",
+      "....kkkkkk...kkkkkk.....",
+    ],
+    escudo: [ // prêmio de quem salva o castelo
+      "kkkkkkk",
+      "kbbybbk",
+      "kbyyybk",
+      "kbbybbk",
+      ".kbbbk.",
+      "..kbk..",
+      "...k...",
+    ],
     capa: [ // prêmio de quem salva o mar
       "...krr",
       "..krrr",
@@ -278,6 +366,44 @@ window.criarRPG = (kit) => {
     for (let x = 3; x < W; x += 13) rect(ctx, boss ? "#AE965F" : "#DFC588", x, 68 + ((x * 11) % 36), 4, 2);
   }
 
+  // salão de pedra, com janelas, bandeiras e tochas acesas
+  function castle(ctx, boss, now) {
+    const t = still() ? 0 : now;
+    const [wall, line, floor, tile] = boss ? ["#5B4A6E", "#4A3B5C", "#7A5A52", "#694B45"] : ["#A9B3CC", "#96A1BD", "#C9B79C", "#B8A488"];
+    rect(ctx, wall, 0, 0, W, 62);
+    // pedras da parede, uma fileira desencontrada da outra
+    for (let j = 0; j < 7; j++) {
+      rect(ctx, line, 0, j * 9 + 8, W, 1);
+      for (let x = j % 2 ? 0 : 12; x < W; x += 24) rect(ctx, line, x, j * 9, 1, 8);
+    }
+    for (let x = 22; x < W; x += 68) { // janelas em arco
+      rect(ctx, "#1E2A4A", x - 1, 13, 18, 27);
+      rect(ctx, "#1E2A4A", x + 2, 10, 12, 3);
+      rect(ctx, boss ? "#E8874F" : "#BFE3F7", x + 1, 15, 14, 23);
+      rect(ctx, boss ? "#E8874F" : "#BFE3F7", x + 4, 12, 8, 3);
+      rect(ctx, "#1E2A4A", x + 7, 12, 2, 26);
+      rect(ctx, "#1E2A4A", x + 1, 25, 14, 2);
+    }
+    for (let x = 58; x < W; x += 68) { // tochas
+      const up = Math.floor(t / 180 + x) % 2;
+      rect(ctx, "#77492A", x, 28, 4, 12);
+      rect(ctx, "#FF7A3D", x - 2, 20 - up, 8, 8 + up);
+      rect(ctx, "#FFC53D", x, 22 - up, 4, 5 + up);
+    }
+    for (let x = 6; x < W; x += 68) { // bandeiras
+      const c = boss ? "#E8504A" : "#3B82E0";
+      rect(ctx, c, x, 6, 9, 20);
+      rect(ctx, c, x, 26, 3, 4);
+      rect(ctx, c, x + 6, 26, 3, 4);
+      rect(ctx, "#FFC53D", x + 3, 13, 3, 5);
+    }
+    rect(ctx, floor, 0, 62, W, 46);
+    for (let j = 0; j < 4; j++) {
+      rect(ctx, tile, 0, 62 + j * 12, W, 1);
+      for (let x = j % 2 ? 8 : 24; x < W; x += 32) rect(ctx, tile, x, 62 + j * 12, 1, 12);
+    }
+  }
+
   /* ===================== Fases ===================== */
   // hits = quantos acertos derrotam o monstro, em cada nível; float = flutua em vez de pisar no chão
   const WORLDS = [
@@ -294,10 +420,10 @@ window.criarRPG = (kit) => {
       ],
     },
     {
-      name: "Fundo do mar", icon: "🌊", scenery: sea, trail: "#B98A4E", label: "Aventura no fundo do mar",
+      name: "Fundo do mar", icon: "🌊", scenery: sea, trail: "#B98A4E", label: "Aventura no fundo do mar", of: "as do mar",
       go: "Mergulhe na trilha e salve o mar!", saved: "O mar está salvo! Lute de novo quando quiser.",
       title: "Mar salvo!", prize: "a capa", lost: "ainda está no mar",
-      locks: "As batalhas do mar voltam a ficar trancadas neste nível. A floresta continua salva",
+      locks: "As batalhas do mar voltam a ficar trancadas neste nível", keeps: "A floresta continua salva. ",
       stages: [
         { name: "Siri Zangado", art: "siri", kinds: ["palavra"], hits: { facil: 3, medio: 4, dificil: 5 }, x: 30, y: 86 },
         { name: "Baiacu Espinhudo", art: "baiacu", kinds: ["silaba", "palavra"], hits: { facil: 4, medio: 4, dificil: 5 }, x: 70, y: 74, float: true },
@@ -363,6 +489,81 @@ window.criarRPG = (kit) => {
         ],
       },
     },
+    {
+      name: "Castelo", icon: "🏰", scenery: castle, trail: "#F2D08A", label: "Aventura no castelo", of: "as do castelo",
+      go: "Siga os corredores e salve o castelo!", saved: "O castelo está salvo! Lute de novo quando quiser.",
+      title: "Castelo salvo!", prize: "o escudo", lost: "ainda está no castelo",
+      locks: "As batalhas do castelo voltam a ficar trancadas neste nível", keeps: "A floresta e o mar continuam salvos. ",
+      stages: [
+        { name: "Fantasma Fujão", art: "fantasma", kinds: ["som"], hits: { facil: 3, medio: 4, dificil: 5 }, x: 30, y: 86, float: true },
+        { name: "Armadura Vazia", art: "armadura", kinds: ["som", "palavra"], hits: { facil: 4, medio: 4, dificil: 5 }, x: 70, y: 74 },
+        { name: "Bruxa Troca-Letras", art: "bruxa", kinds: ["som", "silaba"], hits: { facil: 4, medio: 5, dificil: 5 }, x: 112, y: 88 },
+        { name: "Rei Dragão", art: "dragao", kinds: ["som", "silaba", "palavra", "letra", "monte"], hits: { facil: 5, medio: 5, dificil: 6 }, x: 158, y: 74, boss: true },
+      ],
+      // palavras do castelo. O quarto item são as letras que confundem: a primeira é a certa, e as outras
+      // não podem formar outra palavra de verdade. A primeira vez que ela aparece na palavra é a que some.
+      words: {
+        facil: [
+          ["CHA·VE", "Abre a porta do castelo", "🗝️", ["CH", "X"]],
+          ["BRU·XA", "Voa na vassoura e faz poções", "🧙‍♀️", ["X", "CH"]],
+          ["XÍ·CA·RA", "A rainha toma chá nela", "☕", ["X", "CH"]],
+          ["CAI·XA", "Serve para guardar coisas", "📦", ["X", "CH"]],
+          ["LI·XO", "A gente joga na lixeira", "🗑️", ["X", "CH"]],
+          ["CHA·PÉU", "O mágico usa na cabeça", "🎩", ["CH", "X"]],
+          ["CHU·VA", "Água que cai das nuvens", "🌧️", ["CH", "X"]],
+          ["GÊ·NIO", "Mora na lâmpada e realiza desejos", "🧞", ["G", "J"]],
+          ["GE·LO", "Água que ficou dura de tão fria", "🧊", ["G", "J"]],
+          ["GI·RA·FA", "Tem o pescoço bem comprido", "🦒", ["G", "J"]],
+          ["JOI·A", "Brilha na coroa da rainha", "💎", ["J", "G"]],
+          ["SI·NO", "Toca blim-blom na torre", "🔔", ["S", "Ç"]],
+          ["SA·PO", "Na história, ele vira príncipe", "🐸", ["S", "Ç"]],
+          ["MA·ÇÃ", "A Branca de Neve mordeu uma", "🍎", ["Ç", "SS"]],
+          ["RO·SA", "Flor cheirosa com espinhos", "🌹", ["S", "SS"]],
+          ["RA·TO", "Mora num buraquinho da parede", "🐭"],
+          ["FA·DA", "Tem asas e varinha mágica", "🧚"],
+          ["VE·LA", "Ilumina o castelo de noite", "🕯️"],
+        ],
+        medio: [
+          ["PRIN·CE·SA", "Filha do rei e da rainha", "👸", ["C", "S", "SS"]],
+          ["TE·SOU·RO", "Fica bem guardado no baú", "💰", ["S", "Z", "SS"]],
+          ["MÁ·GI·CO", "Tira um coelho da cartola", "🎩", ["G", "J"]],
+          ["RE·LÓ·GIO", "Fica na torre e mostra as horas", "⏰", ["G", "J"]],
+          ["CO·RU·JA", "Ave que fica acordada de noite", "🦉", ["J", "G"]],
+          ["VAS·SOU·RA", "A bruxa voa nela", "🧹", ["SS", "Ç", "S"]],
+          ["FLE·CHA", "O arqueiro atira com o arco", "🏹", ["CH", "X"]],
+          ["MO·CHI·LA", "O aventureiro leva nas costas", "🎒", ["CH", "X"]],
+          ["PA·LHA·ÇO", "Faz o rei dar risada", "🤡", ["Ç", "SS", "S"]],
+          ["CO·RA·ÇÃO", "Bate dentro do peito", "❤️", ["Ç", "SS", "S"]],
+          ["PÁS·SA·RO", "Tem penas e canta na janela", "🐦", ["SS", "Ç", "S"]],
+          ["MEN·SA·GEM", "Chega dentro de uma carta", "💌", ["G", "J"]],
+          ["CE·RE·JA", "Frutinha vermelha em cima do bolo", "🍒", ["C", "S", "SS"]],
+          ["LA·GAR·TI·XA", "Sobe pela parede do castelo", "🦎", ["X", "CH"]],
+          ["RA·PO·SA", "Bicho esperto de rabo peludo", "🦊", ["S", "Z", "SS"]],
+          ["CAS·TE·LO", "Tem torres, e o rei mora nele", "🏰"],
+          ["CO·RO·A", "O rei usa na cabeça", "👑"],
+        ],
+        dificil: [
+          ["PRÍN·CI·PE", "Filho do rei e da rainha", "🤴", ["C", "S", "SS"]],
+          ["FEI·TI·CEI·RO", "Faz mágica com a varinha", "🧙‍♂️", ["C", "SS", "S"]],
+          ["PO·ÇÃO", "Bebida mágica da bruxa", "🧪", ["Ç", "SS", "S"]],
+          ["A·LI·AN·ÇA", "Anel de quem se casou", "💍", ["Ç", "S", "SS"]],
+          ["FAN·TAS·MA", "Aparece de lençol e faz buuu", "👻", ["S", "Z", "SS"]],
+          ["GI·RAS·SOL", "Flor amarela que olha para o sol", "🌻", ["SS", "Ç", "S"]],
+          ["DI·NOS·SAU·RO", "Viveu há muito, muito tempo", "🦕", ["SS", "Ç", "S"]],
+          ["CA·CHOR·RO", "Amigo que late e guarda o castelo", "🐶", ["CH", "X"]],
+          ["CHO·CO·LA·TE", "Doce marrom feito de cacau", "🍫", ["CH", "X"]],
+          ["SAN·DU·Í·CHE", "Lanche com pão e recheio", "🥪", ["CH", "X"]],
+          ["TI·GE·LA", "A sopa do rei é servida nela", "🥣", ["G", "J"]],
+          ["GE·LA·TI·NA", "Sobremesa que treme", "🍮", ["G", "J"]],
+          ["BE·RIN·JE·LA", "Legume roxo e comprido", "🍆", ["J", "G"]],
+          ["BI·CI·CLE·TA", "Tem duas rodas e pedais", "🚲", ["C", "SS", "S"]],
+          ["A·BÓ·BO·RA", "Vira carruagem na história da Cinderela", "🎃"],
+          ["ES·CU·DO", "Protege o cavaleiro na luta", "🛡️"],
+          ["ES·PA·DA", "O cavaleiro luta com ela", "⚔️"],
+          ["DRA·GÃO", "Tem asas e solta fogo pela boca", "🐉"],
+        ],
+      },
+    },
   ];
   // todas as batalhas em fila: o progresso salvo é só quantas já foram vencidas
   const STAGES = WORLDS.flatMap((w, world) => w.stages.map((s) => ({ ...s, world })));
@@ -413,6 +614,7 @@ window.criarRPG = (kit) => {
     ctx.rotate(angle);
     draw(ctx, "lapis", -6, -16);
     ctx.restore();
+    if (isSaved(2)) draw(ctx, "escudo", x + 2, y + 16);
     if (isSaved(0)) draw(ctx, "coroa", x + 6, y - 6);
   }
 
@@ -490,8 +692,10 @@ window.criarRPG = (kit) => {
   // apaga as fases deste mundo em diante, só no nível escolhido; as estrelas continuam
   function reset() {
     const level = levelOf("rpg"), w = st.world, first = firstOf(w);
-    const also = w === 0 && done() > STAGES.filter((s) => s.world === 0).length ? ", e as do mar também" : "";
-    askConfirm("Recomeçar a trilha?", `${WORLDS[w].locks}${also}. Suas estrelas continuam.`, "Sim, recomeçar", () => {
+    // os mundos seguintes em que a criança já venceu alguma batalha também voltam ao começo
+    const after = WORLDS.filter((m, i) => i > w && done() > firstOf(i)).map((m) => m.of);
+    const also = after.length ? `, e ${after.join(" e ")} também` : "";
+    askConfirm("Recomeçar a trilha?", `${WORLDS[w].locks}${also}. ${WORLDS[w].keeps || ""}Suas estrelas continuam.`, "Sim, recomeçar", () => {
       const all = progress();
       if (first) all[level] = first; else delete all[level];
       store.set("rpg", all);
@@ -537,12 +741,13 @@ window.criarRPG = (kit) => {
   function draft(fits) {
     const lvl = levelOf("rpg"), { words } = WORLDS[st.world];
     if (!words) return drawWord("rpg", fits);
-    let i = (bags[lvl] || []).findIndex(fits);
+    const k = st.world + ":" + lvl; // cada mundo tem o próprio saco de palavras
+    let i = (bags[k] || []).findIndex(fits);
     if (i < 0) {
-      bags[lvl] = shuffle(words[lvl]);
-      i = bags[lvl].findIndex((e) => e !== last && fits(e));
+      bags[k] = shuffle(words[lvl]);
+      i = bags[k].findIndex((e) => e !== last && fits(e));
     }
-    return (last = bags[lvl].splice(i, 1)[0]);
+    return (last = bags[k].splice(i, 1)[0]);
   }
 
   // o quanto duas palavras se parecem: começo, fim, tamanho e letras em comum
@@ -568,6 +773,12 @@ window.criarRPG = (kit) => {
       const syls = sylOf(entry), hide = rand(0, syls.length - 1);
       return { type: "choice", entry, chars: syls, hide, right: syls[hide], ask: "Qual sílaba está faltando?",
         opts: syllableOptions(syls[hide], levelOf("rpg") === "dificil" ? 4 : 3), wrong: new Set() };
+    },
+    // letras que têm o mesmo som (CH e X, G e J, S, SS e Ç): só nas palavras que trazem essas opções
+    som() {
+      const entry = draft((e) => !!e[3]), word = wordOf(entry), [right] = entry[3];
+      const at = word.indexOf(right), chars = [word.slice(0, at), right, word.slice(at + right.length)].filter(Boolean);
+      return { type: "choice", entry, chars, hide: at ? 1 : 0, right, ask: "O que falta na palavra?", opts: shuffle(entry[3]), wrong: new Set() };
     },
     // ler a palavra inteira. Fácil: 3 opções quaisquer; Médio: 3 parecidas; Difícil: 4 parecidas
     palavra() {
