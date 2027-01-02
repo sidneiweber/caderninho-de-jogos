@@ -22,7 +22,7 @@ describe("Menu", () => {
     }
   });
 
-  test("os cartões levam a todos os jogos", () => {
+  test("os cartões levam a todos os jogos e às telas extras dos assuntos", () => {
     const c = abrir(), achados = [];
     for (const tema of c.$$("#screen .cards [data-go]").map((b) => b.dataset.go)) {
       c.tocar(`#card-${tema}`);
@@ -31,7 +31,8 @@ describe("Menu", () => {
       c.window.location.hash = "";
       assert.equal(c.S.current, null);
     }
-    assert.deepEqual(achados.sort(), [...IDS].sort());
+    const extras = Object.keys(c.EXTRAS).filter((id) => c.EXTRAS[id].tema);
+    assert.deepEqual(achados.sort(), [...IDS, ...extras].sort());
   });
 
   test("Voltar e Esc sobem uma tela por vez", async () => {
@@ -189,6 +190,85 @@ describe("Lógica", () => {
   });
 });
 
+describe("Música", () => {
+  const cur = (c) => Number(c.$("#notes .cur").dataset.k);
+  const acesa = (c) => c.$$("#piano .pkey").findIndex((b) => b.classList.contains("glow"));
+
+  test("todas as músicas têm notas que existem no teclado, e as 8 são tocadas em sequência", () => {
+    const c = abrirJogo("teclado"), nomes = new Set();
+    for (let n = 0; n < 8; n++) {
+      nomes.add(c.guardado("teclado").song);
+      assert.ok(cur(c) >= 0);
+      ganhar(c);
+      c.tocar("#next-btn");
+    }
+    assert.equal(nomes.size, 8);
+    assert.equal(c.guardado("teclado").done.facil.length, 8);
+    c.tocar("#songs-btn");
+    assert.equal(c.$$('#songs [aria-label="já tocada"]').length, 8);
+  });
+
+  test("a tecla certa fica acesa no Fácil e só depois de errar nos outros níveis", () => {
+    for (const [nivel, erros] of [["facil", 0], ["medio", 2], ["dificil", 3]]) {
+      const c = abrirJogo("teclado", nivel);
+      for (let n = 0; n < erros; n++) { assert.equal(acesa(c), -1); c.tocar(c.$$("#piano .pkey")[(cur(c) + 1) % 8]); }
+      assert.equal(acesa(c), cur(c), nivel);
+      assert.ok(!c.acabou());
+    }
+  });
+
+  test("um toque vale uma nota só, mesmo com o clique que vem depois dele", () => {
+    const c = abrirJogo("teclado"); // as duas primeiras notas são iguais
+    c.tocar(c.$$("#piano .pkey")[cur(c)]);
+    assert.equal(c.$$("#notes .ok").length, 1);
+    c.$$("#piano .pkey")[cur(c)].focus();
+    c.teclar("Enter"); // tecla em foco, pelo teclado
+    assert.equal(c.$$("#notes .ok").length, 2);
+  });
+
+  test("ouvir toca a música e devolve a vez no mesmo lugar", () => {
+    const c = abrirJogo("teclado", "medio");
+    c.tocar(c.$$("#piano .pkey")[cur(c)]);
+    for (const b of ["#listen", "#listen-all"]) {
+      c.tocar(b);
+      c.esperar(500);
+      assert.match(c.$(b).textContent, /Parar/);
+      c.esperar(60000);
+      assert.equal(c.$$("#notes .ok").length, 1);
+      assert.match(c.$("#msg").textContent, /sua vez/);
+    }
+    c.tocar("#listen-all");
+    c.tocar("#back");
+    c.esperar(60000);
+    assert.equal(c.S.current, "musica");
+  });
+
+  test("trocar de nível continua na mesma música", () => {
+    const c = abrirJogo("teclado");
+    c.tocar("#songs-btn");
+    c.tocar('#songs [data-song="4"]');
+    c.tocar("#lvl-dificil");
+    assert.match(c.$("#part").textContent, /Ciranda/);
+  });
+
+  test("tocar livre aguenta tudo, não dá estrela e volta para o assunto", () => {
+    const c = abrir({ hash: "tocar" });
+    for (const b of [...c.$$("#piano .pkey"), ...c.$$("#voices button")]) c.tocar(b);
+    for (const k of [..."asdf 18ç", "Enter", "Shift", "Tab"]) c.teclar(k);
+    const [a, b] = c.$$("#piano .pkey");
+    c.ponteiro("pointerdown", a);
+    c.ponteiro("pointermove", b); // escorregar o dedo
+    assert.ok(b.classList.contains("on"));
+    c.esperar(1000);
+    assert.equal(c.$$(".pkey.on").length, 0);
+    assert.equal(c.guardado("stars"), null);
+    c.tocar("#sound");
+    assert.ok(c.visivel(c.$("#mute-note")));
+    c.teclar("Escape");
+    assert.equal(c.S.current, "musica");
+  });
+});
+
 describe("Palavras", () => {
   const { BANK } = abrir();
   for (const nivel of NIVEIS) {
@@ -244,7 +324,7 @@ describe("Cores e estilo", () => {
       return css.slice(at, css.indexOf("}", at));
     });
     const c = abrir();
-    for (const { name, color } of [...Object.values(c.GAMES), ...Object.values(c.TEMAS), ...c.PAGES]) {
+    for (const { name, color } of [...Object.values(c.GAMES), ...Object.values(c.TEMAS), ...Object.values(c.EXTRAS), ...c.PAGES]) {
       for (const cor of [color, color + "-ink"]) blocos.forEach((b, i) => assert.ok(b.includes(cor + ":"), `${name}: falta ${cor} no bloco ${i + 1}.`));
     }
   });
