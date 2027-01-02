@@ -299,6 +299,16 @@ export const JOGADORES = {
     }, (b) => b.getAttribute("aria-label")),
   },
 
+  teclado: {
+    rodadas: 8, // uma para cada música
+    vencer(c) {
+      for (let n = 0; n < 200 && !c.acabou(); n++) {
+        const k = Number(c.$("#notes .cur").dataset.k);
+        c.usar(c.$$("#piano .pkey")[k], String(k + 1));
+      }
+    },
+  },
+
   vagoes: (() => {
     const carga = (c) => c.$$("#train .wagon").map((b) => b.getAttribute("aria-label").split(": ")[1]);
     const jogar = (c, escolher) => {
