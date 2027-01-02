@@ -41,7 +41,7 @@ def ate(oque, teste, seg=25):
     fim = time.time() + seg
     while time.time() < fim:
         r = teste()
-        if r:
+        if r is not None and r is not False:  # um nó sem filhos conta como falso
             print("✓", oque, flush=True)
             return r
         time.sleep(0.7)
@@ -199,11 +199,11 @@ ver("Área dos pais")
 
 # ---------- modo simples ----------
 for _ in range(25):
-    if achar("Remover o bloqueio firme"):
+    if achar("Remover o bloqueio firme") is not None:
         break
     sh("input swipe 600 1000 600 200 200")
 tocar("Remover o bloqueio firme")
-tocar("REMOVER" if achar("REMOVER") else "Remover")
+tocar("REMOVER" if achar("REMOVER") is not None else "Remover")
 ate("o app não é mais dono do tablet", lambda: APP not in sh("dumpsys device_policy | grep -A3 'Device Owner'", ok=False))
 sh(f"cmd package set-home-activity {APP}/.Inicio")
 sh(f"appops set {APP} SYSTEM_ALERT_WINDOW allow"); sh(f"appops set {APP} GET_USAGE_STATS allow")

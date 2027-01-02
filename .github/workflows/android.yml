@@ -44,3 +44,10 @@ jobs:
           name: telas-${{ matrix.api }}
           path: android/testes/telas
           if-no-files-found: ignore
+      - name: TEMPORARIO telas no log
+        if: always()
+        run: |
+          python3 -m pip -q install pillow
+          for f in testes/telas/*.png; do
+            python3 -c "import sys,io,base64;from PIL import Image;i=Image.open(sys.argv[1]).convert('RGB');i.thumbnail((1000,1000));b=io.BytesIO();i.save(b,'WEBP',quality=60);print('TELA',sys.argv[1].split('/')[-1],base64.b64encode(b.getvalue()).decode())" $f
+          done
