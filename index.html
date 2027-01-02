@@ -1460,10 +1460,11 @@
 
   /* ---------- voz (ditado) ---------- */
   const Speech = {
-    ok: "speechSynthesis" in window && "SpeechSynthesisUtterance" in window,
+    app: window.CaderninhoVoz || null, // dentro do app Android (pasta android/), quem fala é o app
+    ok: !!window.CaderninhoVoz || ("speechSynthesis" in window && "SpeechSynthesisUtterance" in window),
     voice: null, loaded: false,
     init() {
-      if (!this.ok) return;
+      if (!this.ok || this.app) return;
       const load = () => {
         const vs = speechSynthesis.getVoices();
         if (!vs.length) return;
@@ -1477,6 +1478,7 @@
     say(text, rate = 0.85) {
       if (!this.ok) return;
       try {
+        if (this.app) { this.app.falar(text.toLowerCase(), rate); return; }
         speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text.toLowerCase());
         u.lang = "pt-BR"; u.rate = rate;
@@ -1484,7 +1486,7 @@
         speechSynthesis.speak(u);
       } catch {}
     },
-    stop() { try { this.ok && speechSynthesis.cancel(); } catch {} },
+    stop() { try { this.app ? this.app.parar() : this.ok && speechSynthesis.cancel(); } catch {} },
   };
 
   /* ---------- confete ---------- */

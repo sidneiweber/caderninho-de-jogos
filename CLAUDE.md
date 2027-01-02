@@ -34,6 +34,13 @@ Jogos educativos em português (pt-BR) para crianças em alfabetização. Fica e
 - `sw.js`: a página e os `.js` são buscados na rede primeiro (as atualizações chegam sozinhas) e o resto vem primeiro do cache. Ao adicionar arquivos novos (imagens, sons, JS separado), inclua-os em `FILES` e aumente `VERSION`.
 - Ícones: edite `icons/icon.svg` / `icons/icon-maskable.svg` e gere os PNGs com `magick -background none -density 300 icons/icon.svg -resize 512x512 icons/icon-512.png` (e o mesmo para 192, maskable 512 e apple-touch 180).
 
+## App Android (`android/`)
+App "Caderninho Infantil", só para uso em casa: vira a tela inicial do tablet, abre só os apps e sites liberados, limita o tempo e pede contas. Não faz parte do site (`.vercelignore`). Java puro, sem bibliotecas; instalação e uso em `android/README.md`.
+- `Regras.java` não depende do Android (contas, tempo, endereços, senha) e tem testes em `src/test`. `Tablet.java` cuida das travas: no modo firme o app é dono do aparelho (lock task); no simples, a `Vigia` traz a criança de volta.
+- O navegador de dentro do app não tem `speechSynthesis`: o app oferece `window.CaderninhoVoz` (`falar(texto, ritmo)`, `parar()`) e o `Speech` do `index.html` usa essa voz.
+- A chave que assina o app **nunca** entra no repositório, que é público. Toda versão nova precisa da mesma chave e de `versionCode` maior.
+- `.github/workflows/android.yml` compila e roda `android/testes/tablet.py` num tablet simulado.
+
 ## Testes
 Ficam em `testes/` (Node + jsdom) e não fazem parte do site (`.vercelignore`). Para rodar: `cd testes && npm install && npm test`. O GitHub também roda em cada pull request e em cada push na `main` (`.github/workflows/testes.yml`).
 

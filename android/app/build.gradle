@@ -1,0 +1,37 @@
+plugins { id "com.android.application" }
+
+// A chave fica fora do repositório. Sem ela, só a versão de testes (debug) é assinada.
+// Uso: ./gradlew assembleRelease -Passinatura=/caminho/assinatura.properties
+def chave = new Properties()
+if (project.hasProperty("assinatura")) file(project.property("assinatura")).withInputStream { chave.load(it) }
+
+android {
+    namespace "app.caderninho.infantil"
+    compileSdk 34
+    defaultConfig {
+        applicationId "app.caderninho.infantil"
+        minSdk 29
+        targetSdk 33
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        if (!chave.isEmpty()) {
+            casa {
+                storeFile file(chave.arquivo)
+                storePassword chave.senha
+                keyAlias chave.nome
+                keyPassword chave.senha
+            }
+        }
+    }
+    buildTypes { release { if (!chave.isEmpty()) signingConfig signingConfigs.casa } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    // o app não vai para a Play Store, então a versão-alvo mais nova não é exigida
+    lint { disable "ExpiredTargetSdkVersion", "OldTargetApi", "SetTextI18n", "HardcodedText" }
+}
+
+dependencies { testImplementation "junit:junit:4.13.2" }

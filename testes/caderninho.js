@@ -60,7 +60,7 @@ function criarRelogio() {
 }
 
 // o que o jsdom não tem: desenho, som, voz e janela de pergunta
-function completar(window, relogio, falas, { memoria, movimento }) {
+function completar(window, relogio, falas, { memoria, movimento, app }) {
   for (const [k, v] of Object.entries(memoria)) window.localStorage.setItem("forca:" + k, JSON.stringify(v));
   window.Math.random = sorteio(SEMENTE);
   window.setTimeout = (fn, ms) => relogio.agendar(fn, ms);
@@ -89,8 +89,9 @@ function completar(window, relogio, falas, { memoria, movimento }) {
     createBuffer(_, n) { const d = new Float32Array(n); return { getChannelData: () => d }; }
   };
 
-  window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
-  window.speechSynthesis = {
+  if (app) window.CaderninhoVoz = { falar: (t) => falas.push(t), parar: nada };
+  else window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+  if (!app) window.speechSynthesis = {
     getVoices: () => [{ lang: "pt-BR", name: "Voz de teste" }],
     speak: (u) => falas.push(u.text), cancel: nada, addEventListener: nada,
   };
@@ -100,8 +101,8 @@ function completar(window, relogio, falas, { memoria, movimento }) {
 }
 
 /* Abre o site. hash = tela em que ele começa; memoria = o que já estava salvo (sem o prefixo "forca:");
-   movimento: false = aparelho que pede menos animação. */
-export function abrir({ hash = "", memoria = {}, movimento = true } = {}) {
+   movimento: false = aparelho que pede menos animação; app: true = dentro do app Android, que tem voz própria. */
+export function abrir({ hash = "", memoria = {}, movimento = true, app = false } = {}) {
   const erros = [], falas = [], relogio = criarRelogio();
   const virtualConsole = new VirtualConsole();
   virtualConsole.on("jsdomError", (e) => erros.push(e.detail || e.cause || e));
@@ -110,7 +111,7 @@ export function abrir({ hash = "", memoria = {}, movimento = true } = {}) {
     url: "https://caderninho.test/" + (hash && "#" + hash),
     runScripts: "dangerously",
     virtualConsole,
-    beforeParse: (window) => completar(window, relogio, falas, { memoria, movimento }),
+    beforeParse: (window) => completar(window, relogio, falas, { memoria, movimento, app }),
   });
   const { window } = dom, { document } = window;
 

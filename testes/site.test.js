@@ -352,3 +352,12 @@ describe("Instalado e sem internet", () => {
     }
   });
 });
+
+describe("App Android", () => {
+  test("dentro do app, quem fala é o app", () => {
+    const c = abrir({ hash: "ditado", app: true });
+    c.esperar(1000);
+    assert.equal(c.falas.length, 1);
+    assert.ok(!c.visivel(c.$("#voice-note")));
+  });
+});

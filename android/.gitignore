@@ -1,0 +1,7 @@
+.gradle
+build
+local.properties
+# a chave que assina o app nunca entra no repositório
+*.jks
+*.keystore
+assinatura.properties
